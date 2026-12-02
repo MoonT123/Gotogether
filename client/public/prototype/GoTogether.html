@@ -1,0 +1,299 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>GoTogether</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* Layout: sticky cream navbar, sunny street-scene heroes, cream cards on pale butter ground. Single warm theme taken from the Login/Register mockups. */
+:root{--sun:#f9c65b;--butter:#fdf0d2;--cream:#fff8ea;--field:#fffdf8;--line:#ecd9b4;--brown:#925a2d;--brown-d:#6f411f;--ink:#46291a;--soft:#7d604a;--coral:#c9502f;--olive:#8b8c32;
+--serif:'Lora',Georgia,serif;--sans:'Nunito',system-ui,sans-serif;--shadow:0 10px 30px rgba(120,72,24,.13)}
+*{box-sizing:border-box}
+body{background:var(--butter);color:var(--ink);font:15px/1.55 var(--sans)}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.2;margin:0;text-wrap:balance}
+h2{font-size:1.65rem}h3{font-size:1.1rem}p{margin:0}a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--cream);z-index:30}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--cream);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:8px 24px;padding-block:10px;flex-wrap:wrap}
+.logo{display:inline-flex;align-items:center;gap:8px;font:600 1.35rem var(--serif)}
+nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto}
+nav a{padding:7px 13px;border-radius:99px;font-weight:700;color:var(--soft);white-space:nowrap}
+nav a:hover{background:var(--butter)}nav a[aria-current]{background:var(--sun);color:var(--ink)}
+.badge{display:inline-block;min-width:19px;padding:0 5px;margin-left:5px;border-radius:99px;background:var(--coral);color:#fff;font-size:11px;text-align:center}
+.user{display:flex;align-items:center;gap:8px;font-weight:700}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--sun);display:grid;place-items:center;font:700 15px var(--serif);overflow:hidden;flex:none}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--brown);background:var(--brown);color:#fff;border-radius:10px;padding:10px 18px;font-weight:800}
+.btn:hover{background:var(--brown-d)}
+.btn.ghost{background:var(--field);color:var(--ink);border-color:var(--line)}.btn.ghost:hover{background:var(--butter)}
+.btn.sm{padding:7px 13px;font-size:13px}
+input,select,textarea{width:100%;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:11px 13px;min-width:0}
+label{display:grid;gap:5px;font-weight:800;font-size:12.5px;min-width:0}
+label input,label select,label textarea{font-weight:400;font-size:14px}
+.card{background:var(--cream);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.scene{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.hero{position:relative;overflow:hidden;background:var(--sun)}
+.hero .wrap{position:relative;padding-block:72px 96px;text-align:center;display:grid;gap:16px;justify-items:center}
+.hero h1{font-size:clamp(2rem,4.8vw,3.2rem);max-width:15ch}
+.hero p{font-size:1.08rem;max-width:44ch;background:rgba(255,248,234,.85);padding:5px 14px;border-radius:12px}
+.hero h1{text-shadow:0 0 14px #fbd274,0 0 14px #fbd274,0 0 4px #fbd274}
+.search{display:grid;grid-template-columns:1.5fr 1fr 1fr auto;gap:10px;padding:14px;width:100%;max-width:900px;text-align:left;align-items:end;margin-top:8px}
+section.block{padding-block:44px 0;display:grid;gap:18px}
+.head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}.head p,.muted{color:var(--soft)}
+.link{color:var(--coral);font-weight:800;background:none;border:0;padding:0}
+.cats{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.cat{display:grid;justify-items:center;gap:6px;padding:18px 8px;text-align:center;font-weight:800;line-height:1.25;transition:transform .18s}
+.cat:hover{transform:translateY(-4px)}.cat svg{width:76px;height:76px}.cat small{color:var(--soft);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.place{display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.pic{position:relative}.pic>a{display:block}.pic a svg{display:block;width:100%;aspect-ratio:16/10}
+.fav{position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;border:0;background:var(--cream);display:grid;place-items:center;box-shadow:0 3px 10px rgba(70,41,26,.2)}
+.fav svg{width:20px;height:20px;fill:none;stroke:var(--coral);stroke-width:2}.fav[aria-pressed=true] svg{fill:var(--coral)}
+.body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.tag{align-self:flex-start;background:var(--butter);border-radius:99px;padding:2px 10px;font-size:12px;font-weight:800;color:var(--brown-d)}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.stars{color:#c87d0a;letter-spacing:1px}.price{font-weight:800;font-variant-numeric:tabular-nums}
+.actions{display:flex;gap:8px;margin-top:auto;padding-top:8px;flex-wrap:wrap}.actions .btn{flex:1}
+.page{padding-block:30px 0;display:grid;gap:20px}
+.explore{display:grid;grid-template-columns:250px minmax(0,1fr);gap:22px;align-items:start}
+.filters{padding:18px;display:grid;gap:16px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1px solid var(--line);background:var(--field);border-radius:99px;padding:5px 12px;font-weight:700;font-size:13px}
+.chip[aria-pressed=true]{background:var(--brown);border-color:var(--brown);color:#fff}
+.results{display:grid;gap:16px;min-width:0}.results .row select{width:auto}
+.empty{text-align:center;padding:36px 20px;display:grid;justify-items:center;gap:10px}.empty>svg{width:min(320px,100%)}
+.cover{border-radius:20px;overflow:hidden;position:relative}.cover svg{display:block;width:100%;height:clamp(220px,38vw,410px)}
+.detail{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+.col{display:grid;gap:22px;min-width:0}.panel{padding:20px;display:grid;gap:13px;min-width:0}
+dl{display:grid;gap:10px;margin:0}dt{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--soft)}dd{margin:0;font-weight:700}
+.gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.gallery button{padding:0;border:3px solid transparent;border-radius:13px;overflow:hidden;background:none}.gallery button[aria-pressed=true]{border-color:var(--coral)}
+.gallery svg{display:block;width:100%;aspect-ratio:1}
+.review{display:flex;gap:12px;border-top:1px solid var(--line);padding-top:13px}.review>div:last-child{min-width:0;overflow-wrap:anywhere}
+.map svg{display:block;width:100%;border-radius:12px}
+.ideas{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px}
+ol.plan{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+ol.plan li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px}ol.plan time{font-weight:800;color:var(--coral);font-variant-numeric:tabular-nums}
+.auth{position:relative;overflow:hidden;background:var(--sun);min-height:calc(100vh - 62px)}
+.auth .wrap{position:relative;padding-block:36px;display:grid;justify-items:center;gap:18px}
+.auth form{width:100%;max-width:420px;padding:28px;display:grid;gap:13px}
+.center{text-align:center}.err{color:#a82c12;font-weight:700;font-size:13px;min-height:0}.err:empty{display:none}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.foot{font-weight:800;font-size:13px;background:rgba(255,248,234,.85);padding:4px 12px;border-radius:99px;text-align:center}
+.profile{display:grid;grid-template-columns:290px minmax(0,1fr);gap:22px;align-items:start}
+.profile .avatar{width:112px;height:112px;font-size:40px;border:4px solid var(--field)}
+footer{margin-top:60px;background:var(--cream);border-top:1px solid var(--line)}footer .wrap{padding-block:22px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--soft);font-size:13px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-weight:700;z-index:40;width:max-content;max-width:calc(100% - 32px)}
+@media(max-width:900px){.cats{grid-template-columns:repeat(3,1fr)}.explore,.detail,.profile{grid-template-columns:minmax(0,1fr)}.search{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.search,.two{grid-template-columns:1fr}.cats{grid-template-columns:repeat(2,1fr)}nav{order:3;width:100%;margin:0}.user{margin-left:auto}nav a{padding:6px 9px;font-size:14px}nav{justify-content:space-between}.hero .scene{opacity:.4}.hero .wrap{padding-block:44px 64px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<header><div class="wrap">
+<a class="logo" href="#home" id="logo"></a>
+<nav aria-label="Main"><a href="#home">Home</a><a href="#explore">Explore</a><a href="#ideas">Date Ideas</a><a href="#favorites">Favorites<span class="badge" id="count" hidden></span></a></nav>
+<div class="user" id="user"></div>
+</div></header>
+<main id="app"></main>
+<footer><div class="wrap"><span>Made for little adventures, together. ♡</span><span>Demo with sample places and sample reviews.</span></div></footer>
+<div id="toast" role="status" hidden></div>
+<script>
+const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mem={};
+const load=(k,d)=>{try{const v=localStorage.getItem('gt_'+k);return v?JSON.parse(v):(mem[k]??d)}catch{return mem[k]??d}};
+const save=(k,v)=>{mem[k]=v;try{localStorage.setItem('gt_'+k,JSON.stringify(v))}catch{}};
+let favs=load('favs',[]),user=load('user',null),reviews=load('reviews',{});
+
+/* ---------- illustrations ---------- */
+const S=(vb,body,extra='')=>`<svg viewBox="${vb}" ${extra} aria-hidden="true">${body}</svg>`;
+const R=(x,y,w,h,f,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`;
+const C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+const P=(d,f,s='none',w=0)=>`<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const at=(x,y,s,b)=>`<g transform="translate(${x} ${y}) scale(${s})">${b}</g>`;
+const heart=(x,y,s,f='#e2704a')=>at(x,y,s,P('M0 8C-16-4-10-16 0-8C10-16 16-4 0 8Z',f));
+const tree=(x,y,s=1)=>at(x,y,s,R(-6,0,12,52,'#8a5a30',4)+C(-30,-4,30,'#8f8f33')+C(28,-2,32,'#9d9a38')+C(0,-28,40,'#a8a33d')+C(-12,-36,5,'#c5bb55')+C(18,-18,4,'#c5bb55'));
+const lamp=(x,y,s=1)=>at(x,y,s,R(-3,0,6,96,'#4d3424')+R(-12,92,24,7,'#4d3424',3)+P('M-14-26H14L9 2H-9Z','#ffe9a3','#4d3424',4)+P('M-18-26L0-40L18-26Z','#4d3424'));
+const shop=(x,y,s=1,wall='#fbe0a6',awn='#e0714a')=>{let a='';for(let i=0;i<8;i++)a+=P(`M${i*25} 38h25v20a12.5 12 0 0 1-25 0Z`,i%2?'#fff4dc':awn);
+return at(x,y,s,R(8,0,184,150,wall,4)+R(0,-12,200,16,'#b9703c',5)+R(24,80,92,50,'#8a5a30',5)+R(30,86,80,38,'#ffd77a')+R(138,78,38,72,'#9c6434',5)+C(146,116,3,'#ffe9a3')+a+C(44,116,9,'#d9603b')+C(62,114,11,'#8f8f33')+C(82,117,9,'#e2896a'))};
+const scooter=(x,y,s=1,col='#d4552f')=>at(x,y,s,
+ `<ellipse cx="4" cy="44" rx="70" ry="7" fill="#c98a2c" opacity=".3"/>`+
+ P('M-52 20Q-50-6-20-2L4 18H24L36-22L48-20L54 8Q66 14 64 28H-52Z',col)+R(-44,-6,46,9,'#5b3826',4)+P('M36-22L32-34H46','none','#4d3424',5)+C(48,-14,5,'#ffe9a3')+
+ C(-34,30,15,'#3f2b1f')+C(-34,30,6,'#e9d3ae')+C(46,30,15,'#3f2b1f')+C(46,30,6,'#e9d3ae')+
+ P('M-30-8Q-36-40-18-42Q-2-40-6-6Z','#fff0d6')+P('M-8-8Q-10-46 10-46Q26-42 20-8Z','#7a6a2e')+P('M10-10L26 4V18','none','#5b3826',9)+P('M12-34L38-28','none','#f2bd8f',7)+P('M-18-30L4-24','none','#f2bd8f',6)+
+ C(-18,-54,14,'#f6c9a0')+P('M-33-54Q-34-74-14-70Q-1-66-5-56Q-18-66-24-56Q-24-44-34-38Z','#4a2c1c')+
+ C(11,-59,14,'#f2bd8f')+P('M-4-62Q0-80 18-74Q28-70 25-60Q12-70-4-62Z','#33201a')+C(-12,-52,2,'#4a2c1c')+C(17,-57,2,'#4a2c1c'));
+const bush=(x,y,s=1)=>at(x,y,s,C(-40,10,30,'#a29b38')+C(0,0,40,'#8f8f33')+C(42,12,32,'#a8a33d')+[-38,-4,26,48].map((a,i)=>C(a,i%2?-6:8,4,'#fff3cf')).join(''));
+function scene(){let d='';[[330,200],[1090,250],[260,640],[1180,640],[420,430],[1010,470],[150,330],[1300,380],[560,760],[900,800]].forEach(([x,y],i)=>d+=i%2?heart(x,y,.8):C(x,y,5,'#fff3cf')+C(x+14,y+8,3,'#fff3cf'));
+return S('0 0 1440 900',R(0,0,1440,900,'#f9c65b')+P('M-40 520C260 380 420 700 760 640S1180 420 1480 520V640C1200 560 1060 760 760 770S260 520-40 650Z','#fbd67c')+d+
+tree(250,70,1.1)+shop(-40,100,1.25)+tree(1010,60,1)+shop(660,-30,1.15,'#fde8bc','#d98a3a')+shop(1300,330,1.1,'#fce3ae')+tree(1390,130,1.2)+shop(-60,690,1.15,'#e9b369','#c9663c')+
+lamp(160,110,1)+lamp(1275,100,1.15)+lamp(215,640,1.2)+lamp(1215,410,.9)+scooter(250,260,1.15)+scooter(1190,290,1.15,'#d99a2b')+scooter(120,520,1.1,'#fff0d0')+scooter(1200,720,1.15)+
+tree(40,470,.9)+tree(1420,640,1)+bush(380,880,1.2)+bush(1020,890,1.4)+bush(1390,860,1)+bush(40,890,.8),'class="scene" preserveAspectRatio="xMidYMid slice"')}
+
+const ICON={
+Restaurants:C(50,54,30,'#fff8ea')+C(50,54,21,'#f9d9a0')+C(44,50,8,'#d9603b')+C(58,60,7,'#8f8f33')+P('M10 22v18a6 6 0 0 0 6 6v34M16 22v16M22 22v18a6 6 0 0 1-6 6','none','#925a2d',4)+P('M88 22q-12 8-7 30h7v28','none','#925a2d',4),
+'Coffee Shops':P('M22 42H72V62a25 22 0 0 1-50 0Z','#d9603b')+P('M72 48q18 0 10 15q-4 8-14 5','none','#d9603b',6)+R(14,86,68,6,'#925a2d',3)+P('M36 32q-8-8 0-18M54 32q-8-8 0-18','none','#925a2d',4)+heart(47,58,.85,'#fff8ea'),
+Entertainment:R(12,34,76,46,'#925a2d',22)+P('M28 48v18M19 57h18','none','#fff8ea',6)+C(66,51,6,'#f9c65b')+C(76,63,6,'#d9603b')+heart(50,20,1),
+'Amusement Parks':C(50,44,32,'none')+`<circle cx="50" cy="44" r="32" fill="none" stroke="#925a2d" stroke-width="4"/>`+P('M50 12V76M18 44H82M27 21L73 67M73 21L27 67M50 44L30 92M50 44L70 92M20 92H80','none','#925a2d',3)+[[50,12],[82,44],[50,76],[18,44],[73,21],[73,67],[27,67],[27,21]].map(([x,y],i)=>C(x,y,8,['#d9603b','#f9c65b','#8f8f33'][i%3])).join(''),
+Cinemas:R(14,42,72,46,'#925a2d',6)+R(22,52,56,28,'#fff8ea',3)+P('M12 24L82 12L86 28L16 40Z','#46291a')+P('M28 21l10 15M48 18l10 15M68 15l10 15','none','#fff8ea',6)+P('M44 57L62 66L44 75Z','#d9603b'),
+'Outdoor Activities':C(78,22,12,'#f9c65b')+P('M6 86L42 28L78 86Z','#8f8f33')+P('M42 86L66 48L94 86Z','#a8a33d')+P('M42 86L32 86L42 58L52 86Z','#fff8ea')+P('M42 28V12l16 6-16 6','#d9603b','#925a2d',2)};
+const CATS=Object.keys(ICON);
+const icon=c=>S('0 0 100 100',ICON[c]);
+
+/* Place art: v = view (0 cover, 1 close-up, 2 evening, 3 the way there) */
+const TONES=[['#f9c65b','#fbe0a6','#e0714a'],['#f6b27a','#fde8bc','#8f8f33'],['#bfd9c4','#fff0cf','#c9663c'],['#f7d36f','#f3c991','#a34f34']];
+function art(p,v=0,wide=0){const[sky,wall,awn]=TONES[(p.id+v)%4],c=p.cat;let b;
+const ground=(f='#e9b369')=>R(-300,196,1000,54,f);
+if(v===1)b=R(-300,0,1000,250,wall)+R(-300,172,1000,78,'#b9783f')+C(78,66,44,sky)+C(330,50,26,awn)+at(122,28,1.6,ICON[c])+heart(322,128,1.4)+heart(60,148,.9);
+else if(v===2){b=R(-300,0,1000,250,'#6d4a68')+C(330,48,22,'#ffe9a3')+[[40,30],[110,60],[200,24],[260,70],[370,100]].map(([x,y])=>C(x,y,2.5,'#fff3cf')).join('')+ground('#8a5a45')+shop(100,62,.9,'#e8b883',awn)+lamp(64,104,1)+lamp(338,104,1)+P('M0 40Q200 96 400 40','none','#4d3424',1.5);for(let i=1;i<9;i++)b+=C(i*44,40+Math.sin(i/9*Math.PI)*28,5,'#ffd45c')}
+else if(v===3)b=R(-300,0,1000,250,sky)+ground()+P('M150 250Q190 220 196 196H214Q240 224 300 250Z','#fbd67c')+tree(62,138,1)+tree(342,132,1.15)+tree(255,168,.6)+scooter(178,184,1.1);
+else{b=R(-300,0,1000,250,sky)+C(44,42,22,'#fff0bd')+ground();
+if(c==='Restaurants'||c==='Coffee Shops')b+=tree(52,140,.95)+shop(96,50,1,wall,awn)+lamp(344,108,.95)+at(300,150,.6,ICON[c]);
+else if(c==='Cinemas')b+=R(80,52,240,148,wall,6)+R(98,66,204,38,'#8a3f2c',6)+[0,1,2,3,4,5,6,7,8].map(i=>C(110+i*22.5,85,5,'#ffd45c')).join('')+R(160,128,80,72,'#6f411f',4)+P('M200 128v72','none','#f9c65b',3)+R(102,126,40,52,awn,3)+R(258,126,40,52,'#8f8f33',3)+at(325,140,.65,ICON[c])+lamp(46,108,.95);
+else if(c==='Amusement Parks')b+=at(100,20,2,ICON[c])+P('M20 196V130L56 100L92 130V196Z',awn)+C(56,150,13,'#fff8ea')+tree(346,154,.8)+heart(320,92,1.2);
+else if(c==='Entertainment')b+=R(70,60,260,140,wall,16)+R(96,86,208,70,'#6f411f',10)+at(160,80,.8,ICON[c])+R(170,162,60,38,awn,5)+tree(36,160,.7)+lamp(364,110,.9);
+else b+=P('M-20 200L110 62L240 200Z','#8f8f33')+P('M130 200L280 84L430 200Z','#a8a33d')+P('M0 214Q120 190 230 216T400 208V250H0Z','#8ec3bd')+tree(52,166,.65)+tree(350,168,.7)+scooter(220,172,.75)}
+if(wide)b+=tree(-110,138,1)+tree(-220,160,.7)+lamp(-46,108,.95)+tree(500,140,1)+tree(610,164,.7)+lamp(436,108,.95);
+return S(wide?'-150 0 700 250':'0 0 400 250',b,'preserveAspectRatio="xMidYMid slice"')}
+const mapSvg=p=>{const x=120+(p.id*47)%160,y=70+(p.id*29)%70;return S('0 0 400 220',R(0,0,400,220,'#f6e6bf')+R(24,20,90,56,'#cfd08a',8)+R(278,138,98,62,'#cfd08a',8)+P('M-10 180Q110 130 200 176T410 120','none','#a9d3cf',18)+P(`M0 ${y+14}H400M${x} 0V220M0 36H400M70 0L150 220M320 0V220`,'none','#fffdf8',9)+P(`M${x} ${y+16}C${x-30} ${y-18} ${x-14} ${y-36} ${x} ${y-36}S${x+30} ${y-18} ${x} ${y+16}Z`,'#c9502f')+C(x,y-15,8,'#fff8ea'),'role="img"')};
+const emptyArt=S('0 0 320 190',`<ellipse cx="160" cy="165" rx="140" ry="18" fill="#f9d67f"/>`+tree(48,108,.8)+lamp(280,68,1)+scooter(158,126,1.15)+heart(214,36,1.6)+heart(244,64,.9)+heart(104,28,1));
+const logo=S('-18 -18 36 30',P('M0 10C-24-6-14-22 0-10C14-22 24-6 0 10Z','#d9603b')+P('M0-10C14-22 24-6 0 10Z','#925a2d'),'width="30" height="25"');
+</script>
+<script>
+/* ---------- sample data: [name,category,city,area,rating,review count,min,max (thousand VND),hours,description] */
+const RAW=[
+['The Honey Window','Coffee Shops','Ho Chi Minh City','District 1',4.8,412,45,95,'07:30 – 22:30','A sunny corner café with window seats for two, egg coffee and honey cakes baked each morning.'],
+['Lantern & Basil','Restaurants','Hanoi','Hoan Kiem',4.7,356,150,350,'11:00 – 22:00','Home-style northern dishes served under paper lanterns. Ask for the balcony table.'],
+['Moonbeam Cinema','Cinemas','Ho Chi Minh City','District 3',4.6,289,90,180,'09:00 – 00:00','A small cinema with couple sofas, classic romance nights and caramel popcorn.'],
+['Cloud Nine Fun Park','Amusement Parks','Da Nang','Hai Chau',4.5,940,200,450,'15:00 – 22:30','Ferris wheel, carousel and prize stalls. The wheel is prettiest right after sunset.'],
+['Pine Hill Picnic','Outdoor Activities','Da Lat','Ward 3',4.9,198,60,150,'06:00 – 18:00','Rent a basket and a blanket, then settle under the pines with a view over the valley.'],
+['Clay Together Studio','Entertainment','Hanoi','Tay Ho',4.8,167,180,320,'09:00 – 21:00','Shape two mugs side by side. The studio glazes them and has them ready in a week.'],
+['Little Tide Kitchen','Restaurants','Da Nang','Son Tra',4.4,221,120,280,'10:00 – 22:00','Fresh seafood a short walk from the beach, with open-air tables and a calm evening breeze.'],
+['Misty Morning Roastery','Coffee Shops','Da Lat','Ward 1',4.7,503,35,80,'06:30 – 21:00','Locally roasted beans, warm blankets on the terrace and fog rolling past at breakfast.'],
+['Riverside Bike Loop','Outdoor Activities','Ho Chi Minh City','Thu Duc',4.3,132,0,70,'05:30 – 19:00','An easy riverside route with tandem bikes for hire and sugarcane juice at the halfway point.'],
+['Melody Box Lounge','Entertainment','Ho Chi Minh City','District 7',4.2,275,100,250,'12:00 – 23:30','Private singing rooms for two, soft lights and a long list of duets.'],
+['Starlight Rooftop Screen','Cinemas','Hanoi','Ba Dinh',4.5,144,130,220,'18:00 – 23:00','Open-air films on a rooftop with bean bags, blankets and hot ginger tea.'],
+['Sunflower Wonderland','Amusement Parks','Ho Chi Minh City','District 9',4.1,612,250,600,'09:00 – 18:00','Gentle rides, flower gardens and plenty of photo corners for a full day out.']];
+const PLACES=RAW.map(([name,cat,city,area,rating,n,min,max,hours,desc],i)=>({id:i+1,name,cat,city,area,rating,n,min,max,hours,desc,addr:`${12+i*7} Sample Lane, ${area}, ${city}`}));
+const CITIES=[...new Set(PLACES.map(p=>p.city))];
+const PRICES={'':'Any price',low:'Under 100k',mid:'100k – 200k',high:'Over 200k'};
+const priceOk=(p,k)=>!k||(k==='low'?p.min<100:k==='mid'?p.min>=100&&p.min<=200:p.min>200);
+const price=p=>(p.min?p.min+'k':'Free')+' – '+p.max+'k ₫';
+const stars=r=>`<span class="stars" aria-hidden="true">${'★'.repeat(Math.round(r))}${'☆'.repeat(5-Math.round(r))}</span>`;
+const filt={q:'',city:'',cats:[],price:'',rating:0,sort:'popular'};
+const opts=(list,sel,all)=>`<option value="">${all}</option>`+list.map(v=>`<option ${v===sel?'selected':''}>${v}</option>`).join('');
+const favBtn=p=>`<button class="fav" data-fav="${p.id}" aria-pressed="${favs.includes(p.id)}" aria-label="Favorite ${p.name}"><svg viewBox="-18 -18 36 30" aria-hidden="true"><path d="M0 9C-22-5-13-20 0-9C13-20 22-5 0 9Z"/></svg></button>`;
+const card=(p,mode)=>`<article class="card place"><div class="pic"><a href="#place-${p.id}" aria-label="${p.name}">${art(p)}</a>${favBtn(p)}</div><div class="body">
+<span class="tag">${p.cat}</span><h3><a href="#place-${p.id}">${p.name}</a></h3><span class="muted">📍 ${p.area}, ${p.city}</span>
+<div class="row"><span>${stars(p.rating)} <b>${p.rating.toFixed(1)}</b> <span class="muted">(${p.n})</span></span><span class="price">${price(p)}</span></div>
+<div class="actions"><a class="btn sm" href="#place-${p.id}">View Details</a>${mode==='fav'?`<button class="btn ghost sm" data-fav="${p.id}">Remove from Favorites</button>`:''}</div></div></article>`;
+
+const app=$('#app');
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(t.x);t.x=setTimeout(()=>t.hidden=true,2600)}
+const avatar=()=>`<span class="avatar">${user.photo?`<img src="${esc(user.photo)}" alt="">`:esc(user.name.trim()[0].toUpperCase())}</span>`;
+function chrome(){const c=$('#count');c.textContent=favs.length;c.hidden=!favs.length;
+$('#user').innerHTML=user?`<a class="user" href="#profile" aria-label="My profile">${avatar()}<span>${esc(user.name.trim().split(/\s+/).pop())}</span></a>`:`<a class="btn sm" href="#login">Log In</a>`}
+
+const searchForm=()=>`<form class="card search" id="search"><label>Place name<input id="s-q" placeholder="e.g. Honey Window" value="${esc(filt.q)}"></label>
+<label>Location<select id="s-city">${opts(CITIES,filt.city,'All locations')}</select></label>
+<label>Category<select id="s-cat">${opts(CATS,filt.cats[0],'All categories')}</select></label><button class="btn">Search</button></form>`;
+
+function home(){app.innerHTML=`<div class="hero">${scene()}<div class="wrap"><h1>Make Every Date a Little Adventure!</h1><p>Discover lovely places and create unforgettable memories together.</p>${searchForm()}</div></div>
+<div class="wrap"><section class="block"><div class="head"><div><h2>What are you in the mood for?</h2><p>Pick a category to start planning.</p></div></div>
+<div class="cats">${CATS.map(c=>`<button class="card cat" data-cat="${c}">${icon(c)}<span>${c}</span><small>${PLACES.filter(p=>p.cat===c).length} places</small></button>`).join('')}</div></section>
+<section class="block"><div class="head"><div><h2>Featured Places</h2><p>Highly rated spots for your next date.</p></div><a class="link" href="#explore" data-reset>See all places →</a></div>
+<div class="grid">${[...PLACES].sort((a,b)=>b.rating-a.rating).slice(0,4).map(p=>card(p)).join('')}</div></section></div>`;
+$('#search').onsubmit=e=>{e.preventDefault();Object.assign(filt,{q:$('#s-q').value,city:$('#s-city').value,cats:$('#s-cat').value?[$('#s-cat').value]:[],price:'',rating:0});location.hash='explore'};
+$$('[data-cat]').forEach(b=>b.onclick=()=>{reset();filt.cats=[b.dataset.cat];location.hash='explore'});
+$('[data-reset]').onclick=reset}
+function reset(){Object.assign(filt,{q:'',city:'',cats:[],price:'',rating:0,sort:'popular'})}
+
+function explore(){app.innerHTML=`<div class="wrap page"><div><h1>Explore date spots</h1><p class="muted">Search and filter to find a place you will both love.</p></div>
+<label>Search<input id="q" type="search" placeholder="Search by name, area or city" value="${esc(filt.q)}"></label>
+<div class="explore"><aside class="card filters" aria-label="Filters">
+<label>Location<select id="city">${opts(CITIES,filt.city,'All locations')}</select></label>
+<div><h3>Category</h3><div class="chips">${CATS.map(c=>`<button class="chip" data-c="${c}" aria-pressed="${filt.cats.includes(c)}">${c}</button>`).join('')}</div></div>
+<label>Price per person<select id="price">${Object.entries(PRICES).map(([k,v])=>`<option value="${k}" ${k===filt.price?'selected':''}>${v}</option>`).join('')}</select></label>
+<label>Rating<select id="rating">${[[0,'Any rating'],[4,'4.0 and up'],[4.5,'4.5 and up'],[4.8,'4.8 and up']].map(([v,t])=>`<option value="${v}" ${v==filt.rating?'selected':''}>${t}</option>`).join('')}</select></label>
+<button class="btn ghost sm" id="clear">Clear filters</button></aside>
+<div class="results"><div class="row"><b id="n"></b><select id="sort" aria-label="Sort by"><option value="popular">Sort by popularity</option><option value="rating">Sort by rating</option></select></div><div id="list"></div></div></div></div>`;
+const draw=()=>{const q=filt.q.trim().toLowerCase();const r=PLACES.filter(p=>(!q||`${p.name} ${p.area} ${p.city}`.toLowerCase().includes(q))&&(!filt.city||p.city===filt.city)&&(!filt.cats.length||filt.cats.includes(p.cat))&&priceOk(p,filt.price)&&p.rating>=filt.rating).sort((a,b)=>filt.sort==='rating'?b.rating-a.rating:b.n-a.n);
+$('#n').textContent=r.length+(r.length===1?' place':' places');
+$('#list').innerHTML=r.length?`<div class="grid">${r.map(p=>card(p)).join('')}</div>`:`<div class="card empty">${emptyArt}<h3>No places match yet</h3><p class="muted">Try a different name or clear some filters.</p></div>`};
+$('#sort').value=filt.sort;
+$('#q').oninput=e=>{filt.q=e.target.value;draw()};
+for(const k of['city','price','rating','sort'])$('#'+k).onchange=e=>{filt[k]=k==='rating'?+e.target.value:e.target.value;draw()};
+$$('[data-c]').forEach(b=>b.onclick=()=>{const c=b.dataset.c;filt.cats=filt.cats.includes(c)?filt.cats.filter(x=>x!==c):[...filt.cats,c];b.setAttribute('aria-pressed',filt.cats.includes(c));draw()});
+$('#clear').onclick=()=>{reset();explore()};draw()}
+
+const SAMPLE=[['Sample guest A',5,'We stayed much longer than planned. Cozy and easy to talk.'],['Sample guest B',4,'Lovely atmosphere. Go early on weekends to get a good spot.']];
+function detail(p){const mine=reviews[p.id]||[],views=['Front view','Signature detail','In the evening','On the way there'];
+app.innerHTML=`<div class="wrap page"><a class="link" href="#explore">← Back to Explore</a><div class="cover" id="cover">${art(p,0,1)}</div>
+<div class="row"><div><span class="tag">${p.cat}</span><h1>${p.name}</h1><p>${stars(p.rating)} <b>${p.rating.toFixed(1)}</b> <span class="muted">(${p.n+mine.length} reviews)</span></p></div></div>
+<div class="detail"><div class="col">
+<section class="card panel"><h2>About this place</h2><p>${p.desc}</p></section>
+<section class="card panel"><h2>Photo gallery</h2><div class="gallery">${views.map((t,i)=>`<button data-v="${i}" aria-pressed="${!i}" aria-label="${t}">${art(p,i)}</button>`).join('')}</div><p class="muted" id="cap">${views[0]}. Select a picture to show it large.</p></section>
+<section class="card panel"><h2>Reviews and comments</h2>
+<form id="rv" class="col" style="gap:10px"><label>Your rating<select id="r-star">${[5,4,3,2,1].map(n=>`<option value="${n}">${'★'.repeat(n)} (${n})</option>`).join('')}</select></label><label>Your comment<textarea id="r-text" rows="3" maxlength="500" placeholder="How was your date here?"></textarea></label><div class="err" id="r-err"></div><div><button class="btn sm">Post review</button></div></form>
+${[...mine,...SAMPLE].map(([n,s,t])=>`<div class="review"><span class="avatar">${esc(n[0])}</span><div><b>${esc(n)}</b> ${stars(s)}<p>${esc(t)}</p></div></div>`).join('')}</section></div>
+<div class="col"><section class="card panel"><dl><div><dt>Address</dt><dd>${p.addr}</dd></div><div><dt>Opening hours</dt><dd>${p.hours}, daily</dd></div><div><dt>Price range</dt><dd>${price(p)} per person</dd></div></dl>
+<button class="btn" data-fav="${p.id}" data-label aria-pressed="${favs.includes(p.id)}">${favs.includes(p.id)?'♥ Saved to Favorites':'♡ Save to Favorites'}</button>
+<a class="btn ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(p.area+', '+p.city+', Vietnam')}">Get Directions ↗</a></section>
+<section class="card panel map"><h3>Location</h3>${mapSvg(p)}<p class="muted">Illustrated map. This sample place has no real pin, so directions lead to ${p.area}.</p></section></div></div></div>`;
+$$('[data-v]').forEach(b=>b.onclick=()=>{const i=+b.dataset.v;$('#cover').innerHTML=art(p,i,1);$('#cap').textContent=views[i]+'.';$$('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('#rv').onsubmit=e=>{e.preventDefault();const t=$('#r-text').value.trim();if(!t){$('#r-err').textContent='Write a few words before posting.';return}
+reviews[p.id]=[[user?user.name:'You',+$('#r-star').value,t],...mine];save('reviews',reviews);detail(p);toast('Review posted')}}
+
+function favorites(){const list=favs.map(i=>PLACES.find(p=>p.id===i)).filter(Boolean);
+app.innerHTML=`<div class="wrap page"><div><h1>My Favorites</h1><p class="muted">${list.length?list.length+' saved for your next dates.':'Your saved date spots live here.'}</p></div>
+${list.length?`<div class="grid">${list.map(p=>card(p,'fav')).join('')}</div>`:`<div class="card empty">${emptyArt}<h2>No favorites yet</h2><p class="muted">Tap the heart on any place to save it for later.</p><a class="btn" href="#explore">Explore places</a></div>`}</div>`}
+
+const IDEAS=[['Slow Sunday in Saigon','A relaxed day with coffee, a river ride and a film.',[['09:00',1],['16:00',9],['19:30',3]]],['Hanoi, hand in hand','Make something together, then eat and watch the stars.',[['14:00',6],['17:30',2],['20:00',11]]],['Misty Da Lat morning','Fresh coffee first, pine trees after.',[['07:30',8],['10:00',5]]],['Da Nang by the sea','Seafood near the beach and a wheel ride at night.',[['17:00',7],['19:30',4]]]];
+function ideas(){app.innerHTML=`<div class="wrap page"><div><h1>Date Ideas</h1><p class="muted">Ready-made plans. Save a whole one to your favorites.</p></div><div class="ideas">${IDEAS.map(([t,d,s],k)=>`<article class="card panel"><h2>${t}</h2><p class="muted">${d}</p><ol class="plan">${s.map(([h,i])=>{const p=PLACES[i-1];return`<li><time>${h}</time><div><a href="#place-${i}"><b>${p.name}</b></a><div class="muted">${p.cat}, ${p.area}</div></div></li>`}).join('')}</ol><div class="actions"><button class="btn sm" data-plan="${k}">Save this plan</button></div></article>`).join('')}</div></div>`;
+$$('[data-plan]').forEach(b=>b.onclick=()=>{IDEAS[b.dataset.plan][2].forEach(([,i])=>favs.includes(i)||favs.push(i));save('favs',favs);chrome();toast('Plan saved to Favorites')})}
+
+const field=(id,label,type,ph,val='')=>`<label>${label}<input id="${id}" type="${type}" placeholder="${ph}" value="${esc(val)}"></label>`;
+const emailOk=v=>/^\S+@\S+\.\S+$/.test(v);
+function signIn(u){user=u;save('user',u);chrome();location.hash='profile';toast('Welcome, '+u.name+'!')}
+function auth(reg){app.innerHTML=`<div class="auth">${scene()}<div class="wrap"><form class="card" id="af" novalidate>
+<div class="center"><span class="logo">${logo}GoTogether</span><h2 style="font-size:1.4rem;margin-top:6px">${reg?'A little hello. A lovely beginning.':'Welcome to GoTogether!'}</h2><p class="muted">${reg?'Make room for more wonderful moments.':'Your next lovely date starts here.'}</p></div>
+${reg?field('name','Full Name','text','e.g. Linh Nguyễn'):''}${field('email',reg?'Email Address':'Email','email','you@example.com')}${field('pw','Password','password','Enter your password')}
+${reg?field('pw2','Confirm Password','password','Re-enter your password')+`<div class="two">${field('dob','Date of Birth (optional)','date','')}<label>Gender (optional)<select id="gender"><option>Prefer not to say</option><option>Female</option><option>Male</option><option>Other</option></select></label></div>`:'<button type="button" class="link" id="forgot" style="justify-self:end;font-size:13px">Forgot Password?</button>'}
+<div class="err" id="err" role="alert"></div><button class="btn">${reg?'Create Account':'Log In'}</button>
+${reg?'':'<div class="center muted">or continue with</div><button type="button" class="btn ghost" id="google">Continue with Google (demo)</button>'}
+<p class="center">${reg?'Already have an account? <a class="link" href="#login">Log In</a>':'Don’t have an account? <a class="link" href="#register">Sign Up</a>'}</p>
+<p class="center muted" style="font-size:12px">Demo only. Please don’t enter a real password; it is never saved or sent.</p></form><span class="foot">Made for little adventures, together. ♡</span></div></div>`;
+$('#af').onsubmit=e=>{e.preventDefault();const v=id=>$('#'+id).value.trim(),email=v('email'),pw=$('#pw').value;
+const m=reg&&!v('name')?'Enter your full name.':!emailOk(email)?'Enter an email like you@example.com.':pw.length<6?'Use at least 6 characters for the password.':reg&&pw!==$('#pw2').value?'The two passwords do not match.':'';
+if(m){$('#err').textContent=m;return}
+const old=load('profile',null);
+signIn(reg?{name:v('name'),email}:old&&old.email===email?old:{name:email.split('@')[0],email})};
+if(!reg){$('#google').onclick=()=>signIn({name:'Linh Nguyễn',email:'linh@example.com'});$('#forgot').onclick=()=>{$('#err').textContent='Password reset needs a real server, so it is not available in this demo.'}}}
+
+function profile(tab=''){if(!user){location.replace('#login');return}
+const list=favs.slice(0,3).map(i=>PLACES[i-1]);
+const panel=tab==='edit'?`<form class="card panel" id="ed" novalidate><h2>Edit Profile</h2>${field('name','Full name','text','',user.name)}${field('email','Email','email','',user.email)}<label>Profile photo<input id="photo" type="file" accept="image/*"></label><div class="err" id="err"></div><div class="actions"><button class="btn">Save changes</button><button type="button" class="btn ghost" data-tab="">Cancel</button></div></form>`
+:tab==='pw'?`<form class="card panel" id="pf" novalidate><h2>Change Password</h2><p class="muted">Demo form. Nothing you type here is saved.</p>${field('cur','Current password','password','')}${field('nw','New password','password','At least 6 characters')}${field('nw2','Confirm new password','password','')}<div class="err" id="err"></div><div class="actions"><button class="btn">Update password</button><button type="button" class="btn ghost" data-tab="">Cancel</button></div></form>`
+:`<section class="col"><div class="head"><h2>My Favorites</h2><a class="link" href="#favorites">View all (${favs.length}) →</a></div>${list.length?`<div class="grid">${list.map(p=>card(p)).join('')}</div>`:`<div class="card empty">${emptyArt}<p class="muted">Nothing saved yet.</p><a class="btn sm" href="#explore">Explore places</a></div>`}</section>`;
+app.innerHTML=`<div class="wrap page"><h1>My Profile</h1><div class="profile"><aside class="card panel center"><div style="justify-self:center">${avatar()}</div><div style="overflow-wrap:anywhere"><h2>${esc(user.name)}</h2><p class="muted">${esc(user.email)}</p></div>
+<button class="btn" data-tab="edit">Edit Profile</button><button class="btn ghost" data-tab="pw">Change Password</button><a class="btn ghost" href="#favorites">My Favorites</a><button class="btn ghost" id="out">Logout</button></aside>${panel}</div></div>`;
+$$('[data-tab]').forEach(b=>b.onclick=()=>profile(b.dataset.tab));
+$('#out').onclick=()=>{save('profile',user);user=null;save('user',null);chrome();location.hash='login';toast('Logged out')};
+if(tab==='edit')$('#ed').onsubmit=e=>{e.preventDefault();const name=$('#name').value.trim(),email=$('#email').value.trim();if(!name||!emailOk(email)){$('#err').textContent='Enter your name and a valid email.';return}
+const done=photo=>{user={...user,name,email,...(photo&&{photo})};save('user',user);chrome();profile();toast('Profile saved')};
+const f=$('#photo').files[0];if(!f)return done();
+const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),s=Math.min(im.width,im.height);c.width=c.height=240;c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,240,240);done(c.toDataURL('image/jpeg',.85))};im.onerror=()=>$('#err').textContent='That file could not be read as an image. Try a JPG or PNG.';im.src=fr.result};fr.readAsDataURL(f)};
+if(tab==='pw')$('#pf').onsubmit=e=>{e.preventDefault();const m=!$('#cur').value?'Enter your current password.':$('#nw').value.length<6?'Use at least 6 characters.':$('#nw').value!==$('#nw2').value?'The new passwords do not match.':'';if(m){$('#err').textContent=m;return}profile();toast('Password form checked (demo)')}}
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fav]');if(!b)return;const id=+b.dataset.fav,on=!favs.includes(id);
+favs=on?[...favs,id]:favs.filter(x=>x!==id);save('favs',favs);chrome();toast(on?'Saved to Favorites':'Removed from Favorites');
+const h=location.hash.slice(1);if(h==='favorites')return favorites();if(h==='profile')return profile();
+$$(`[data-fav="${id}"]`).forEach(x=>{x.setAttribute('aria-pressed',on);if(x.hasAttribute('data-label'))x.textContent=on?'♥ Saved to Favorites':'♡ Save to Favorites'})});
+function route(){const h=location.hash.slice(1)||'home',m=h.match(/^place-(\d+)$/),p=m&&PLACES[m[1]-1];
+p?detail(p):({explore,ideas,favorites,profile:()=>profile(),login:()=>auth(false),register:()=>auth(true)}[h]||home)();
+$$('nav a').forEach(a=>a.getAttribute('href')==='#'+(p?'explore':h)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));window.scrollTo(0,0)}
+$('#logo').innerHTML=logo+'GoTogether';
+addEventListener('hashchange',route);chrome();route();
+</script>
+
+</body></html>
