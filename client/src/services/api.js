@@ -1,13 +1,32 @@
-const API_BASE = "/api";
 
-export async function getApiHealth() {
-  const response = await fetch(`${API_BASE}/health`);
-  if (!response.ok) throw new Error("API request failed");
-  return response.json();
-}
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || '';
 
-export async function getPlaces() {
-  const response = await fetch(`${API_BASE}/places`);
-  if (!response.ok) throw new Error("Could not load places");
-  return response.json();
+export async function apiRequest(path, options = {}) {
+  if (!API_BASE_URL) {
+    throw new Error(
+      'API is not configured. Set VITE_API_BASE_URL in your .env file.'
+    );
+  }
+
+  const response = await fetch(
+    `${API_BASE_URL}${path}`,
+    {
+      headers: {
+        'Content-Type': 'application/json',
+        ...(options.headers || {})
+      },
+      ...options
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      `API request failed: ${response.status}`
+    );
+  }
+
+  return response.status === 204
+    ? null
+    : response.json();
 }
