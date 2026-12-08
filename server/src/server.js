@@ -1,23 +1,27 @@
-import express from "express";
-import cors from "cors";
-import dotenv from "dotenv";
-import placesRouter from "./routes/places.routes.js";
+import config from "./config/env.js";
+import { openDatabase } from "./config/db.js";
+import { migrate } from "./db/schema.js";
+import { seedIfEmpty, ensureAdmin } from "./db/seed.js";
+import { createApp } from "./app.js";
+import { logger } from "./utils/logger.js";
 
-dotenv.config();
-const app = express();
-const PORT = process.env.PORT || 5000;
+const db = openDatabase(config.databasePath);
+migrate(db);
+if (seedIfEmpty(db)) logger.info("[db] Inserted sample categories, places and date ideas.");
+if (await ensureAdmin(db, { email: config.adminEmail, password: config.adminPassword })) {
+  logger.info(`[db] Created admin account ${config.adminEmail}.`);
+}
 
-app.use(cors({ origin: process.env.CLIENT_URL || "http://localhost:5173" }));
-app.use(express.json());
+const app = createApp({ db });
+const server = app.listen(config.port, () => logger.info(`GoTogether API running at http://localhost:${config.port}`));
 
-app.get("/api/health", (_req, res) => {
-  res.json({ success: true, message: "GoTogether backend is running ♡" });
-});
-app.use("/api/places", placesRouter);
-
-app.use((err, _req, res, _next) => {
-  console.error(err);
-  res.status(500).json({ success: false, message: "Internal server error" });
-});
-
-app.listen(PORT, () => console.log(`GoTogether API running at http://localhost:${PORT}`));
+function shutdown(signal) {
+  logger.info(`${signal} received, shutting down...`);
+  server.close(() => {
+    db.close();
+    process.exit(0);
+  });
+  setTimeout(() => process.exit(1), 10_000).unref();
+}
+process.on("SIGINT", () => shutdown("SIGINT"));
+process.on("SIGTERM", () => shutdown("SIGTERM"));
