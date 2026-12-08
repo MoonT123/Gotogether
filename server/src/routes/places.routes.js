@@ -19,3 +19,4 @@ export function createPlacesRouter({ places, reviews, auth }) {
   router.post("/:id/reviews", auth.requireAuth, validate({ params: idParams, body: reviewBody }), reviews.create);
   return router;
 }
+
