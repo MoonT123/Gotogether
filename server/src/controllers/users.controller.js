@@ -3,7 +3,9 @@ import { ok } from "../utils/response.js";
 export function createUsersController({ users }) {
   return {
     me: (req, res) => ok(res, users.getProfile(req.user)),
-    update: (req, res) => ok(res, users.updateProfile(req.user, req.valid.body)),
+    async update(req, res) {
+      ok(res, await users.updateProfile(req.user, req.valid.body));
+    },
     async changePassword(req, res) {
       ok(res, await users.changePassword(req.user, req.valid.body));
     },
