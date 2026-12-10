@@ -12,7 +12,8 @@ test("register validates input with friendly messages", async () => {
   const cases = [
     [{ ...valid, name: "" }, /full name/i],
     [{ ...valid, email: "nope" }, /you@example\.com/],
-    [{ ...valid, password: "123" }, /at least 6/],
+    [{ ...valid, password: "123" }, /at least 8/],
+    [{ ...valid, password: "1234567" }, /at least 8/],
     [{ ...valid, confirmPassword: "different" }, /do not match/],
     [{ ...valid, dateOfBirth: "2999-01-01" }, /future/],
     [{ ...valid, dateOfBirth: "2000-02-31" }, /does not exist/],
@@ -97,6 +98,25 @@ test("forgot + reset password flow", async () => {
   assert.equal((await t.api("POST", "/api/auth/login", { body: { email: user.email, password: user.password } })).status, 401);
   assert.equal((await t.api("POST", "/api/auth/login", { body: { email: user.email, password: "newpass123" } })).status, 200);
   assert.equal((await t.api("POST", "/api/auth/reset-password", { body: { token, newPassword: "another123" } })).status, 400);
+});
+
+test("a reset token works exactly once, even for concurrent requests", async () => {
+  const user = await t.newUser();
+  const forgot = await t.api("POST", "/api/auth/forgot-password", { body: { email: user.email } });
+  const token = forgot.body.data.devResetToken;
+
+  const attempts = ["racer-pass-1", "racer-pass-2", "racer-pass-3", "racer-pass-4"];
+  const results = await Promise.all(
+    attempts.map(async (newPassword) => ({ newPassword, res: await t.api("POST", "/api/auth/reset-password", { body: { token, newPassword } }) }))
+  );
+  assert.deepEqual(results.map((r) => r.res.status).sort(), [200, 400, 400, 400]);
+
+  // Only the request that won the race changed the password
+  const winner = results.find((r) => r.res.status === 200).newPassword;
+  for (const newPassword of attempts) {
+    const login = await t.api("POST", "/api/auth/login", { body: { email: user.email, password: newPassword } });
+    assert.equal(login.status, newPassword === winner ? 200 : 401, newPassword);
+  }
 });
 
 test("Google sign-in answers 501 when it is not configured", async () => {
