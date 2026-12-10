@@ -1,0 +1,23 @@
+{
+  "_comment": "Spec 002 plan D1 (zones) and D2 (search settings). One source of truth for collect.py and clean.py.",
+  "tool": {
+    "version": "v1.30.1",
+    "exe": "D:/gotogether-tools/gmaps-scraper/google_maps_scraper.exe",
+    "browsers_path": "D:/gotogether-tools/ms-playwright",
+    "driver_path": "D:/gotogether-tools/ms-playwright-go"
+  },
+  "settings": {
+    "queries": ["nhà hàng", "quán cà phê"],
+    "depth": 3,
+    "concurrency": 1,
+    "lang": "vi",
+    "grid_cell_km": 1,
+    "zoom": 15,
+    "exit_on_inactivity": "10m"
+  },
+  "zones": [
+    {"id": "Z1", "name": "Central HCMC + Thủ Đức", "bbox": [10.70, 106.60, 10.90, 106.82]},
+    {"id": "Z2", "name": "Vũng Tàu", "bbox": [10.319, 107.053, 10.391, 107.107]},
+    {"id": "Z3", "name": "Thủ Dầu Một / Thuận An / Dĩ An", "bbox": [10.90, 106.63, 11.00, 106.80]}
+  ]
+}
