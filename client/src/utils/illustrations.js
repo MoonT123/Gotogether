@@ -208,19 +208,23 @@ export const ICON = {
     C(44, 50, 8, '#d9603b') +
     C(58, 60, 7, '#8f8f33') +
 
+    `<g class="utensil-fork">` +
     P(
       'M10 22v18a6 6 0 0 0 6 6v34M16 22v16M22 22v18a6 6 0 0 1-6 6',
       'none',
       '#925a2d',
       4
     ) +
+    `</g>` +
 
+    `<g class="utensil-spoon">` +
     P(
       'M88 22q-12 8-7 30h7v28',
       'none',
       '#925a2d',
       4
-    ),
+    ) +
+    `</g>`,
 
   'Coffee Shops':
     P(
@@ -237,12 +241,14 @@ export const ICON = {
 
     R(14, 86, 68, 6, '#925a2d', 3) +
 
+    `<g class="coffee-steam">` +
     P(
       'M36 32q-8-8 0-18M54 32q-8-8 0-18',
       'none',
       '#925a2d',
       4
     ) +
+    `</g>` +
 
     heart(47, 58, .85, '#fff8ea'),
 
@@ -251,20 +257,30 @@ export const ICON = {
     P('M28 48v18M19 57h18', 'none', '#fff8ea', 6) +
     C(66, 51, 6, '#f9c65b') +
     C(76, 63, 6, '#d9603b') +
-    heart(50, 20, 1),
+    `<g class="game-heart">` +
+    heart(50, 20, 1) +
+    `</g>`,
 
   'Amusement Parks':
+    `<g class="ferris-wheel">` +
     C(50, 44, 32, 'none') +
-
     `<circle cx="50" cy="44" r="32" fill="none" stroke="#925a2d" stroke-width="4"/>` +
+    P(
+      'M50 12V76M18 44H82M27 21L73 67M73 21L27 67',
+      'none',
+      '#925a2d',
+      3
+    ) +
+    `</g>` +
 
     P(
-      'M50 12V76M18 44H82M27 21L73 67M73 21L27 67M50 44L30 92M50 44L70 92M20 92H80',
+      'M50 44L30 92M50 44L70 92M20 92H80',
       'none',
       '#925a2d',
       3
     ) +
 
+    `<g class="ferris-wheel cabins">` +
     [
       [50, 12],
       [82, 44],
@@ -283,12 +299,18 @@ export const ICON = {
           ['#d9603b', '#f9c65b', '#8f8f33'][i % 3]
         )
       )
-      .join(''),
+      .join('') +
+    `</g>`,
 
   Cinemas:
     R(14, 42, 72, 46, '#925a2d', 6) +
     R(22, 52, 56, 28, '#fff8ea', 3) +
+    P(
+      'M44 57L62 66L44 75Z',
+      '#d9603b'
+    ) +
 
+    `<g class="cinema-lid">` +
     P(
       'M12 24L82 12L86 28L16 40Z',
       '#46291a'
@@ -300,11 +322,7 @@ export const ICON = {
       '#fff8ea',
       6
     ) +
-
-    P(
-      'M44 57L62 66L44 75Z',
-      '#d9603b'
-    ),
+    `</g>`,
 
   'Outdoor Activities':
     C(78, 22, 12, '#f9c65b') +
@@ -325,11 +343,20 @@ export const ICON = {
     ) +
 
     P(
-      'M42 28V12l16 6-16 6',
+      'M42 28V12',
+      'none',
+      '#925a2d',
+      2
+    ) +
+
+    `<g class="outdoor-flag">` +
+    P(
+      'M42 12l16 6-16 6',
       '#d9603b',
       '#925a2d',
       2
-    )
+    ) +
+    `</g>`
 };
 
 export const CATS = Object.keys(ICON);

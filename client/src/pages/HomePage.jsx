@@ -65,6 +65,7 @@ export default function HomePage({
               <button
                 className="card cat"
                 key={cat}
+                data-category={cat}
                 onClick={() => onSearch({ cat })}
               >
                 <Illustration

@@ -1,6 +1,7 @@
 
 import { art } from '../utils/illustrations';
 import { price, stars } from '../data/places';
+import { motion, useReducedMotion } from 'framer-motion';
 
 import Illustration from './Illustration';
 
@@ -8,20 +9,48 @@ export default function PlaceCard({
   place,
   isFavorite,
   onToggleFavorite,
-  mode
+  mode,
+  index = 0
 }) {
+  const reduceMotion = useReducedMotion();
+  const entrance = reduceMotion
+    ? {}
+    : {
+        initial: { opacity: 0, y: 22 },
+        animate: { opacity: 1, y: 0 },
+        transition: {
+          duration: 0.48,
+          delay: Math.min(index * 0.07, 0.35),
+          ease: [0.22, 1, 0.36, 1]
+        }
+      };
+
   return (
-    <article className="card place">
+    <motion.article
+      className="card place"
+      {...entrance}
+      whileHover={
+        reduceMotion
+          ? undefined
+          : {
+              y: -6,
+              transition: { duration: 0.22, ease: [0.22, 1, 0.36, 1] }
+            }
+      }
+    >
 
       <div className="pic">
         <a
           href={`#place-${place.id}`}
           aria-label={place.name}
         >
-          <Illustration html={art(place)} />
+          <Illustration
+            html={art(place)}
+            className="place-illustration"
+          />
         </a>
 
-        <button
+        <motion.button
           className="fav"
           data-fav
           aria-pressed={isFavorite}
@@ -29,6 +58,7 @@ export default function PlaceCard({
             isFavorite ? 'Remove' : 'Add'
           } ${place.name} to favorites`}
           onClick={() => onToggleFavorite(place.id)}
+          whileTap={reduceMotion ? undefined : { scale: 0.86 }}
         >
           <svg
             viewBox="-18 -18 36 30"
@@ -36,7 +66,7 @@ export default function PlaceCard({
           >
             <path d="M0 9C-22-5-13-20 0-9C13-20 22-5 0 9Z" />
           </svg>
-        </button>
+        </motion.button>
       </div>
 
       <div className="body">
@@ -100,6 +130,6 @@ export default function PlaceCard({
 
         </div>
       </div>
-    </article>
+    </motion.article>
   );
 }
