@@ -8,7 +8,6 @@ import { logger } from "../utils/logger.js";
 const sha256 = (value) => createHash("sha256").update(value).digest("hex");
 const GOOGLE_TOKENINFO = "https://oauth2.googleapis.com/tokeninfo?id_token=";
 
-/** Public representation of a user (never contains the password hash). */
 export function toPublicUser(user, { favoritesCount } = {}) {
   const out = {
     id: user.id,
@@ -64,7 +63,6 @@ export function createAuthService({ db, repos, config, fetchImpl = globalThis.fe
       return session(user);
     },
 
-    /** "Continue with Google": verifies a Google ID token and signs the person in (creating the account if needed). */
     async loginWithGoogle({ idToken }) {
       if (!config.googleClientId) {
         throw new AppError(501, "Google sign-in is not configured on this server.");
@@ -90,7 +88,10 @@ export function createAuthService({ db, repos, config, fetchImpl = globalThis.fe
       if (!user) {
         const sameEmail = users.findByEmail(email);
         if (sameEmail) {
-          users.linkGoogle(sameEmail.id, info.sub); // email is verified by Google
+          
+          if (sameEmail.googleSub) throw unauthorized("Google sign-in failed. Please try again.");
+          
+          users.linkGoogle(sameEmail.id, info.sub);
           user = users.findById(sameEmail.id);
         } else {
           user = users.create({ name: info.name || email.split("@")[0], email, googleSub: info.sub });
@@ -99,11 +100,6 @@ export function createAuthService({ db, repos, config, fetchImpl = globalThis.fe
       return session(user);
     },
 
-    /**
-     * Starts a password reset. The response is always the same so that the endpoint cannot be used to find
-     * out which emails are registered. There is no mailer yet: the link is written to the server log, and
-     * outside production the token is also returned so the flow can be tested.
-     */
     async requestPasswordReset({ email }) {
       const user = users.findByEmail(email);
       let devResetToken;
@@ -112,20 +108,28 @@ export function createAuthService({ db, repos, config, fetchImpl = globalThis.fe
         const now = new Date();
         passwordResets.purge(now.toISOString());
         passwordResets.create(user.id, sha256(token), new Date(now.getTime() + config.resetTokenMinutes * 60000).toISOString());
-        logger.info(`[password-reset] ${email} -> token: ${token} (valid ${config.resetTokenMinutes} min)`);
-        if (!config.isProduction) devResetToken = token;
+        if (config.isProduction) {
+          
+          logger.warn(`[password-reset] A reset was requested for user #${user.id}, but no mailer is configured, so nothing was sent.`);
+        } else {
+          logger.info(`[password-reset] ${email} -> token: ${token} (valid ${config.resetTokenMinutes} min)`);
+          devResetToken = token;
+        }
       }
       return { devResetToken };
     },
 
     async resetPassword({ token, newPassword }) {
-      const now = new Date().toISOString();
-      const reset = passwordResets.findValid(sha256(token), now);
-      if (!reset) throw badRequest("This reset link is invalid or has expired.");
+      const tokenHash = sha256(token);
+      const invalid = () => badRequest("This reset link is invalid or has expired.");
+
+      const reset = passwordResets.findValid(tokenHash, new Date().toISOString());
+      if (!reset) throw invalid();
       const passwordHash = await hashPassword(newPassword);
       return withTransaction(db, () => {
+       
+        if (!passwordResets.markUsed(reset.id, new Date().toISOString())) throw invalid();
         const user = users.setPassword(reset.userId, passwordHash);
-        passwordResets.markUsed(reset.id, now);
         return session(user);
       });
     },
