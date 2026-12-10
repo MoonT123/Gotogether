@@ -2,7 +2,7 @@ import { z } from "zod";
 import { blank, text } from "./common.js";
 import { email, password, dateOfBirth, gender } from "./auth.schemas.js";
 
-const MAX_AVATAR_CHARS = 400_000; // ~300 KB of image data; the prototype sends a 240×240 JPEG (~20 KB)
+const MAX_AVATAR_CHARS = 400_000;
 const MAGIC = { "image/png": "iVBORw0KGgo", "image/jpeg": "/9j/", "image/jpg": "/9j/", "image/webp": "UklGR" };
 
 const avatar = z
@@ -19,12 +19,16 @@ export const updateProfileBody = z
   .object({
     name: text("Full name", { max: 80 }).optional(),
     email: email.optional(),
-    // null removes the photo
+  
     avatar: avatar.nullable().optional(),
     dateOfBirth: blank(dateOfBirth.nullable().optional()),
     gender: blank(gender.nullable().optional()),
+   
+    currentPassword: z.string().max(128).optional(),
   })
-  .refine((d) => Object.values(d).some((v) => v !== undefined), { message: "Send at least one field to update." });
+  .refine(({ currentPassword: _ignored, ...fields }) => Object.values(fields).some((v) => v !== undefined), {
+    message: "Send at least one field to update.",
+  });
 
 export const changePasswordBody = z
   .object({
