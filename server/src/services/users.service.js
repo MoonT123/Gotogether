@@ -9,8 +9,15 @@ export function createUsersService({ repos, authService }) {
   return {
     getProfile: (user) => toPublicUser(user, { favoritesCount: users.countFavorites(user.id) }),
 
-    updateProfile(user, fields) {
-      if (fields.email && fields.email !== user.email) {
+    async updateProfile(user, { currentPassword, ...fields }) {
+      const changingEmail = fields.email !== undefined && fields.email.toLowerCase() !== user.email.toLowerCase();
+      if (changingEmail) {
+        
+        if (!user.passwordHash) throw forbidden("Set a password for your account before changing your email.");
+        if (!currentPassword) throw forbidden("Enter your current password to change your email.");
+        if (!(await verifyPassword(currentPassword, user.passwordHash))) throw forbidden("Your current password is incorrect.");
+      }
+      if (changingEmail) {
         const other = users.findByEmail(fields.email);
         if (other && other.id !== user.id) throw conflict("An account with this email already exists.");
       }
@@ -23,7 +30,6 @@ export function createUsersService({ repos, authService }) {
       }
     },
 
-    /** Changes the password and returns a fresh session; every older token stops working. */
     async changePassword(user, { currentPassword, newPassword }) {
       if (user.passwordHash) {
         if (!currentPassword) throw forbidden("Enter your current password.");
@@ -33,11 +39,10 @@ export function createUsersService({ repos, authService }) {
       return authService.session(updated);
     },
 
-    /** Returns { mime, buffer } for the user's photo, or throws 404. */
     getAvatar(id) {
-      const user = users.findById(id);
-      const m = user?.avatar && /^data:(image\/[a-z]+);base64,(.+)$/.exec(user.avatar);
-      if (!m) throw notFound("This user has no profile photo.");
+      const avatar = users.findPublicAvatar(id);
+      const m = avatar && /^data:(image\/[a-z]+);base64,(.+)$/.exec(avatar);
+      if (!m) throw notFound("Profile photo not found.");
       return { mime: m[1], buffer: Buffer.from(m[2], "base64") };
     },
   };
