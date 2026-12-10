@@ -28,7 +28,14 @@ export function createUsersRepository(db) {
   const setPassword = db.prepare(
     `UPDATE users SET password_hash = ?, token_version = token_version + 1, ${TOUCH} WHERE id = ?`
   );
-  const linkGoogle = db.prepare(`UPDATE users SET google_sub = ?, ${TOUCH} WHERE id = ?`);
+ 
+  const linkGoogle = db.prepare(
+    `UPDATE users SET google_sub = ?, password_hash = NULL, token_version = token_version + 1, ${TOUCH} WHERE id = ?`
+  );
+  
+    `SELECT u.avatar FROM users u
+      WHERE u.id = ? AND u.avatar IS NOT NULL AND EXISTS (SELECT 1 FROM reviews r WHERE r.user_id = u.id)`
+  );
   const favoritesCount = db.prepare("SELECT COUNT(*) AS n FROM favorites WHERE user_id = ?");
 
   return {
@@ -41,7 +48,7 @@ export function createUsersRepository(db) {
       return toUser(byId.get(Number(lastInsertRowid)));
     },
 
-    /** Updates only the whitelisted profile fields present in `fields`. */
+  
     update(id, fields) {
       const keys = Object.keys(fields).filter((k) => k in UPDATABLE);
       if (keys.length) {
@@ -51,12 +58,12 @@ export function createUsersRepository(db) {
       return toUser(byId.get(id));
     },
 
-    /** Stores a new password hash and invalidates every older token. */
     setPassword(id, passwordHash) {
       setPassword.run(passwordHash, id);
       return toUser(byId.get(id));
     },
-    linkGoogle: (id, sub) => linkGoogle.run(sub, id),
+  
+    findPublicAvatar: (id) => publicAvatar.get(id)?.avatar ?? null,
     countFavorites: (id) => favoritesCount.get(id).n,
   };
 }
