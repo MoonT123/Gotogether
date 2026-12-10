@@ -12,7 +12,6 @@ test("ensureAdmin creates a missing admin but never promotes an account that alr
   const db = openDatabase(":memory:");
   migrate(db);
   try {
-   
     db.prepare("INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)").run("Squatter", "boss@example.com", "scrypt$squatter");
 
     assert.equal(await ensureAdmin(db, { email: "Boss@Example.com", password: "a-long-admin-password" }), false);
