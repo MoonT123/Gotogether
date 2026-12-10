@@ -8,10 +8,14 @@ REST API for the GoTogether app: places, categories, reviews, favorites, date id
 cd server
 cp .env.example .env      # then edit JWT_SECRET (and optionally ADMIN_EMAIL / ADMIN_PASSWORD)
 npm install
-npm run dev               # http://localhost:5000
-npm test                  # 27 integration tests, in-memory database
+npm run dev               # http://localhost:5000 (runs with NODE_ENV=development)
+npm test                  # 41 integration tests, in-memory database
 ```
 
+* **Development vs production:** the server is safe by default. Only `NODE_ENV=development` (set by `npm run dev` and
+  in `.env.example`) or `NODE_ENV=test` allow the conveniences (fallback `JWT_SECRET`, reset tokens in the API response
+  and log). **Any other value, or no `NODE_ENV` at all, is production**: the server then refuses to start without a
+  strong `JWT_SECRET` (32+ characters, not a placeholder). When deploying, set `NODE_ENV=production`.
 * **Node.js 22.13 or newer** is required: the database uses Node's built-in `node:sqlite`, so there is nothing
   extra to install (Node prints an `ExperimentalWarning` about it; that is expected).
 * The SQLite file is created at `server/database/gotogether.sqlite` on first start and filled with the 12 sample
@@ -36,16 +40,16 @@ npm test                  # 27 integration tests, in-memory database
 | **Auth** | | | |
 | POST | `/auth/register` | – | `{ name, email, password, confirmPassword?, dateOfBirth?, gender? }` → `{ token, user }` |
 | POST | `/auth/login` | – | `{ email, password }` → `{ token, user }` |
-| POST | `/auth/google` | – | `{ idToken }` Google sign-in (needs `GOOGLE_CLIENT_ID`, otherwise 501) |
-| POST | `/auth/forgot-password` | – | `{ email }`. Always answers the same. No mailer yet: the token is printed in the server log, and returned as `devResetToken` outside production |
+| POST | `/auth/google` | – | `{ idToken }` Google sign-in (needs `GOOGLE_CLIENT_ID`, otherwise 501). If the verified email already has a password account, Google is linked to it **and its password and old sessions are removed** (see Security notes) |
+| POST | `/auth/forgot-password` | – | `{ email }`. Always answers the same. No mailer yet: with `NODE_ENV=development/test` the token is printed in the server log and returned as `devResetToken`; in production it is neither logged nor returned (so password reset needs a mailer before it is usable there) |
 | POST | `/auth/reset-password` | – | `{ token, newPassword }` → `{ token, user }` |
 | POST | `/auth/logout` | user | Stateless; the client just discards its token |
 | GET | `/auth/me` | user | Same as `/users/me` |
 | **Profile** | | | |
 | GET | `/users/me` | user | Profile incl. `favoritesCount` and `avatar` (data URL) |
-| PATCH | `/users/me` | user | Any of `name, email, avatar (data URL or null), dateOfBirth, gender` |
+| PATCH | `/users/me` | user | Any of `name, email, avatar (data URL or null), dateOfBirth, gender`. Changing `email` also needs `currentPassword` (403 otherwise; accounts without a password must set one first) |
 | PUT | `/users/me/password` | user | `{ currentPassword, newPassword }` → fresh `{ token, user }` |
-| GET | `/users/:id/avatar` | – | The user's photo as an image (404 if none) |
+| GET | `/users/:id/avatar` | – | The photo of a user who has posted a review, as an image. 404 for everyone else (no photo, no reviews or no such user all look the same) |
 | **Places** | | | |
 | GET | `/places` | optional | Query: `q, city, category (a,b or repeated), price (low\|mid\|high), minRating, sort (popular\|rating\|price_asc\|price_desc\|newest), page, limit` |
 | GET | `/places/featured` | optional | Top-rated places (`limit`, default 4) |
@@ -73,7 +77,7 @@ npm test                  # 27 integration tests, in-memory database
 
 See [`.env.example`](.env.example). Important ones: `JWT_SECRET` (**required** when `NODE_ENV=production`; the server
 refuses to start without it), `CLIENT_URL` (comma-separated list of allowed origins), `DATABASE_PATH`,
-`ADMIN_EMAIL` + `ADMIN_PASSWORD` (creates/promotes an admin on startup), `GOOGLE_CLIENT_ID`, `TRUST_PROXY`.
+`ADMIN_EMAIL` + `ADMIN_PASSWORD` (creates an admin on startup when no account has that email; an existing account is never promoted and a warning is logged instead), `GOOGLE_CLIENT_ID`, `TRUST_PROXY`.
 
 ## Code layout
 
@@ -91,8 +95,20 @@ test/                      # node:test integration suites (npm test)
 
 ## Security notes
 
+* Passwords must have at least 8 characters (`PASSWORD_MIN_LENGTH`).
+* Emails are **not verified** at registration (there is no mailer yet). Because of that, signing in with Google to an
+  email that already has a password account takes the account over for the Google identity: the password is removed
+  and every older token is revoked, so whoever registered the address first cannot keep access. The owner sets a new
+  password with "forgot password" or `PUT /users/me/password`. A Google identity that is already linked is never
+  replaced by another one. For the same reason `register` still answers 409 for a taken email, unlike
+  `forgot-password`, which always answers the same: hiding it would need email verification.
 * Passwords are hashed with scrypt; login does the same work for unknown emails to avoid timing leaks, and reset
-  tokens are stored only as SHA-256 hashes, expire after `RESET_TOKEN_MINUTES`, and work once.
+  tokens are stored only as SHA-256 hashes, expire after `RESET_TOKEN_MINUTES`, and work once (claimed with a conditional
+  `UPDATE`, so concurrent requests with the same token cannot both succeed).
+* The strict limit (`RATE_LIMIT_AUTH_MAX`) applies to login, register, Google, forgot/reset password and to changing the
+  email, not to `/auth/me` or `/auth/logout`.
+* Security headers come from `helmet` (CSP `default-src 'none'`, HSTS, `X-Frame-Options: DENY`, ...). An unhandled
+  promise rejection or uncaught exception is logged and the process exits (code 1) after finishing in-flight requests.
 * All SQL uses prepared statements; all input is validated; the profile photo must be a real PNG/JPEG/WebP data URL (≤ ~300 KB).
 * In-memory rate limiting protects login/register/reset (`RATE_LIMIT_AUTH_MAX` per 15 min per IP) and the API as a
   whole. If you run several server instances, move this to a shared store (e.g. Redis).
