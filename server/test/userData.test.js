@@ -6,7 +6,6 @@ let t;
 before(async () => { t = await startServer(); });
 after(() => t.close());
 
-// 1x1 transparent PNG
 const PNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
 
 test("profile: update name/email, photo upload and removal", async () => {
@@ -14,10 +13,15 @@ test("profile: update name/email, photo upload and removal", async () => {
   const b = await t.newUser("Binh");
 
   assert.equal((await t.api("PATCH", "/api/users/me", { token: a.token, body: {} })).status, 400);
-  assert.equal((await t.api("PATCH", "/api/users/me", { token: a.token, body: { email: b.email } })).status, 409);
+  assert.equal((await t.api("PATCH", "/api/users/me", { token: a.token, body: { email: b.email, currentPassword: a.password } })).status, 409);
   assert.equal((await t.api("PATCH", "/api/users/me", { token: a.token, body: { name: "  " } })).status, 400);
+  // a password alone is not an update
+  assert.equal((await t.api("PATCH", "/api/users/me", { token: a.token, body: { currentPassword: a.password } })).status, 400);
 
-  const upd = await t.api("PATCH", "/api/users/me", { token: a.token, body: { name: "Anh Tran", email: "anh.new@example.com", gender: "Male" } });
+  const upd = await t.api("PATCH", "/api/users/me", {
+    token: a.token,
+    body: { name: "Anh Tran", email: "anh.new@example.com", gender: "Male", currentPassword: a.password },
+  });
   assert.equal(upd.status, 200);
   assert.equal(upd.body.data.name, "Anh Tran");
   assert.equal(upd.body.data.email, "anh.new@example.com");
@@ -26,16 +30,60 @@ test("profile: update name/email, photo upload and removal", async () => {
     assert.equal((await t.api("PATCH", "/api/users/me", { token: a.token, body: { avatar } })).status, 400, avatar);
   }
 
-  assert.equal((await t.api("GET", `/api/users/${a.user.id}/avatar`)).status, 404);
   const withPhoto = await t.api("PATCH", "/api/users/me", { token: a.token, body: { avatar: PNG } });
   assert.equal(withPhoto.status, 200);
   assert.equal(withPhoto.body.data.avatar, PNG);
-  const served = await t.api("GET", `/api/users/${a.user.id}/avatar`);
-  assert.equal(served.status, 200);
-  assert.equal(served.headers.get("content-type"), "image/png");
 
   const removed = await t.api("PATCH", "/api/users/me", { token: a.token, body: { avatar: null } });
   assert.equal(removed.body.data.avatar, null);
+});
+
+test("changing the email needs the current password", async () => {
+  const u = await t.newUser("Chi");
+  const patch = (body) => t.api("PATCH", "/api/users/me", { token: u.token, body });
+
+  assert.equal((await patch({ email: "chi.new@example.com" })).status, 403);
+  assert.equal((await patch({ email: "chi.new@example.com", currentPassword: "not-my-password" })).status, 403);
+  assert.equal((await t.api("GET", "/api/users/me", { token: u.token })).body.data.email, u.email);
+
+  // Sending the unchanged email (the profile form always does) or other fields needs no password
+  assert.equal((await patch({ email: u.email.toUpperCase(), name: "Chi Le" })).status, 200);
+  assert.equal((await patch({ gender: "Female" })).status, 200);
+
+  const changed = await patch({ email: "Chi.New@Example.com", currentPassword: u.password });
+  assert.equal(changed.status, 200);
+  assert.equal(changed.body.data.email, "chi.new@example.com");
+  assert.equal((await t.api("POST", "/api/auth/login", { body: { email: "chi.new@example.com", password: u.password } })).status, 200);
+
+  // The password check comes first, so the "email already taken" answer cannot be used to probe for accounts
+  const other = await t.newUser();
+  assert.equal((await patch({ email: other.email })).status, 403);
+});
+
+test("profile photos are public only for reviewers, and every miss looks the same", async () => {
+  const u = await t.newUser("Duc");
+  const url = `/api/users/${u.user.id}/avatar`;
+  const miss = await t.api("GET", "/api/users/999999/avatar");
+  assert.equal(miss.status, 404);
+
+  await t.api("PATCH", "/api/users/me", { token: u.token, body: { avatar: PNG } });
+  // Has a photo, but has not reviewed anything, so the photo is not public and the answer matches a missing id
+  const hidden = await t.api("GET", url);
+  assert.equal(hidden.status, 404);
+  assert.equal(hidden.text, miss.text);
+
+  // Once the user has a review, that review shows their photo URL, and the photo is served
+  const review = await t.api("POST", "/api/places/2/reviews", { token: u.token, body: { rating: 5, comment: "Lovely." } });
+  assert.equal(review.status, 201);
+  assert.equal(review.body.data.review.author.avatarUrl, url);
+  const served = await t.api("GET", url);
+  assert.equal(served.status, 200);
+  assert.equal(served.headers.get("content-type"), "image/png");
+  assert.equal(served.headers.get("cross-origin-resource-policy"), "cross-origin");
+
+  // Removing the photo takes it down again
+  await t.api("PATCH", "/api/users/me", { token: u.token, body: { avatar: null } });
+  assert.equal((await t.api("GET", url)).status, 404);
 });
 
 test("change password: needs the current one, rotates the session", async () => {
