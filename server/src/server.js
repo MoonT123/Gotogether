@@ -15,13 +15,25 @@ if (await ensureAdmin(db, { email: config.adminEmail, password: config.adminPass
 const app = createApp({ db });
 const server = app.listen(config.port, () => logger.info(`GoTogether API running at http://localhost:${config.port}`));
 
-function shutdown(signal) {
-  logger.info(`${signal} received, shutting down...`);
+let shuttingDown = false;
+function shutdown(reason, exitCode = 0) {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  logger.info(`${reason} received, shutting down...`);
   server.close(() => {
     db.close();
-    process.exit(0);
+    process.exit(exitCode);
   });
   setTimeout(() => process.exit(1), 10_000).unref();
 }
 process.on("SIGINT", () => shutdown("SIGINT"));
 process.on("SIGTERM", () => shutdown("SIGTERM"));
+
+process.on("unhandledRejection", (reason) => {
+  logger.error("[fatal] Unhandled promise rejection:", reason);
+  shutdown("unhandledRejection", 1);
+});
+process.on("uncaughtException", (error) => {
+  logger.error("[fatal] Uncaught exception:", error);
+  shutdown("uncaughtException", 1);
+});
