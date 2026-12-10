@@ -7,3 +7,23 @@ node_modules/
 
 dist/
 .DS_Store
+
+# IDE (IntelliJ)
+.idea/
+*.iml
+
+# Python (ml/)
+.venv/
+__pycache__/
+.pytest_cache/
+
+# Mọi dữ liệu ML chỉ để trên máy: dữ liệu gốc (chưa xác minh giấy phép), dữ liệu thu thập
+# và dữ liệu sinh ra. File model được tạo lại khi cần, không commit.
+ml/data/
+ml/models/
+
+# Tài liệu làm việc nội bộ, chỉ để trên máy. Phần giới thiệu công khai nằm ở ml/README.md.
+specs/
+learning/
+CLAUDE.md
+.claude/

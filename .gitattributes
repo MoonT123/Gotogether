@@ -1,0 +1,4 @@
+# Dữ liệu gốc phải giữ nguyên từng byte.
+# "-text" = không bao giờ đổi kiểu xuống dòng (nếu không, core.autocrlf sẽ đổi LF thành CRLF
+# khi checkout và làm thay đổi mã SHA-256 của file).
+ml/data/raw/** -text
