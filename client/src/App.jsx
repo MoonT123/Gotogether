@@ -4,7 +4,7 @@ import {
   useEffect,
   useState
 } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 
 import Header from './components/Header';
 import Footer from './components/Footer';
@@ -227,14 +227,17 @@ export default function App() {
         activeRoute={activeRoute}
       />
 
-      <motion.main
-        key={route}
-        initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-        animate={reduceMotion ? undefined : { opacity: 1, y: 0 }}
-        transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
-      >
-        {page}
-      </motion.main>
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.main
+          key={route}
+          initial={reduceMotion ? false : { opacity: 0, y: 10, filter: 'blur(3px)' }}
+          animate={reduceMotion ? undefined : { opacity: 1, y: 0, filter: 'blur(0px)' }}
+          exit={reduceMotion ? undefined : { opacity: 0, y: -6, filter: 'blur(2px)' }}
+          transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+        >
+          {page}
+        </motion.main>
+      </AnimatePresence>
 
       <Footer />
 

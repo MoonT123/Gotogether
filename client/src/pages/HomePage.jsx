@@ -11,6 +11,7 @@ import { PLACES } from '../data/places';
 import Illustration from '../components/Illustration';
 import SearchBar from '../components/SearchBar';
 import PlaceGrid from '../components/PlaceGrid';
+import { motion, useReducedMotion } from 'framer-motion';
 
 export default function HomePage({
   favorites,
@@ -18,6 +19,8 @@ export default function HomePage({
   onToggleFavorite,
   onSearch
 }) {
+  const reduceMotion = useReducedMotion();
+
   return (
     <>
       <div className="hero">
@@ -29,16 +32,31 @@ export default function HomePage({
 
         <div className="wrap">
 
-          <h1>
+          <motion.h1
+            initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+            animate={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+            transition={{ duration: 0.68, ease: [0.22, 1, 0.36, 1] }}
+          >
             Make Every Date a Little Adventure!
-          </h1>
+          </motion.h1>
 
-          <p>
+          <motion.p
+            initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+            animate={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+            transition={{ duration: 0.58, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+          >
             Discover lovely places and create
             unforgettable memories together.
-          </p>
+          </motion.p>
 
-          <SearchBar onSearch={onSearch} />
+          <motion.div
+            className="hero-search"
+            initial={reduceMotion ? false : { opacity: 0, y: 16, scale: 0.985 }}
+            animate={reduceMotion ? undefined : { opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.62, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <SearchBar onSearch={onSearch} />
+          </motion.div>
 
         </div>
       </div>
