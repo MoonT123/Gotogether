@@ -103,20 +103,96 @@ LEFT JOIN (SELECT place_id, COUNT(*) AS cnt, SUM(rating) AS total FROM reviews G
   ON r.place_id = p.id;
 `;
 
-export const MIGRATIONS = [SCHEMA_V1];
+// V2 (spec 004, FR-12, plan D-B2): places gets place_key, lat, lng; unknown description, opening
+// hours and prices may be NULL ("không biết") instead of a fake value (C4).
+// SQLite cannot change NOT NULL / CHECK in place, so the table is rebuilt (sqlite.org/lang_altertable.html §7):
+// new table → copy rows with the same ids → drop old → rename. Keeping the ids keeps reviews,
+// favorites and date idea stops linked. The view depends on the table, so it is dropped and recreated.
+const SCHEMA_V2 = `
+DROP VIEW places_view;
 
-/** Applies pending migrations, tracked through PRAGMA user_version. */
+CREATE TABLE places_new (
+  id             INTEGER PRIMARY KEY AUTOINCREMENT,
+  name           TEXT NOT NULL,
+  category_id    INTEGER NOT NULL REFERENCES categories(id),
+  city           TEXT NOT NULL,
+  area           TEXT NOT NULL,
+  address        TEXT NOT NULL,
+  description    TEXT,
+  opening_hours  TEXT,
+  price_min      INTEGER CHECK (price_min IS NULL OR price_min >= 0),
+  price_max      INTEGER CHECK (price_max IS NULL OR price_min IS NULL OR price_max >= price_min),
+  seed_rating    REAL    NOT NULL DEFAULT 0,
+  seed_reviews   INTEGER NOT NULL DEFAULT 0,
+  created_at     TEXT NOT NULL DEFAULT (${NOW}),
+  updated_at     TEXT NOT NULL DEFAULT (${NOW}),
+  -- Catalogue places from the ML export (NULL for the sample places).
+  place_key      TEXT UNIQUE,
+  lat            REAL CHECK (lat IS NULL OR lat BETWEEN -90 AND 90),
+  lng            REAL CHECK (lng IS NULL OR lng BETWEEN -180 AND 180)
+);
+
+INSERT INTO places_new (id, name, category_id, city, area, address, description, opening_hours,
+                        price_min, price_max, seed_rating, seed_reviews, created_at, updated_at)
+SELECT id, name, category_id, city, area, address, description, opening_hours,
+       price_min, price_max, seed_rating, seed_reviews, created_at, updated_at
+FROM places;
+
+DROP TABLE places;
+ALTER TABLE places_new RENAME TO places;
+
+CREATE INDEX idx_places_category ON places(category_id);
+CREATE INDEX idx_places_city ON places(city);
+CREATE INDEX idx_places_lat_lng ON places(lat, lng);
+
+-- Same as V1, plus place_key, lat, lng.
+CREATE VIEW places_view AS
+SELECT
+  p.id, p.name, c.id AS category_id, c.name AS category,
+  p.city, p.area, p.address, p.description, p.opening_hours,
+  p.price_min, p.price_max,
+  p.seed_reviews + COALESCE(r.cnt, 0) AS review_count,
+  CASE WHEN p.seed_reviews + COALESCE(r.cnt, 0) = 0 THEN 0.0
+       ELSE ROUND((p.seed_rating * p.seed_reviews + COALESCE(r.total, 0)) * 1.0
+                  / (p.seed_reviews + COALESCE(r.cnt, 0)), 1)
+  END AS rating,
+  p.created_at, p.updated_at,
+  p.place_key, p.lat, p.lng
+FROM places p
+JOIN categories c ON c.id = p.category_id
+LEFT JOIN (SELECT place_id, COUNT(*) AS cnt, SUM(rating) AS total FROM reviews GROUP BY place_id) r
+  ON r.place_id = p.id;
+`;
+
+export const MIGRATIONS = [SCHEMA_V1, SCHEMA_V2];
+
+/**
+ * Applies pending migrations, tracked through PRAGMA user_version.
+ *
+ * Foreign keys are switched OFF before BEGIN and back ON at the end (plan D-B1). Inside a transaction
+ * SQLite ignores that PRAGMA, and with foreign keys ON a DROP TABLE runs an implicit DELETE that
+ * fires ON DELETE CASCADE: rebuilding `places` would silently delete every review and favorite
+ * (probe E-3). PRAGMA foreign_key_check then proves no link was broken before COMMIT.
+ */
 export function migrate(db) {
   const current = db.prepare("PRAGMA user_version").get().user_version;
-  for (let v = current; v < MIGRATIONS.length; v++) {
-    db.exec("BEGIN");
-    try {
-      db.exec(MIGRATIONS[v]);
-      db.exec(`PRAGMA user_version = ${v + 1}`);
-      db.exec("COMMIT");
-    } catch (error) {
-      db.exec("ROLLBACK");
-      throw error;
+  if (current >= MIGRATIONS.length) return;
+  db.exec("PRAGMA foreign_keys = OFF");
+  try {
+    for (let v = current; v < MIGRATIONS.length; v++) {
+      db.exec("BEGIN");
+      try {
+        db.exec(MIGRATIONS[v]);
+        const broken = db.prepare("PRAGMA foreign_key_check").all();
+        if (broken.length) throw new Error(`migration ${v + 1} would break ${broken.length} foreign key link(s)`);
+        db.exec(`PRAGMA user_version = ${v + 1}`);
+        db.exec("COMMIT");
+      } catch (error) {
+        db.exec("ROLLBACK");
+        throw error;
+      }
     }
+  } finally {
+    db.exec("PRAGMA foreign_keys = ON");
   }
 }
