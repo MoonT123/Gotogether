@@ -69,6 +69,10 @@ def check_venue(served: Served, venue: str | None) -> str | None:
     return value
 
 
-def place_record(served: Served, place_key: str) -> dict:
-    """Bản ghi FR-7 của một quán; key lạ → KeyError."""
-    return served.places[place_key]
+def check_preferences(served: Served, preferences: list[str]) -> None:
+    """Preference lạ → ValueError nêu tên (FR-9). Kiểm tra TRƯỚC khi gọi model, để mọi ValueError
+    khác (bug thật) không bị nhầm thành lỗi của người gọi."""
+    known = set(served.preferences)
+    unknown = [p for p in preferences if normalise(p) not in known]
+    if unknown:
+        raise ValueError(f"unknown preference(s): {', '.join(unknown)}")

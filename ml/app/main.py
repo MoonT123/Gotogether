@@ -12,7 +12,8 @@ import os
 from contextlib import asynccontextmanager
 
 # Lớp FastAPI từ thư viện fastapi (cài trong .venv, phiên bản cố định trong requirements.txt).
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 
 from app import api_v1
 from app.serving import load_served
@@ -48,6 +49,13 @@ def create_app(model_dir: str | None = None) -> FastAPI:
         """Báo dịch vụ đang chạy. Backend dùng để kiểm tra trước khi gọi."""
         # FastAPI đổi dict này thành JSON {"status": "ok"} với mã HTTP 200.
         return {"status": "ok"}
+
+    # Lỗi bất ngờ (bug): ghi đầy đủ vào log của server, nhưng chỉ trả "internal error" cho người gọi.
+    # Không bao giờ lộ traceback hay đường dẫn file trong response (FR-9, AC-26).
+    @app.exception_handler(Exception)
+    async def internal_error(request: Request, error: Exception) -> JSONResponse:
+        log.exception("unhandled error on %s %s", request.method, request.url.path)
+        return JSONResponse(status_code=500, content={"detail": "internal error"})
 
     app.include_router(api_v1.router)
     return app
