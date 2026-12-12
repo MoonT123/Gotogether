@@ -164,7 +164,85 @@ LEFT JOIN (SELECT place_id, COUNT(*) AS cnt, SUM(rating) AS total FROM reviews G
   ON r.place_id = p.id;
 `;
 
-export const MIGRATIONS = [SCHEMA_V1, SCHEMA_V2];
+// V3 reconciles both released V2 variants (feature and main).
+const SCHEMA_V3 = `
+DROP VIEW places_view;
+
+CREATE TABLE places_new (
+  id             INTEGER PRIMARY KEY AUTOINCREMENT,
+  name           TEXT NOT NULL,
+  category_id    INTEGER NOT NULL REFERENCES categories(id),
+  city           TEXT NOT NULL,
+  area           TEXT NOT NULL,
+  address        TEXT NOT NULL,
+  description    TEXT,
+  opening_hours  TEXT,
+  price_min      INTEGER CHECK (price_min IS NULL OR price_min >= 0),
+  price_max      INTEGER CHECK (price_max IS NULL OR price_min IS NULL OR price_max >= price_min),
+  seed_rating    REAL    NOT NULL DEFAULT 0,
+  seed_reviews   INTEGER NOT NULL DEFAULT 0,
+  created_at     TEXT NOT NULL DEFAULT (${NOW}),
+  updated_at     TEXT NOT NULL DEFAULT (${NOW}),
+  -- Catalogue places from the ML export (NULL for the sample places).
+  place_key      TEXT UNIQUE,
+  lat            REAL CHECK (lat IS NULL OR lat BETWEEN -90 AND 90),
+  lng            REAL CHECK (lng IS NULL OR lng BETWEEN -180 AND 180),
+  source_id      TEXT,
+  image_url      TEXT,
+  CHECK (place_key IS NULL OR source_id IS NULL OR place_key = source_id)
+);
+
+INSERT INTO places_new (id, name, category_id, city, area, address, description, opening_hours,
+                        price_min, price_max, seed_rating, seed_reviews, created_at, updated_at,
+                        place_key, lat, lng, source_id, image_url)
+SELECT id, name, category_id, city, area, address, description, opening_hours,
+       price_min, price_max, seed_rating, seed_reviews, created_at, updated_at,
+       COALESCE(place_key, source_id), lat, lng, COALESCE(place_key, source_id), image_url
+FROM places;
+
+DROP TABLE places;
+ALTER TABLE places_new RENAME TO places;
+
+CREATE INDEX idx_places_category ON places(category_id);
+CREATE INDEX idx_places_city ON places(city);
+CREATE INDEX idx_places_lat_lng ON places(lat, lng);
+CREATE UNIQUE INDEX idx_places_source ON places(source_id);
+
+-- Unified place view for both API contracts.
+CREATE VIEW places_view AS
+SELECT
+  p.id, p.name, c.id AS category_id, c.name AS category,
+  p.city, p.area, p.address, p.description, p.opening_hours,
+  p.price_min, p.price_max,
+  p.seed_reviews + COALESCE(r.cnt, 0) AS review_count,
+  CASE WHEN p.seed_reviews + COALESCE(r.cnt, 0) = 0 THEN 0.0
+       ELSE ROUND((p.seed_rating * p.seed_reviews + COALESCE(r.total, 0)) * 1.0
+                  / (p.seed_reviews + COALESCE(r.cnt, 0)), 1)
+  END AS rating,
+  p.created_at, p.updated_at,
+  p.place_key, p.lat, p.lng, p.source_id, p.image_url
+FROM places p
+JOIN categories c ON c.id = p.category_id
+LEFT JOIN (SELECT place_id, COUNT(*) AS cnt, SUM(rating) AS total FROM reviews GROUP BY place_id) r
+  ON r.place_id = p.id;
+`;
+
+// Either V2 may already be installed. Add only missing columns inside the V3 transaction.
+function prepareV3(db) {
+  const columns = new Set(db.prepare("PRAGMA table_info(places)").all().map((r) => r.name));
+  for (const column of ["place_key", "source_id", "image_url"]) {
+    if (!columns.has(column)) db.exec(`ALTER TABLE places ADD COLUMN ${column} TEXT`);
+  }
+  const mismatch = db.prepare(`SELECT id FROM places
+    WHERE place_key IS NOT NULL AND source_id IS NOT NULL AND place_key <> source_id LIMIT 1`).get();
+  if (mismatch) throw new Error(`V3: conflicting place identifiers on row ${mismatch.id}; reconcile before migration`);
+  const duplicate = db.prepare(`SELECT 1 AS duplicate FROM places
+    WHERE COALESCE(place_key, source_id) IS NOT NULL
+    GROUP BY COALESCE(place_key, source_id) HAVING COUNT(*) > 1 LIMIT 1`).get();
+  if (duplicate) throw new Error("V3: duplicate catalogue identifiers; reconcile rows before migration");
+}
+
+export const MIGRATIONS = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3];
 
 /**
  * Applies pending migrations, tracked through PRAGMA user_version.
@@ -179,10 +257,21 @@ export function migrate(db) {
   if (current >= MIGRATIONS.length) return;
   db.exec("PRAGMA foreign_keys = OFF");
   try {
+    if (db.prepare("PRAGMA foreign_keys").get().foreign_keys !== 0) {
+      throw new Error("migrate must run outside an existing transaction");
+    }
     for (let v = current; v < MIGRATIONS.length; v++) {
       db.exec("BEGIN");
       try {
+        // Preserve AUTOINCREMENT high-water mark, even if the largest ID was deleted.
+        const previousSeq = v > 0 ? db.prepare("SELECT seq FROM sqlite_sequence WHERE name = 'places'").get()?.seq : null;
+        if (v === 2) prepareV3(db);
         db.exec(MIGRATIONS[v]);
+        if (previousSeq != null) {
+          const seq = db.prepare("SELECT seq FROM sqlite_sequence WHERE name = 'places'").get();
+          if (!seq) db.prepare("INSERT INTO sqlite_sequence(name, seq) VALUES ('places', ?)").run(previousSeq);
+          else if (seq.seq < previousSeq) db.prepare("UPDATE sqlite_sequence SET seq = ? WHERE name = 'places'").run(previousSeq);
+        }
         const broken = db.prepare("PRAGMA foreign_key_check").all();
         if (broken.length) throw new Error(`migration ${v + 1} would break ${broken.length} foreign key link(s)`);
         db.exec(`PRAGMA user_version = ${v + 1}`);

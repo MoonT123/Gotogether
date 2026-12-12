@@ -57,6 +57,20 @@ export default function App() {
     setToast(message);
   }, []);
 
+  const promptLoginForFavorites = useCallback(() => {
+    notify('Log in to save favorites');
+    window.location.hash = 'login';
+  }, [notify]);
+
+  const handleToggleFavorite = useCallback((placeId) => {
+    if (!user && !isFavorite(placeId)) {
+      promptLoginForFavorites();
+      return;
+    }
+
+    toggleFavorite(placeId);
+  }, [user, isFavorite, promptLoginForFavorites, toggleFavorite]);
+
   // Listen to URL hash changes
   useEffect(() => {
     const handleRouteChange = () => {
@@ -92,6 +106,11 @@ export default function App() {
 
   // Save an entire date plan
   const savePlan = (stops) => {
+    if (!user) {
+      promptLoginForFavorites();
+      return;
+    }
+
     setFavorites((current) => [
       ...new Set([
         ...current,
@@ -118,7 +137,7 @@ export default function App() {
       <DetailPage
         place={place}
         isFavorite={isFavorite(place.id)}
-        onToggleFavorite={toggleFavorite}
+        onToggleFavorite={handleToggleFavorite}
         reviews={reviews}
         setReviews={setReviews}
         user={user}
@@ -134,7 +153,7 @@ export default function App() {
             initialFilters={pendingFilters}
             favorites={favorites}
             isFavorite={isFavorite}
-            onToggleFavorite={toggleFavorite}
+            onToggleFavorite={handleToggleFavorite}
           />
         );
         break;
@@ -150,7 +169,7 @@ export default function App() {
           <FavoritesPage
             favorites={favorites}
             isFavorite={isFavorite}
-            onToggleFavorite={toggleFavorite}
+            onToggleFavorite={handleToggleFavorite}
           />
         );
         break;
@@ -187,7 +206,7 @@ export default function App() {
             }}
             favorites={favorites}
             isFavorite={isFavorite}
-            onToggleFavorite={toggleFavorite}
+            onToggleFavorite={handleToggleFavorite}
             notify={notify}
           />
         ) : (
@@ -212,7 +231,7 @@ export default function App() {
           <HomePage
             favorites={favorites}
             isFavorite={isFavorite}
-            onToggleFavorite={toggleFavorite}
+            onToggleFavorite={handleToggleFavorite}
             onSearch={goSearch}
           />
         );

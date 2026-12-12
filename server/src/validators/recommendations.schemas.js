@@ -7,7 +7,7 @@ import { z } from "zod";
 const number = (label) =>
   z.preprocess(
     (v) => (v === "" || v === undefined ? undefined : Number(v)),
-    z.number({ required_error: `${label} is required.`, invalid_type_error: `${label} must be a number.` })
+    z.number({ error: (issue) => issue.input === undefined ? `${label} is required.` : `${label} must be a number.` })
   );
 
 const radius = number("radius_km").pipe(

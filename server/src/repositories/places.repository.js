@@ -9,12 +9,14 @@ export const toPlace = (r) => ({
   openingHours: r.opening_hours,
   priceMin: r.price_min,
   priceMax: r.price_max,
+  lat: r.lat ?? null,
+  lng: r.lng ?? null,
+  imageUrl: r.image_url ?? null,
+  sourceId: r.source_id ?? null,
   rating: r.rating,
   reviewCount: r.review_count,
   isFavorite: Boolean(r.is_favorite),
   placeKey: r.place_key ?? null, // spec 004: catalogue places have a key and coordinates
-  lat: r.lat ?? null,
-  lng: r.lng ?? null,
   createdAt: r.created_at,
   updatedAt: r.updated_at,
 });
@@ -44,9 +46,9 @@ function buildWhere({ q, city, categories = [], price, minRating }) {
     where.push(`p.category COLLATE NOCASE IN (${categories.map(() => "?").join(",")})`);
     params.push(...categories);
   }
-  if (price === "low") where.push("p.price_min < 100000");
-  if (price === "mid") where.push("p.price_min BETWEEN 100000 AND 200000");
-  if (price === "high") where.push("p.price_min > 200000");
+  if (price === "low") where.push("p.price_max > 0 AND p.price_min < 100000");
+  if (price === "mid") where.push("p.price_max > 0 AND p.price_min BETWEEN 100000 AND 200000");
+  if (price === "high") where.push("p.price_max > 0 AND p.price_min > 200000");
   if (minRating) { where.push("p.rating >= ?"); params.push(minRating); }
   return { sql: where.length ? ` WHERE ${where.join(" AND ")}` : "", params };
 }

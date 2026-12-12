@@ -31,7 +31,7 @@ const recordSchema = z.object({
 });
 
 // Các cột so sánh để biết quán "đã thay đổi" hay chưa.
-const COLUMNS = ["name", "category_id", "city", "area", "address", "opening_hours",
+const COLUMNS = ["source_id", "name", "category_id", "city", "area", "address", "opening_hours",
   "seed_rating", "seed_reviews", "lat", "lng"];
 
 function parseRecords(records) {
@@ -76,6 +76,7 @@ export function importPlaces(db, records) {
     const counts = { inserted: 0, updated: 0, unchanged: 0 };
     for (const p of places) {
       const row = {
+        source_id: p.place_key,
         name: p.name,
         category_id: ids[VENUE_CATEGORY[p.venue]],
         city: p.city,
