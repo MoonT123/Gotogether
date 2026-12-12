@@ -53,9 +53,12 @@ function parseRecords(records) {
 export function importPlaces(db, records) {
   const places = parseRecords(records); // kiểm tra hết trước, rồi mới ghi
 
+  // KHÔNG tự tạo danh mục: seedIfEmpty của nhóm chỉ chạy khi bảng categories rỗng, nên nếu import
+  // tạo danh mục trước thì dữ liệu mẫu (12 quán, 4 date idea) sẽ không bao giờ được seed (T-16).
   const categoryId = (name) => {
-    db.prepare("INSERT OR IGNORE INTO categories (name) VALUES (?)").run(name);
-    return db.prepare("SELECT id FROM categories WHERE name = ?").get(name).id;
+    const row = db.prepare("SELECT id FROM categories WHERE name = ?").get(name);
+    if (!row) throw new Error(`category "${name}" is missing: seed the database first (npm run seed)`);
+    return row.id;
   };
   const find = db.prepare(`SELECT id, ${COLUMNS.join(", ")} FROM places WHERE place_key = ?`);
   // description, price_min, price_max để NULL: ML không có dữ liệu này ("không biết", C4).
@@ -112,10 +115,13 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const { default: config } = await import("../config/env.js");
   const { openDatabase } = await import("../config/db.js");
   const { migrate } = await import("./schema.js");
+  const { seedIfEmpty } = await import("./seed.js");
   try {
     const records = JSON.parse(fs.readFileSync(file, "utf8"));
     const db = openDatabase(config.databasePath);
     migrate(db);
+    // Giống server.js lúc khởi động: seed dữ liệu mẫu nếu DB còn trống, TRƯỚC khi import (T-16).
+    if (seedIfEmpty(db)) console.log("sample data inserted first (empty database)");
     const { inserted, updated, unchanged } = importPlaces(db, records);
     db.close();
     console.log(`inserted ${inserted}, updated ${updated}, unchanged ${unchanged} (${records.length} places in ${file})`);

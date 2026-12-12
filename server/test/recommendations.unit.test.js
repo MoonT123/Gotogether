@@ -6,7 +6,19 @@ import { startMlApp, importPlaces, exportRecord, mlItem, fakeMl, json, BASE } fr
 const { signToken } = await import("../src/utils/token.js");
 const { default: config } = await import("../src/config/env.js");
 
+const { openDatabase, migrate, seedIfEmpty } = await import("./support/mlApp.js");
+
 const A = exportRecord("ChIJ-unit-A", { km: 0.5 });
+
+test("T-16: import on an unseeded database refuses instead of blocking the sample seed", () => {
+  const db = openDatabase(":memory:");
+  migrate(db);
+
+  assert.throws(() => importPlaces(db, [A]), /seed the database first/);
+  assert.equal(seedIfEmpty(db), true); // the sample data can still be seeded afterwards
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM date_ideas").get().n, 4);
+  db.close();
+});
 const B = exportRecord("ChIJ-unit-B", { km: 1.0, venue: "café" });
 
 test("AN-4: a signed-in user sees isFavorite on recommended places", async () => {
