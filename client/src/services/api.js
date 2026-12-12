@@ -1,13 +1,73 @@
-const API_BASE = "/api";
+const API_BASE = import.meta.env?.VITE_API_URL ?? "/api";
+const TOKEN_KEY = "gt_token";
 
-export async function getApiHealth() {
-  const response = await fetch(`${API_BASE}/health`);
-  if (!response.ok) throw new Error("API request failed");
-  return response.json();
+export const getToken = () => localStorage.getItem(TOKEN_KEY);
+export const setToken = (token) => (token ? localStorage.setItem(TOKEN_KEY, token) : localStorage.removeItem(TOKEN_KEY));
+
+export class ApiError extends Error {
+  constructor(message, status, errors) {
+    super(message);
+    this.status = status;
+    this.errors = errors;
+  }
 }
 
-export async function getPlaces() {
-  const response = await fetch(`${API_BASE}/places`);
-  if (!response.ok) throw new Error("Could not load places");
-  return response.json();
+async function request(path, { method = "GET", body, params } = {}) {
+  const query = params
+    ? "?" + new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== "")).toString()
+    : "";
+  const token = getToken();
+  const response = await fetch(`${API_BASE}${path}${query}`, {
+    method,
+    headers: {
+      ...(body !== undefined && { "Content-Type": "application/json" }),
+      ...(token && { Authorization: `Bearer ${token}` }),
+    },
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
+  if (response.status === 204) return null;
+  const json = await response.json().catch(() => null);
+  if (!response.ok) throw new ApiError(json?.message || "API request failed", response.status, json?.errors);
+  return json; // { success, data, meta? }
 }
+
+// Auth endpoints return { data: { token, user } }; keep the token for later calls.
+async function startSession(promise) {
+  const json = await promise;
+  setToken(json.data.token);
+  return json.data.user;
+}
+
+export const getApiHealth = () => request("/health");
+
+// Auth & profile
+export const register = (fields) => startSession(request("/auth/register", { method: "POST", body: fields }));
+export const login = (email, password) => startSession(request("/auth/login", { method: "POST", body: { email, password } }));
+export const loginWithGoogle = (idToken) => startSession(request("/auth/google", { method: "POST", body: { idToken } }));
+export const forgotPassword = (email) => request("/auth/forgot-password", { method: "POST", body: { email } });
+export const resetPassword = (token, newPassword) => startSession(request("/auth/reset-password", { method: "POST", body: { token, newPassword } }));
+export const logout = async () => { setToken(null); };
+export const getMe = async () => (await request("/users/me")).data;
+export const updateMe = async (fields) => (await request("/users/me", { method: "PATCH", body: fields })).data;
+export const changePassword = (currentPassword, newPassword) =>
+  startSession(request("/users/me/password", { method: "PUT", body: { currentPassword, newPassword } }));
+
+// Places (params: q, city, category, price, minRating, sort, page, limit)
+export const getPlaces = (params) => request("/places", { params });
+export const getFeaturedPlaces = (limit) => request("/places/featured", { params: { limit } });
+export const getPlace = (id) => request(`/places/${id}`);
+export const getCategories = () => request("/categories");
+export const getCities = () => request("/cities");
+
+// Reviews
+export const getReviews = (placeId, params) => request(`/places/${placeId}/reviews`, { params });
+export const postReview = (placeId, rating, comment) => request(`/places/${placeId}/reviews`, { method: "POST", body: { rating, comment } });
+export const updateReview = (id, rating, comment) => request(`/reviews/${id}`, { method: "PUT", body: { rating, comment } });
+export const deleteReview = (id) => request(`/reviews/${id}`, { method: "DELETE" });
+
+// Favorites & date ideas
+export const getFavorites = (params) => request("/favorites", { params });
+export const addFavorite = (placeId) => request(`/favorites/${placeId}`, { method: "PUT" });
+export const removeFavorite = (placeId) => request(`/favorites/${placeId}`, { method: "DELETE" });
+export const getDateIdeas = () => request("/date-ideas");
+export const saveDateIdea = (id) => request(`/date-ideas/${id}/save`, { method: "POST" });

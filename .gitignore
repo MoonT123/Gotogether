@@ -27,3 +27,8 @@ specs/
 learning/
 CLAUDE.md
 .claude/
+
+# SQLite database files
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm

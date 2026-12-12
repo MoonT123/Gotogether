@@ -264,7 +264,7 @@ ${reg?'':'<div class="center muted">or continue with</div><button type="button" 
 <p class="center">${reg?'Already have an account? <a class="link" href="#login">Log In</a>':'Don’t have an account? <a class="link" href="#register">Sign Up</a>'}</p>
 <p class="center muted" style="font-size:12px">Demo only. Please don’t enter a real password; it is never saved or sent.</p></form><span class="foot">Made for little adventures, together. ♡</span></div></div>`;
 $('#af').onsubmit=e=>{e.preventDefault();const v=id=>$('#'+id).value.trim(),email=v('email'),pw=$('#pw').value;
-const m=reg&&!v('name')?'Enter your full name.':!emailOk(email)?'Enter an email like you@example.com.':pw.length<6?'Use at least 6 characters for the password.':reg&&pw!==$('#pw2').value?'The two passwords do not match.':'';
+const m=reg&&!v('name')?'Enter your full name.':!emailOk(email)?'Enter an email like you@example.com.':pw.length<8?'Use at least 8 characters for the password.':reg&&pw!==$('#pw2').value?'The two passwords do not match.':'';
 if(m){$('#err').textContent=m;return}
 const old=load('profile',null);
 signIn(reg?{name:v('name'),email}:old&&old.email===email?old:{name:email.split('@')[0],email})};
@@ -273,7 +273,7 @@ if(!reg){$('#google').onclick=()=>signIn({name:'Linh Nguyễn',email:'linh@examp
 function profile(tab=''){if(!user){location.replace('#login');return}
 const list=favs.slice(0,3).map(i=>PLACES[i-1]);
 const panel=tab==='edit'?`<form class="card panel" id="ed" novalidate><h2>Edit Profile</h2>${field('name','Full name','text','',user.name)}${field('email','Email','email','',user.email)}<label>Profile photo<input id="photo" type="file" accept="image/*"></label><div class="err" id="err"></div><div class="actions"><button class="btn">Save changes</button><button type="button" class="btn ghost" data-tab="">Cancel</button></div></form>`
-:tab==='pw'?`<form class="card panel" id="pf" novalidate><h2>Change Password</h2><p class="muted">Demo form. Nothing you type here is saved.</p>${field('cur','Current password','password','')}${field('nw','New password','password','At least 6 characters')}${field('nw2','Confirm new password','password','')}<div class="err" id="err"></div><div class="actions"><button class="btn">Update password</button><button type="button" class="btn ghost" data-tab="">Cancel</button></div></form>`
+:tab==='pw'?`<form class="card panel" id="pf" novalidate><h2>Change Password</h2><p class="muted">Demo form. Nothing you type here is saved.</p>${field('cur','Current password','password','')}${field('nw','New password','password','At least 8 characters')}${field('nw2','Confirm new password','password','')}<div class="err" id="err"></div><div class="actions"><button class="btn">Update password</button><button type="button" class="btn ghost" data-tab="">Cancel</button></div></form>`
 :`<section class="col"><div class="head"><h2>My Favorites</h2><a class="link" href="#favorites">View all (${favs.length}) →</a></div>${list.length?`<div class="grid">${list.map(p=>card(p)).join('')}</div>`:`<div class="card empty">${emptyArt}<p class="muted">Nothing saved yet.</p><a class="btn sm" href="#explore">Explore places</a></div>`}</section>`;
 app.innerHTML=`<div class="wrap page"><h1>My Profile</h1><div class="profile"><aside class="card panel center"><div style="justify-self:center">${avatar()}</div><div style="overflow-wrap:anywhere"><h2>${esc(user.name)}</h2><p class="muted">${esc(user.email)}</p></div>
 <button class="btn" data-tab="edit">Edit Profile</button><button class="btn ghost" data-tab="pw">Change Password</button><a class="btn ghost" href="#favorites">My Favorites</a><button class="btn ghost" id="out">Logout</button></aside>${panel}</div></div>`;
@@ -283,7 +283,7 @@ if(tab==='edit')$('#ed').onsubmit=e=>{e.preventDefault();const name=$('#name').v
 const done=photo=>{user={...user,name,email,...(photo&&{photo})};save('user',user);chrome();profile();toast('Profile saved')};
 const f=$('#photo').files[0];if(!f)return done();
 const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),s=Math.min(im.width,im.height);c.width=c.height=240;c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,240,240);done(c.toDataURL('image/jpeg',.85))};im.onerror=()=>$('#err').textContent='That file could not be read as an image. Try a JPG or PNG.';im.src=fr.result};fr.readAsDataURL(f)};
-if(tab==='pw')$('#pf').onsubmit=e=>{e.preventDefault();const m=!$('#cur').value?'Enter your current password.':$('#nw').value.length<6?'Use at least 6 characters.':$('#nw').value!==$('#nw2').value?'The new passwords do not match.':'';if(m){$('#err').textContent=m;return}profile();toast('Password form checked (demo)')}}
+if(tab==='pw')$('#pf').onsubmit=e=>{e.preventDefault();const m=!$('#cur').value?'Enter your current password.':$('#nw').value.length<8?'Use at least 8 characters.':$('#nw').value!==$('#nw2').value?'The new passwords do not match.':'';if(m){$('#err').textContent=m;return}profile();toast('Password form checked (demo)')}}
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-fav]');if(!b)return;const id=+b.dataset.fav,on=!favs.includes(id);
 favs=on?[...favs,id]:favs.filter(x=>x!==id);save('favs',favs);chrome();toast(on?'Saved to Favorites':'Removed from Favorites');

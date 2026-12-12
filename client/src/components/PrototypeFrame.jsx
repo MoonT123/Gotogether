@@ -1,14 +1,30 @@
-/**
- * Keeps the supplied HTML prototype intact so the initial React project
- * renders the exact reference UI and interactions. As you migrate screens,
- * replace this iframe with React pages/components one section at a time.
- */
-export default function PrototypeFrame() {
+
+import Illustration from './Illustration';
+
+import { scene } from '../utils/illustrations';
+
+export default function PrototypeFrame({
+  title = 'GoTogether',
+  children
+}) {
   return (
-    <iframe
-      className="prototype-frame"
-      src="/prototype/GoTogether.html"
-      title="GoTogether UI prototype"
-    />
+    <div className="prototype-frame">
+
+      <div className="hero">
+
+        <Illustration
+          html={scene()}
+          className="scene-holder"
+        />
+
+        <div className="wrap">
+          <h1>{title}</h1>
+
+          {children}
+        </div>
+
+      </div>
+
+    </div>
   );
 }
