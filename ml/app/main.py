@@ -20,3 +20,8 @@ def health() -> dict[str, str]:
     """Báo dịch vụ đang chạy. Backend dùng để kiểm tra trước khi gọi."""
     # FastAPI đổi dict này thành JSON {"status": "ok"} với mã HTTP 200.
     return {"status": "ok"}
+
+
+def create_app(model_dir: str | None = None) -> FastAPI:
+    """Tạo app có API /v1 (spec 004). Khung: chưa cài đặt."""
+    raise NotImplementedError

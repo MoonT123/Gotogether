@@ -103,7 +103,7 @@ LEFT JOIN (SELECT place_id, COUNT(*) AS cnt, SUM(rating) AS total FROM reviews G
   ON r.place_id = p.id;
 `;
 
-const MIGRATIONS = [SCHEMA_V1];
+export const MIGRATIONS = [SCHEMA_V1];
 
 /** Applies pending migrations, tracked through PRAGMA user_version. */
 export function migrate(db) {
