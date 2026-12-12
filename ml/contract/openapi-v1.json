@@ -1,0 +1,666 @@
+{
+ "components": {
+  "schemas": {
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "title": "Detail",
+      "type": "array"
+     }
+    },
+    "title": "HTTPValidationError",
+    "type": "object"
+   },
+   "ModelInfo": {
+    "properties": {
+     "model_version": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "null khi chưa nạp được model.",
+      "title": "Model Version"
+     },
+     "places": {
+      "title": "Places",
+      "type": "integer"
+     },
+     "strategy": {
+      "anyOf": [
+       {
+        "enum": [
+         "model",
+         "popularity_distance"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Strategy"
+     }
+    },
+    "required": [
+     "model_version",
+     "strategy",
+     "places"
+    ],
+    "title": "ModelInfo",
+    "type": "object"
+   },
+   "Place": {
+    "description": "Một quán (FR-7). Không có điểm số, không có dữ liệu người review.",
+    "properties": {
+     "address": {
+      "title": "Address",
+      "type": "string"
+     },
+     "category": {
+      "description": "Loại quán theo Google; chuỗi rỗng \"\" khi không rõ (AN-9).",
+      "title": "Category",
+      "type": "string"
+     },
+     "lat": {
+      "title": "Lat",
+      "type": "number"
+     },
+     "lng": {
+      "title": "Lng",
+      "type": "number"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "place_key": {
+      "description": "Mã quán ổn định, thường là place_id của Google. Coi như chuỗi mờ.",
+      "title": "Place Key",
+      "type": "string"
+     },
+     "rating": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Điểm Google 1–5; null khi quán chưa có đánh giá.",
+      "title": "Rating"
+     },
+     "review_count": {
+      "title": "Review Count",
+      "type": "integer"
+     },
+     "tags": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Tags",
+      "type": "array"
+     },
+     "venue": {
+      "description": "\"restaurant\", \"café\" hoặc \"bubble tea\".",
+      "title": "Venue",
+      "type": "string"
+     }
+    },
+    "required": [
+     "place_key",
+     "name",
+     "venue",
+     "category",
+     "tags",
+     "lat",
+     "lng",
+     "rating",
+     "review_count",
+     "address"
+    ],
+    "title": "Place",
+    "type": "object"
+   },
+   "PlaceItem": {
+    "description": "Một quán trong danh sách kết quả: thêm khoảng cách.",
+    "properties": {
+     "address": {
+      "title": "Address",
+      "type": "string"
+     },
+     "category": {
+      "description": "Loại quán theo Google; chuỗi rỗng \"\" khi không rõ (AN-9).",
+      "title": "Category",
+      "type": "string"
+     },
+     "distance_km": {
+      "description": "Khoảng cách tới điểm hỏi (hoặc tới quán gốc với /similar), km.",
+      "title": "Distance Km",
+      "type": "number"
+     },
+     "lat": {
+      "title": "Lat",
+      "type": "number"
+     },
+     "lng": {
+      "title": "Lng",
+      "type": "number"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "place_key": {
+      "description": "Mã quán ổn định, thường là place_id của Google. Coi như chuỗi mờ.",
+      "title": "Place Key",
+      "type": "string"
+     },
+     "rating": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Điểm Google 1–5; null khi quán chưa có đánh giá.",
+      "title": "Rating"
+     },
+     "review_count": {
+      "title": "Review Count",
+      "type": "integer"
+     },
+     "tags": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Tags",
+      "type": "array"
+     },
+     "venue": {
+      "description": "\"restaurant\", \"café\" hoặc \"bubble tea\".",
+      "title": "Venue",
+      "type": "string"
+     }
+    },
+    "required": [
+     "place_key",
+     "name",
+     "venue",
+     "category",
+     "tags",
+     "lat",
+     "lng",
+     "rating",
+     "review_count",
+     "address",
+     "distance_km"
+    ],
+    "title": "PlaceItem",
+    "type": "object"
+   },
+   "PlaceList": {
+    "properties": {
+     "items": {
+      "description": "Tốt nhất trước; có thể rỗng.",
+      "items": {
+       "$ref": "#/components/schemas/PlaceItem"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "model_version": {
+      "title": "Model Version",
+      "type": "string"
+     },
+     "strategy": {
+      "description": "\"popularity_distance\" khi model không thắng baseline (C3).",
+      "enum": [
+       "model",
+       "popularity_distance"
+      ],
+      "title": "Strategy",
+      "type": "string"
+     }
+    },
+    "required": [
+     "model_version",
+     "strategy",
+     "items"
+    ],
+    "title": "PlaceList",
+    "type": "object"
+   },
+   "RecommendRequest": {
+    "additionalProperties": false,
+    "description": "Body của POST /v1/recommendations.",
+    "properties": {
+     "exclude": {
+      "description": "Các place_key không muốn nhận lại (vd đã hiển thị).",
+      "items": {
+       "maxLength": 255,
+       "type": "string"
+      },
+      "maxItems": 50,
+      "title": "Exclude",
+      "type": "array"
+     },
+     "k": {
+      "default": 10,
+      "description": "Số quán tối đa trả về.",
+      "maximum": 50.0,
+      "minimum": 1.0,
+      "title": "K",
+      "type": "integer"
+     },
+     "lat": {
+      "description": "Vĩ độ WGS84 của người dùng.",
+      "examples": [
+       10.7769
+      ],
+      "maximum": 90.0,
+      "minimum": -90.0,
+      "title": "Lat",
+      "type": "number"
+     },
+     "lng": {
+      "description": "Kinh độ WGS84.",
+      "examples": [
+       106.7009
+      ],
+      "maximum": 180.0,
+      "minimum": -180.0,
+      "title": "Lng",
+      "type": "number"
+     },
+     "preferences": {
+      "description": "Giá trị lấy từ GET /v1/vocabulary → preferences. Giá trị lạ → 422.",
+      "items": {
+       "maxLength": 100,
+       "type": "string"
+      },
+      "maxItems": 50,
+      "title": "Preferences",
+      "type": "array"
+     },
+     "radius_km": {
+      "default": 3.0,
+      "description": "Bán kính tìm kiếm, km.",
+      "exclusiveMinimum": 0.0,
+      "maximum": 20.0,
+      "title": "Radius Km",
+      "type": "number"
+     },
+     "venue": {
+      "anyOf": [
+       {
+        "maxLength": 100,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Chỉ lấy một loại quán (từ /v1/vocabulary → venues). Không phân biệt hoa thường, bỏ khoảng trắng hai đầu (C21). Giá trị lạ → 422.",
+      "title": "Venue"
+     }
+    },
+    "required": [
+     "lat",
+     "lng"
+    ],
+    "title": "RecommendRequest",
+    "type": "object"
+   },
+   "ValidationError": {
+    "properties": {
+     "ctx": {
+      "title": "Context",
+      "type": "object"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "title": "Location",
+      "type": "array"
+     },
+     "msg": {
+      "title": "Message",
+      "type": "string"
+     },
+     "type": {
+      "title": "Error Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError",
+    "type": "object"
+   },
+   "Vocabulary": {
+    "properties": {
+     "preferences": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Preferences",
+      "type": "array"
+     },
+     "venues": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Venues",
+      "type": "array"
+     }
+    },
+    "required": [
+     "venues",
+     "preferences"
+    ],
+    "title": "Vocabulary",
+    "type": "object"
+   }
+  }
+ },
+ "info": {
+  "title": "GoTogether ML service",
+  "version": "1.0.0"
+ },
+ "openapi": "3.1.0",
+ "paths": {
+  "/health": {
+   "get": {
+    "description": "Báo dịch vụ đang chạy. Backend dùng để kiểm tra trước khi gọi.",
+    "operationId": "health_health_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "type": "string"
+         },
+         "title": "Response Health Health Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Health"
+   }
+  },
+  "/v1/model": {
+   "get": {
+    "operationId": "model_info_v1_model_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ModelInfo"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Phiên bản model đang phục vụ"
+   }
+  },
+  "/v1/places/{place_key}": {
+   "get": {
+    "operationId": "place_v1_places__place_key__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "place_key",
+      "required": true,
+      "schema": {
+       "maxLength": 255,
+       "title": "Place Key",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Place"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "example": {
+         "detail": "unknown place_key"
+        }
+       }
+      },
+      "description": "place_key không tồn tại"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     },
+     "503": {
+      "content": {
+       "application/json": {
+        "example": {
+         "detail": "model not loaded"
+        }
+       }
+      },
+      "description": "Chưa nạp được model"
+     }
+    },
+    "summary": "Chi tiết một quán"
+   }
+  },
+  "/v1/places/{place_key}/similar": {
+   "get": {
+    "operationId": "similar_v1_places__place_key__similar_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "place_key",
+      "required": true,
+      "schema": {
+       "maxLength": 255,
+       "title": "Place Key",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "k",
+      "required": false,
+      "schema": {
+       "default": 10,
+       "maximum": 50,
+       "minimum": 1,
+       "title": "K",
+       "type": "integer"
+      }
+     },
+     {
+      "description": "Không có thì tìm trong cả danh mục.",
+      "in": "query",
+      "name": "radius_km",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "exclusiveMinimum": 0,
+         "maximum": 20,
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Không có thì tìm trong cả danh mục.",
+       "title": "Radius Km"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PlaceList"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "example": {
+         "detail": "unknown place_key"
+        }
+       }
+      },
+      "description": "place_key không tồn tại"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     },
+     "503": {
+      "content": {
+       "application/json": {
+        "example": {
+         "detail": "model not loaded"
+        }
+       }
+      },
+      "description": "Chưa nạp được model"
+     }
+    },
+    "summary": "Quán giống một quán (không gồm chính nó)"
+   }
+  },
+  "/v1/recommendations": {
+   "post": {
+    "operationId": "recommendations_v1_recommendations_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RecommendRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PlaceList"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     },
+     "503": {
+      "content": {
+       "application/json": {
+        "example": {
+         "detail": "model not loaded"
+        }
+       }
+      },
+      "description": "Chưa nạp được model"
+     }
+    },
+    "summary": "Quán gần một vị trí, tốt nhất trước"
+   }
+  },
+  "/v1/vocabulary": {
+   "get": {
+    "operationId": "vocabulary_v1_vocabulary_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Vocabulary"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "503": {
+      "content": {
+       "application/json": {
+        "example": {
+         "detail": "model not loaded"
+        }
+       }
+      },
+      "description": "Chưa nạp được model"
+     }
+    },
+    "summary": "Giá trị hợp lệ cho venue và preferences"
+   }
+  }
+ }
+}
