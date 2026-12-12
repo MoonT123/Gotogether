@@ -29,6 +29,8 @@ DEFAULT_AREA = "Ho Chi Minh City"
 CITY_OR_COUNTRY = {"hồ chí minh", "thành phố hồ chí minh", "tp. hồ chí minh", "tp hồ chí minh",
                    "hồ chí minh province", "bình dương", "bình dương province", "bà rịa - vũng tàu",
                    "đồng nai", "tiền giang", "việt nam", "vietnam", "viet nam"}
+# C24: tỉnh khác TP.HCM có trong danh mục. Một phần địa chỉ đúng bằng tên này → city là tỉnh đó.
+OTHER_PROVINCES = {"đồng nai": "Đồng Nai", "tiền giang": "Tiền Giang"}
 POSTAL_CODE = re.compile(r"\s+\d{5,6}$")                       # "Hồ Chí Minh 700000" -> "Hồ Chí Minh"
 DISTRICT = re.compile(r"(Quận|Huyện)\s+\S.*", re.IGNORECASE)   # "Quận 2" có chữ số nhưng vẫn là khu vực
 # Từ đứng một mình, không phải tên khu vực (dữ liệu thiếu hoặc địa chỉ tiếng Anh bị cắt).
@@ -57,6 +59,19 @@ def area_from_address(address: str) -> str:
             continue
         if DISTRICT.fullmatch(part) or not any(ch.isdigit() for ch in part):
             return part
+    return DEFAULT_AREA
+
+
+def city_from_address(address: str) -> str:
+    """ "Đồng Nai" / "Tiền Giang" khi địa chỉ có phần đúng bằng tên tỉnh đó, ngược lại TP.HCM (C24).
+
+    So khớp NGUYÊN một phần địa chỉ (không tìm chuỗi con), để "123 Đường Đồng Nai, Quận 10" không bị
+    nhầm thành tỉnh Đồng Nai.
+    """
+    for part in (address or "").split(","):
+        province = OTHER_PROVINCES.get(POSTAL_CODE.sub("", part.strip()).lower())
+        if province:
+            return province
     return DEFAULT_AREA
 
 
@@ -97,6 +112,7 @@ def export_places(version_dir: Path, snapshot_dir: Path) -> list[dict]:
 
     return [{**{field: place[field] for field in FIELDS},
              "area": area_from_address(place["address"]),
+             "city": city_from_address(place["address"]),
              "opening_hours": hours_line(hours[place["place_key"]])}
             for place in places]
 

@@ -17,6 +17,10 @@ def test_area_edge_cases(address, area):
     assert export_places.area_from_address(address) == area
 
 
+def test_a_street_named_after_a_province_is_not_that_province():
+    assert export_places.city_from_address("123 Đường Đồng Nai, Quận 10, Hồ Chí Minh, Việt Nam") == "Ho Chi Minh City"
+
+
 def test_hours_with_a_missing_day_lists_only_known_days():
     assert export_places.hours_line('{"Thứ Hai": ["08:00–17:00"]}') == "T2 08:00–17:00"
 
