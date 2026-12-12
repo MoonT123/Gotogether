@@ -32,7 +32,7 @@ export function createUsersRepository(db) {
   const linkGoogle = db.prepare(
     `UPDATE users SET google_sub = ?, password_hash = NULL, token_version = token_version + 1, ${TOUCH} WHERE id = ?`
   );
-  
+  const publicAvatar = db.prepare(
     `SELECT u.avatar FROM users u
       WHERE u.id = ? AND u.avatar IS NOT NULL AND EXISTS (SELECT 1 FROM reviews r WHERE r.user_id = u.id)`
   );
