@@ -13,7 +13,7 @@ const SERVER_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".
 
 const RECORDS = [
   exportRecord("ChIJ-test-unrated", { rating: null }),
-  exportRecord("ChIJ-test-cafe", { venue: "café", rating: 4.8, reviewCount: 20, km: 1 }),
+  exportRecord("ChIJ-test-cafe", { venue: "café", rating: 4.8, reviewCount: 20, km: 1, city: "Đồng Nai" }),
   exportRecord("ChIJ-test-restaurant", { rating: 4.5, reviewCount: 100, km: 2 }),
 ];
 
@@ -52,7 +52,8 @@ test("AC-18: importing twice stores each place once, maps categories and keeps u
 
   const cafe = rows["ChIJ-test-cafe"];
   assert.equal(cafe.name, RECORDS[1].name);
-  assert.equal(cafe.city, "Ho Chi Minh City");
+  assert.equal(cafe.city, "Đồng Nai"); // C24: the city comes from the file
+  assert.equal(rows["ChIJ-test-restaurant"].city, "Ho Chi Minh City");
   assert.equal(cafe.area, "Hạnh Thông");
   assert.equal(cafe.address, RECORDS[1].address);
   assert.equal(cafe.opening_hours, "Hằng ngày 07:00–22:00");

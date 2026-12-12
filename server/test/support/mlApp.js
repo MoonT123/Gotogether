@@ -22,7 +22,7 @@ export const BASE = { lat: 10.77, lng: 106.7 };
 export const northOf = (km) => BASE.lat + ((km / 6371) * 180) / Math.PI;
 
 /** Một bản ghi giống file do `python -m recommender.export_places` ghi ra (FR-18). */
-export function exportRecord(key, { km = 0, venue = "restaurant", rating = 4.5, reviewCount = 100, name } = {}) {
+export function exportRecord(key, { km = 0, venue = "restaurant", rating = 4.5, reviewCount = 100, name, city = "Ho Chi Minh City" } = {}) {
   return {
     place_key: key,
     name: name ?? `Quán Giả ${key}`,
@@ -35,6 +35,7 @@ export function exportRecord(key, { km = 0, venue = "restaurant", rating = 4.5, 
     review_count: rating === null ? 0 : reviewCount,
     address: `${key} Đường Giả, Hạnh Thông, Hồ Chí Minh, Việt Nam`,
     area: "Hạnh Thông",
+    city,
     opening_hours: rating === null ? null : "Hằng ngày 07:00–22:00",
   };
 }

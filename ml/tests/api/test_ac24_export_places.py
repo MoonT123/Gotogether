@@ -38,7 +38,13 @@ CASES = {
                       "T6 10:00–14:00, 16:00–22:00; T7 Mở cửa cả ngày; CN Đóng cửa"),
     "fake-place-03": ("Số 5, Hồ Chí Minh 70000, Việt Nam", "{}", "Ho Chi Minh City", None),
     "fake-place-04": ("23 Hồng Đức, Thủ Đức, Hồ Chí Minh, Việt Nam", "", "Thủ Đức", None),
+    # C24: a place across the river in Đồng Nai province, and one in former Bình Dương (HCMC since 07/2025).
+    "fake-place-05": ("175 Lý Thái Tổ, Đại Phước, Đồng Nai 76000, Việt Nam", "{}", "Đại Phước", None),
+    "fake-place-06": ("1 Đại lộ Bình Dương, Phú Lợi, Bình Dương, Việt Nam", "{}", "Phú Lợi", None),
 }
+
+# C24: place_key -> expected city; every other place is in Ho Chi Minh City.
+CITIES = {"fake-place-05": "Đồng Nai"}
 
 
 @pytest.fixture(scope="module")
@@ -62,7 +68,7 @@ def test_ac24_every_version_place_appears_once_with_its_fields(setup):
 
     assert [r["place_key"] for r in records] == [p["place_key"] for p in places]
     for record, place in zip(records, places):
-        assert set(record) == DETAIL_FIELDS | {"area", "opening_hours"}
+        assert set(record) == DETAIL_FIELDS | {"area", "city", "opening_hours"}
         assert {k: record[k] for k in DETAIL_FIELDS} == {k: place[k] for k in DETAIL_FIELDS}
 
 
@@ -75,6 +81,15 @@ def test_ac24_area_and_opening_hours_follow_c5_and_c8(setup, key):
 
     assert record["area"] == area
     assert record["opening_hours"] == hours
+
+
+def test_ac24_city_follows_c24(setup):
+    version, snapshot, _ = setup
+
+    records = export_places.export_places(version, snapshot)
+
+    assert {r["place_key"]: r["city"] for r in records} == {
+        r["place_key"]: CITIES.get(r["place_key"], "Ho Chi Minh City") for r in records}
 
 
 def test_ac24_command_writes_the_file(setup):
