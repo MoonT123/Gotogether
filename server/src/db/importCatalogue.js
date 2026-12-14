@@ -41,17 +41,17 @@ function areaOf(row) {
 /** One short line for the UI. The catalogue has no description, so build one from category and tags. */
 function descriptionOf(row) {
   const parts = [clean(row.category), ...tagList(row.cuisine_tags), ...tagList(row.dietary_tags)];
-  return [...new Set(parts.filter(Boolean))].join(" · ") || "Restaurant";
+  return [...new Set(parts.filter(Boolean))].join(" · ") || null;
 }
 
 /** open_hours is Google's JSON (one entry per weekday). Show one line when every day is the same. */
 function openingHoursOf(row) {
   const hours = parseJson(row.open_hours);
-  if (!hours || typeof hours !== "object") return "Not available";
+  if (!hours || typeof hours !== "object") return null;
   const values = Object.values(hours).map((v) => (Array.isArray(v) ? v.join(", ") : String(v)));
   const unique = [...new Set(values.filter(Boolean))];
   if (unique.length === 1) return unique[0].slice(0, 60);
-  return unique.length ? "Varies by day" : "Not available";
+  return unique.length ? "Varies by day" : null;
 }
 
 export function importCatalogue(db, csvPath) {
@@ -68,17 +68,18 @@ export function importCatalogue(db, csvPath) {
     const categoryIds = new Map(
       db.prepare("SELECT id, name FROM categories").all().map((c) => [c.name.toLowerCase(), c.id])
     );
-    const addCategory = db.prepare("INSERT INTO categories (name) VALUES (?)");
-    const exists = db.prepare("SELECT 1 FROM places WHERE source_id = ?");
+    const exists = db.prepare("SELECT 1 FROM places WHERE place_key = ?");
     const upsert = db.prepare(`
-      INSERT INTO places (source_id, name, category_id, city, area, address, description, opening_hours,
+      INSERT INTO places (place_key, source_id, name, category_id, city, area, address, description, opening_hours,
                           price_min, price_max, seed_rating, seed_reviews, lat, lng)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, 0, ?, ?, ?, ?)
-      ON CONFLICT(source_id) DO UPDATE SET
-        name = excluded.name, category_id = excluded.category_id, area = excluded.area,
-        address = excluded.address, description = excluded.description,
-        opening_hours = excluded.opening_hours, seed_rating = excluded.seed_rating,
-        seed_reviews = excluded.seed_reviews, lat = excluded.lat, lng = excluded.lng,
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, ?, ?, ?, ?)
+      ON CONFLICT(place_key) DO UPDATE SET
+        source_id = excluded.source_id, name = excluded.name, category_id = excluded.category_id,
+        city = excluded.city, area = excluded.area, address = excluded.address,
+        description = COALESCE(places.description, excluded.description),
+        opening_hours = COALESCE(excluded.opening_hours, places.opening_hours),
+        seed_rating = excluded.seed_rating, seed_reviews = excluded.seed_reviews,
+        lat = COALESCE(excluded.lat, places.lat), lng = COALESCE(excluded.lng, places.lng),
         updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')`);
 
     for (const row of rows) {
@@ -88,7 +89,7 @@ export function importCatalogue(db, csvPath) {
 
       const categoryName = VENUE_TO_CATEGORY[clean(row.venue).toLowerCase()] || "Restaurants";
       if (!categoryIds.has(categoryName.toLowerCase())) {
-        categoryIds.set(categoryName.toLowerCase(), Number(addCategory.run(categoryName).lastInsertRowid));
+        throw new Error(`category "${categoryName}" is missing: seed the database first (npm run seed)`);
       }
 
       // Without a rating the review count is meaningless for averaging, so store neither.
@@ -97,7 +98,7 @@ export function importCatalogue(db, csvPath) {
 
       if (exists.get(key)) updated += 1; else inserted += 1;
       upsert.run(
-        key, name, categoryIds.get(categoryName.toLowerCase()), CITY, areaOf(row), clean(row.address),
+        key, key, name, categoryIds.get(categoryName.toLowerCase()), CITY, areaOf(row), clean(row.address),
         descriptionOf(row), openingHoursOf(row), rating ?? 0, reviews, num(row.latitude), num(row.longitude)
       );
     }

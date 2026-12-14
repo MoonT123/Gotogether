@@ -64,6 +64,11 @@ export function createUsersRepository(db) {
       return toUser(byId.get(id));
     },
   
+    linkGoogle(id, googleSub) {
+      linkGoogle.run(googleSub, id);
+      return toUser(byId.get(id));
+    },
+
     findPublicAvatar: (id) => publicAvatar.get(id)?.avatar ?? null,
     countFavorites: (id) => favoritesCount.get(id).n,
   };

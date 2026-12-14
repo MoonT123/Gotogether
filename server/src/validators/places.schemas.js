@@ -22,7 +22,7 @@ export const featuredQuery = z.object({
 });
 
 const money = (label) =>
-  z.number({ required_error: `${label} is required.`, invalid_type_error: `${label} must be a number.` })
+  z.number({ error: (issue) => issue.input === undefined ? `${label} is required.` : `${label} must be a number.` })
     .int(`${label} must be a whole number of VND.`)
     .min(0, `${label} cannot be negative.`)
     .max(100_000_000, `${label} is too large.`);

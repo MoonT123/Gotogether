@@ -4,7 +4,7 @@ import { z } from "zod";
 export const blank = (schema) => z.preprocess((v) => (v === "" ? undefined : v), schema);
 
 const positiveInt = (label) =>
-  z.coerce.number({ invalid_type_error: `${label} must be a positive whole number.` })
+  z.coerce.number({ error: (issue) => issue.input !== undefined ? `${label} must be a positive whole number.` : undefined })
     .int(`${label} must be a positive whole number.`)
     .positive(`${label} must be a positive whole number.`);
 
@@ -17,7 +17,7 @@ export const pagination = {
 };
 
 export const text = (label, { min = 1, max = 200 } = {}) =>
-  z.string({ required_error: `${label} is required.`, invalid_type_error: `${label} must be text.` })
+  z.string({ error: (issue) => issue.input === undefined ? `${label} is required.` : `${label} must be text.` })
     .trim()
     .min(min, `${label} is required.`)
     .max(max, `${label} must be at most ${max} characters.`);
