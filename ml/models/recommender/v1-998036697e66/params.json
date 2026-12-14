@@ -1,0 +1,19 @@
+{
+ "distance_scale_km": 2.0,
+ "k": 10,
+ "max_name_df": 0.1,
+ "min_name_df": 3,
+ "min_w_q": 0.25,
+ "n_resamples": 1000,
+ "quality_prior": {
+  "C": 4.531799,
+  "m": 50.0
+ },
+ "seed": 42,
+ "weight_step": 0.25,
+ "weights": {
+  "w_d": 0.5,
+  "w_m": 0.25,
+  "w_q": 0.25
+ }
+}

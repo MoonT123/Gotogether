@@ -43,6 +43,7 @@ export const getApiHealth = () => request("/health");
 // Auth & profile
 export const register = (fields) => startSession(request("/auth/register", { method: "POST", body: fields }));
 export const login = (email, password) => startSession(request("/auth/login", { method: "POST", body: { email, password } }));
+export const getGoogleAuthConfig = () => request("/auth/google/config");
 export const loginWithGoogle = (idToken) => startSession(request("/auth/google", { method: "POST", body: { idToken } }));
 export const forgotPassword = (email) => request("/auth/forgot-password", { method: "POST", body: { email } });
 export const resetPassword = (token, newPassword) => startSession(request("/auth/reset-password", { method: "POST", body: { token, newPassword } }));
@@ -54,6 +55,18 @@ export const changePassword = (currentPassword, newPassword) =>
 
 // Places (params: q, city, category, price, minRating, sort, page, limit)
 export const getPlaces = (params) => request("/places", { params });
+export async function getAllPlaces() {
+  const limit = 100;
+  const firstPage = await getPlaces({ page: 1, limit });
+  const places = [...firstPage.data];
+
+  for (let page = 2; page <= firstPage.meta.totalPages; page += 1) {
+    const result = await getPlaces({ page, limit });
+    places.push(...result.data);
+  }
+
+  return places;
+}
 export const getFeaturedPlaces = (limit) => request("/places/featured", { params: { limit } });
 export const getPlace = (id) => request(`/places/${id}`);
 export const getCategories = () => request("/categories");

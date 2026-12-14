@@ -79,6 +79,14 @@ See [`.env.example`](.env.example). Important ones: `JWT_SECRET` (**required** w
 refuses to start without it), `CLIENT_URL` (comma-separated list of allowed origins), `DATABASE_PATH`,
 `ADMIN_EMAIL` + `ADMIN_PASSWORD` (creates an admin on startup when no account has that email; an existing account is never promoted and a warning is logged instead), `GOOGLE_CLIENT_ID`, `TRUST_PROXY`.
 
+### Google sign-in setup
+
+1. In Google Cloud Console, create an OAuth 2.0 client with application type **Web application** and add the frontend origin (for local development, `http://localhost:5173`) to **Authorized JavaScript origins**.
+2. Set that same client ID as `GOOGLE_CLIENT_ID` in `server/.env` and `VITE_GOOGLE_CLIENT_ID` in `client/.env.local`. The client ID is public; do not put a client secret in the frontend.
+3. Restart both the API and Vite dev server. The API verifies Google's ID token before creating or signing in to an account.
+
+The client ID must match on both sides. Without it, the login page displays a configuration message and the API rejects Google sign-in as unconfigured.
+
 ## Code layout
 
 ```text

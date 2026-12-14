@@ -1,19 +1,37 @@
-
-import { PLACES } from '../data/places';
-
 import { emptyArt } from '../utils/illustrations';
 
 import Illustration from '../components/Illustration';
 import PlaceGrid from '../components/PlaceGrid';
 
 export default function FavoritesPage({
+  user,
+  loading,
+  favoritePlaces,
   favorites,
   isFavorite,
   onToggleFavorite
 }) {
-  const list = favorites
-    .map((id) => PLACES.find((place) => place.id === id))
-    .filter(Boolean);
+  if (!user) {
+    return (
+      <div className="wrap page">
+        <div>
+          <h1>My Favorites</h1>
+          <p className="muted">Log in to view and save your favorite date spots.</p>
+        </div>
+
+        <div className="card empty">
+          <Illustration html={emptyArt} />
+          <h2>Sign in to save places</h2>
+          <p className="muted">
+            Your favorites are saved to your GoTogether account.
+          </p>
+          <a className="btn" href="#login">
+            Log In
+          </a>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="wrap page">
@@ -22,15 +40,19 @@ export default function FavoritesPage({
         <h1>My Favorites</h1>
 
         <p className="muted">
-          {list.length
-            ? `${list.length} saved for your next dates.`
+          {favoritePlaces.length
+            ? `${favoritePlaces.length} saved for your next dates.`
             : 'Your saved date spots live here.'}
         </p>
       </div>
 
-      {list.length ? (
+      {loading && !favoritePlaces.length ? (
+        <div className="card empty">
+          <p className="muted">Loading your favorites…</p>
+        </div>
+      ) : favoritePlaces.length ? (
         <PlaceGrid
-          places={list}
+          places={favoritePlaces}
           favorites={favorites}
           isFavorite={isFavorite}
           onToggleFavorite={onToggleFavorite}

@@ -63,7 +63,12 @@ export function createUsersRepository(db) {
       setPassword.run(passwordHash, id);
       return toUser(byId.get(id));
     },
-  
+
+    linkGoogle(id, sub) {
+      linkGoogle.run(sub, id);
+      return toUser(byId.get(id));
+    },
+
     findPublicAvatar: (id) => publicAvatar.get(id)?.avatar ?? null,
     countFavorites: (id) => favoritesCount.get(id).n,
   };

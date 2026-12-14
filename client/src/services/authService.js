@@ -1,48 +1,69 @@
-
 import {
-  readStorage,
-  writeStorage
-} from './storageService';
+  getToken,
+  setToken,
+  login as loginApi,
+  getGoogleAuthConfig as getGoogleAuthConfigApi,
+  loginWithGoogle as loginWithGoogleApi,
+  register as registerApi,
+  logout as logoutApi,
+  getMe,
+  updateMe,
+  changePassword as changePasswordApi,
+  forgotPassword as forgotPasswordApi,
+  resetPassword as resetPasswordApi
+} from './api';
 
 const EMAIL = /^\S+@\S+\.\S+$/;
 
-export const isValidEmail = (value) => {
-  return EMAIL.test(value);
-};
+export const isValidEmail = (value) => EMAIL.test(String(value || '').trim());
 
-export function getCurrentUser() {
-  return readStorage('user', null);
+export const hasStoredSession = () => Boolean(getToken());
+
+export async function restoreSession() {
+  if (!getToken()) return null;
+  try {
+    return await getMe();
+  } catch (error) {
+    if (error?.status === 401) {
+      setToken(null);
+    }
+    throw error;
+  }
 }
 
-export function saveUser(user) {
-  writeStorage('user', user);
-  writeStorage('profile', user);
+export async function loginWithEmail(email, password) {
+  return loginApi(email, password);
 }
 
-export function clearUser() {
-  writeStorage(
-    'profile',
-    getCurrentUser()
-  );
-
-  writeStorage('user', null);
+export async function loginWithGoogle(idToken) {
+  return loginWithGoogleApi(idToken);
 }
 
-export function authenticateDemo({ name, email }) {
-  const previous = readStorage('profile', null);
+export async function fetchGoogleAuthConfig() {
+  const res = await getGoogleAuthConfigApi();
+  return res?.data || { enabled: false, clientId: null };
+}
 
-  const userData = name
-    ? { name, email }
-    : {
-        ...(previous?.email === email
-          ? previous
-          : {
-              name: email.split('@')[0],
-              email
-            })
-      };
+export async function registerAccount(fields) {
+  return registerApi(fields);
+}
 
-  saveUser(userData);
+export async function logoutSession() {
+  await logoutApi();
+}
 
-  return userData;
+export async function updateProfile(fields) {
+  return updateMe(fields);
+}
+
+export async function updatePassword(currentPassword, newPassword) {
+  return changePasswordApi(currentPassword, newPassword);
+}
+
+export async function requestPasswordReset(email) {
+  return forgotPasswordApi(email);
+}
+
+export async function confirmPasswordReset(token, newPassword) {
+  return resetPasswordApi(token, newPassword);
 }

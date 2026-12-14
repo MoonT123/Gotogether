@@ -17,6 +17,7 @@
     "tailwindcss": "^4.3.5"
   },
   "dependencies": {
+    "csv-parse": "^7.0.3",
     "lucide-react": "^1.89.0"
   }
 }
