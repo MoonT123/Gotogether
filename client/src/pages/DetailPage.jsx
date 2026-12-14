@@ -33,6 +33,11 @@ export default function DetailPage({
   function submit(e) {
     e.preventDefault();
 
+    if (!user) {
+      window.location.hash = 'login';
+      return;
+    }
+
     if (!comment.trim()) {
       setError('Write a few words before posting.');
       return;
@@ -106,57 +111,64 @@ export default function DetailPage({
 
             <h2>Reviews and comments</h2>
 
-            <form
-              className="col"
-              onSubmit={submit}
-              style={{ gap: 10 }}
-            >
+            {user ? (
+              <form
+                className="col"
+                onSubmit={submit}
+                style={{ gap: 10 }}
+              >
+                <label>
+                  Your rating
 
-              <label>
-                Your rating
+                  <select
+                    value={rating}
+                    onChange={(e) =>
+                      setRating(Number(e.target.value))
+                    }
+                  >
+                    {[5, 4, 3, 2, 1].map((number) => (
+                      <option
+                        key={number}
+                        value={number}
+                      >
+                        {'★'.repeat(number)} ({number})
+                      </option>
+                    ))}
+                  </select>
+                </label>
 
-                <select
-                  value={rating}
-                  onChange={(e) =>
-                    setRating(Number(e.target.value))
-                  }
-                >
-                  {[5, 4, 3, 2, 1].map((number) => (
-                    <option
-                      key={number}
-                      value={number}
-                    >
-                      {'★'.repeat(number)} ({number})
-                    </option>
-                  ))}
-                </select>
-              </label>
+                <label>
+                  Your comment
 
-              <label>
-                Your comment
+                  <textarea
+                    rows="3"
+                    maxLength="500"
+                    placeholder="How was your date here?"
+                    value={comment}
+                    onChange={(e) =>
+                      setComment(e.target.value)
+                    }
+                  />
+                </label>
 
-                <textarea
-                  rows="3"
-                  maxLength="500"
-                  placeholder="How was your date here?"
-                  value={comment}
-                  onChange={(e) =>
-                    setComment(e.target.value)
-                  }
-                />
-              </label>
+                <div className="err">
+                  {error}
+                </div>
 
-              <div className="err">
-                {error}
-              </div>
-
-              <div>
-                <button className="btn sm">
-                  Post review
-                </button>
-              </div>
-
-            </form>
+                <div>
+                  <button className="btn sm">
+                    Post review
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <p className="muted">
+                <a className="link" href="#login">
+                  Log in
+                </a>{' '}
+                to leave a rating or comment.
+              </p>
+            )}
 
             {[...mine, ...SAMPLE_REVIEWS].map(
               ([name, score, text], index) => (

@@ -103,7 +103,33 @@ LEFT JOIN (SELECT place_id, COUNT(*) AS cnt, SUM(rating) AS total FROM reviews G
   ON r.place_id = p.id;
 `;
 
-const MIGRATIONS = [SCHEMA_V1];
+const SCHEMA_V2 = `
+ALTER TABLE places ADD COLUMN source_id TEXT;
+ALTER TABLE places ADD COLUMN lat REAL;
+ALTER TABLE places ADD COLUMN lng REAL;
+ALTER TABLE places ADD COLUMN image_url TEXT;
+CREATE UNIQUE INDEX idx_places_source ON places(source_id);
+CREATE INDEX idx_places_geo ON places(lat, lng);
+
+DROP VIEW places_view;
+CREATE VIEW places_view AS
+SELECT
+  p.id, p.name, c.id AS category_id, c.name AS category,
+  p.city, p.area, p.address, p.description, p.opening_hours,
+  p.price_min, p.price_max, p.lat, p.lng, p.image_url, p.source_id,
+  p.seed_reviews + COALESCE(r.cnt, 0) AS review_count,
+  CASE WHEN p.seed_reviews + COALESCE(r.cnt, 0) = 0 THEN 0.0
+       ELSE ROUND((p.seed_rating * p.seed_reviews + COALESCE(r.total, 0)) * 1.0
+                  / (p.seed_reviews + COALESCE(r.cnt, 0)), 1)
+  END AS rating,
+  p.created_at, p.updated_at
+FROM places p
+JOIN categories c ON c.id = p.category_id
+LEFT JOIN (SELECT place_id, COUNT(*) AS cnt, SUM(rating) AS total FROM reviews GROUP BY place_id) r
+  ON r.place_id = p.id;
+`;
+
+const MIGRATIONS = [SCHEMA_V1, SCHEMA_V2];
 
 /** Applies pending migrations, tracked through PRAGMA user_version. */
 export function migrate(db) {
@@ -120,3 +146,4 @@ export function migrate(db) {
     }
   }
 }
+
