@@ -1,26 +1,18 @@
-import { CATS } from '../utils/illustrations';
 import { PRICE_OPTIONS } from '../data/places';
-import { useMetadata } from '../hooks/useMetadata';
+
+import { useCategories, useCities } from '../hooks/useCatalogue';
 
 export default function FilterSidebar({
   filters,
   setFilters,
-  onClear,
-  cities: citiesProp,
-  categories: categoriesProp
+  onClear
 }) {
-  const metadata = useMetadata();
-  const cities = citiesProp || metadata.cities.map((c) => c.name);
-  const categories = categoriesProp || (
-    metadata.categories.length
-      ? metadata.categories.map((c) => c.name)
-      : CATS
-  );
+  const cities = useCities();
+  const { categories } = useCategories();
 
   const toggle = (cat) => {
     setFilters((current) => ({
       ...current,
-      page: 1,
       cats: current.cats.includes(cat)
         ? current.cats.filter((item) => item !== cat)
         : [...current.cats, cat]
@@ -41,7 +33,6 @@ export default function FilterSidebar({
           onChange={(e) =>
             setFilters((current) => ({
               ...current,
-              page: 1,
               city: e.target.value
             }))
           }
@@ -49,7 +40,7 @@ export default function FilterSidebar({
           <option value="">All locations</option>
 
           {cities.map((city) => (
-            <option key={city} value={city}>
+            <option key={city}>
               {city}
             </option>
           ))}
@@ -60,7 +51,7 @@ export default function FilterSidebar({
         <h3>Category</h3>
 
         <div className="chips">
-          {categories.map((cat) => (
+          {categories.map(({ name: cat }) => (
             <button
               type="button"
               className="chip"
@@ -82,7 +73,6 @@ export default function FilterSidebar({
           onChange={(e) =>
             setFilters((current) => ({
               ...current,
-              page: 1,
               price: e.target.value
             }))
           }
@@ -106,7 +96,6 @@ export default function FilterSidebar({
           onChange={(e) =>
             setFilters((current) => ({
               ...current,
-              page: 1,
               rating: Number(e.target.value)
             }))
           }
