@@ -1,4 +1,4 @@
-const toPlace = (r) => ({
+export const toPlace = (r) => ({
   id: r.id,
   name: r.name,
   category: r.category,
@@ -16,6 +16,7 @@ const toPlace = (r) => ({
   rating: r.rating,
   reviewCount: r.review_count,
   isFavorite: Boolean(r.is_favorite),
+  placeKey: r.place_key ?? null, // spec 004: catalogue places have a key and coordinates
   createdAt: r.created_at,
   updatedAt: r.updated_at,
 });
@@ -111,4 +112,3 @@ export function createPlacesRepository(db) {
     delete: (id) => remove.run(id).changes > 0,
   };
 }
-
