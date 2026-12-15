@@ -38,6 +38,7 @@ export function seedIfEmpty(db) {
   return true;
 }
 
+<<<<<<< HEAD
 /** Creates the first admin account from ADMIN_EMAIL / ADMIN_PASSWORD (only if it doesn't exist yet). */
 export async function ensureAdmin(db, { email, password }) {
   if (!email || !password) return false;
@@ -51,4 +52,27 @@ export async function ensureAdmin(db, { email, password }) {
     "Administrator", email.toLowerCase(), hash
   );
   return true;
+=======
+/** Creates an admin only if the email is not registered. */
+export async function ensureAdmin(db, { email, password }) {
+  if (!email || !password) return false;
+
+  const normalizedEmail = email.toLowerCase();
+
+  const existing = db.prepare(
+    "SELECT id FROM users WHERE email = ?"
+  ).get(normalizedEmail);
+
+  if (existing) return false;
+
+  const hash = await hashPassword(password);
+
+  const result = db.prepare(
+    `INSERT INTO users (name, email, password_hash, role)
+     VALUES (?, ?, ?, 'admin')
+     ON CONFLICT(email) DO NOTHING`
+  ).run("Administrator", normalizedEmail, hash);
+
+  return result.changes > 0;
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
 }

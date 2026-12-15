@@ -1,5 +1,8 @@
 node_modules/
+<<<<<<< HEAD
 **/node_modules/
+=======
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
 
 .env
 .env.*
@@ -8,7 +11,25 @@ node_modules/
 dist/
 .DS_Store
 
+<<<<<<< HEAD
 # SQLite database files
+=======
+.idea/
+*.iml
+
+.venv/
+__pycache__/
+.pytest_cache/
+
+ml/data/
+ml/models/
+
+specs/
+learning/
+CLAUDE.md
+.claude/
+
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
 *.sqlite
 *.sqlite-wal
 *.sqlite-shm

@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import { useCallback, useEffect, useState } from 'react';
 import {
   fetchFavorites,
@@ -60,6 +61,35 @@ export default function useFavorites(user) {
       throw error;
     }
   }, [favorites, refreshFavorites]);
+=======
+import { useState, useCallback } from 'react';
+
+import {
+  getFavorites,
+  setFavorites
+} from '../services/favoritesService.js';
+
+export default function useFavorites() {
+  const [favorites, setFavoritesState] = useState(() => getFavorites());
+
+  const updateFavorites = useCallback((updatedFavorites) => {
+    setFavorites(updatedFavorites);
+    setFavoritesState(updatedFavorites);
+  }, []);
+
+  const toggleFavorite = useCallback((placeId) => {
+    setFavoritesState((current) => {
+      const exists = current.includes(placeId);
+
+      const updated = exists
+        ? current.filter((id) => id !== placeId)
+        : [...current, placeId];
+
+      setFavorites(updated);
+      return updated;
+    });
+  }, []);
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
 
   const isFavorite = useCallback(
     (placeId) => favorites.includes(placeId),
@@ -68,9 +98,13 @@ export default function useFavorites(user) {
 
   return {
     favorites,
+<<<<<<< HEAD
     favoritePlaces,
     loading,
     refreshFavorites,
+=======
+    setFavorites: updateFavorites,
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
     toggleFavorite,
     isFavorite
   };

@@ -32,6 +32,13 @@ Open:
 
 If PowerShell blocks `npm`, use Command Prompt (cmd) or configure the PowerShell execution policy according to your school's/device's rules.
 
+<<<<<<< HEAD
+=======
+## ML service and database
+
+The recommendation (ML) service and the local MySQL database are documented in **[`ml/README.md`](ml/README.md)**: what is done, how to run it, ports and tests.
+
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
 ## Project structure
 
 ```text

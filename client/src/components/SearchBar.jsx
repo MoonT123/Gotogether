@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import { CATS } from '../utils/illustrations';
 import { useMetadata } from '../hooks/useMetadata';
 
@@ -14,6 +15,16 @@ export default function SearchBar({
       ? metadata.categories.map((c) => c.name)
       : CATS
   );
+=======
+import { useCategories, useCities } from '../hooks/useCatalogue';
+
+export default function SearchBar({
+  initial = {},
+  onSearch
+}) {
+  const cities = useCities();
+  const { categories } = useCategories();
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
 
   function submit(e) {
     e.preventDefault();
@@ -34,11 +45,19 @@ export default function SearchBar({
     >
 
       <label>
+<<<<<<< HEAD
         Place name or area
 
         <input
           name="q"
           placeholder="e.g. Rooftop, Bến Thành, Hải sản"
+=======
+        Place name
+
+        <input
+          name="q"
+          placeholder="e.g. phở, cà phê"
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
           defaultValue={initial.q || ''}
         />
       </label>
@@ -53,7 +72,11 @@ export default function SearchBar({
           <option value="">All locations</option>
 
           {cities.map((city) => (
+<<<<<<< HEAD
             <option key={city} value={city}>
+=======
+            <option key={city}>
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
               {city}
             </option>
           ))}
@@ -69,9 +92,15 @@ export default function SearchBar({
         >
           <option value="">All categories</option>
 
+<<<<<<< HEAD
           {categories.map((cat) => (
             <option key={cat} value={cat}>
               {cat}
+=======
+          {categories.map(({ name }) => (
+            <option key={name}>
+              {name}
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
             </option>
           ))}
         </select>

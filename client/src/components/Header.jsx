@@ -1,4 +1,7 @@
+<<<<<<< HEAD
 
+=======
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
 import Illustration from './Illustration';
 import { logo } from '../utils/illustrations';
 
@@ -52,8 +55,13 @@ export default function Header({
               aria-label="My profile"
             >
               <span className="avatar">
+<<<<<<< HEAD
                 {user.avatar || user.photo ? (
                   <img src={user.avatar || user.photo} alt="" />
+=======
+                {user.photo ? (
+                  <img src={user.photo} alt="" />
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
                 ) : (
                   user.name?.trim()?.[0]?.toUpperCase()
                 )}

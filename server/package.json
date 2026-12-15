@@ -11,7 +11,12 @@
     "start": "node src/server.js",
     "seed": "node src/db/cli.js seed",
     "db:reset": "node src/db/cli.js reset",
+<<<<<<< HEAD
     "test": "node --test \"test/**/*.test.js\""
+=======
+    "test": "node --test \"test/**/*.test.js\"",
+    "import:places": "node src/db/importPlaces.js"
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
   },
   "dependencies": {
     "cors": "^2.8.5",

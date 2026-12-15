@@ -1,13 +1,22 @@
 import { useState } from 'react';
 
+<<<<<<< HEAD
 import PlaceGrid from '../components/PlaceGrid';
 import { isValidEmail, updatePassword } from '../services/authService';
+=======
+import { usePlacesByIds } from '../hooks/useCatalogue';
+
+import PlaceGrid from '../components/PlaceGrid';
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
 
 export default function ProfilePage({
   user,
   onUpdate,
   onLogout,
+<<<<<<< HEAD
   favoritePlaces,
+=======
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
   favorites,
   isFavorite,
   onToggleFavorite,
@@ -15,6 +24,7 @@ export default function ProfilePage({
 }) {
   const [tab, setTab] = useState('');
 
+<<<<<<< HEAD
   const [name, setName] = useState(user.name || '');
   const [email, setEmail] = useState(user.email || '');
   const [currentPasswordForEmail, setCurrentPasswordForEmail] = useState('');
@@ -35,10 +45,28 @@ export default function ProfilePage({
     setError('');
 
     if (!name.trim() || !isValidEmail(email)) {
+=======
+  const [name, setName] = useState(user.name);
+  const [email, setEmail] = useState(user.email);
+
+  const [error, setError] = useState('');
+  const [photo, setPhoto] = useState(user.photo || '');
+
+  const { places: list } = usePlacesByIds(favorites.slice(0, 3));
+
+  function save(e) {
+    e.preventDefault();
+
+    if (
+      !name.trim() ||
+      !/^\S+@\S+\.\S+$/.test(email)
+    ) {
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
       setError('Enter your name and a valid email.');
       return;
     }
 
+<<<<<<< HEAD
     if (emailChanged && user.hasPassword && !currentPasswordForEmail) {
       setError('Enter your current password to change your email.');
       return;
@@ -96,6 +124,20 @@ export default function ProfilePage({
     } finally {
       setSaving(false);
     }
+=======
+    const updated = {
+      ...user,
+      name: name.trim(),
+      email: email.trim(),
+      ...(photo && { photo })
+    };
+
+    onUpdate(updated);
+
+    setTab('');
+
+    notify('Profile saved');
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
   }
 
   function upload(e) {
@@ -143,8 +185,11 @@ export default function ProfilePage({
     reader.readAsDataURL(file);
   }
 
+<<<<<<< HEAD
   const avatarSrc = photo || user.avatar || user.photo;
 
+=======
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
   return (
     <div className="wrap page">
 
@@ -157,8 +202,13 @@ export default function ProfilePage({
           <div style={{ justifySelf: 'center' }}>
 
             <span className="avatar">
+<<<<<<< HEAD
               {avatarSrc ? (
                 <img src={avatarSrc} alt="Profile" />
+=======
+              {photo ? (
+                <img src={photo} alt="Profile" />
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
               ) : (
                 user.name?.[0]?.toUpperCase()
               )}
@@ -178,6 +228,7 @@ export default function ProfilePage({
 
           <button
             className="btn"
+<<<<<<< HEAD
             onClick={() => {
               setError('');
               setName(user.name || '');
@@ -185,16 +236,23 @@ export default function ProfilePage({
               setPhoto(user.avatar || '');
               setTab('edit');
             }}
+=======
+            onClick={() => setTab('edit')}
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
           >
             Edit Profile
           </button>
 
           <button
             className="btn ghost"
+<<<<<<< HEAD
             onClick={() => {
               setError('');
               setTab('pw');
             }}
+=======
+            onClick={() => setTab('pw')}
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
           >
             Change Password
           </button>
@@ -210,7 +268,11 @@ export default function ProfilePage({
             className="btn ghost"
             onClick={onLogout}
           >
+<<<<<<< HEAD
             Log out
+=======
+            Logout
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
           </button>
 
         </aside>
@@ -242,6 +304,7 @@ export default function ProfilePage({
               />
             </label>
 
+<<<<<<< HEAD
             {emailChanged && user.hasPassword && (
               <label>
                 Current password (required to change email)
@@ -253,6 +316,8 @@ export default function ProfilePage({
               </label>
             )}
 
+=======
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
             <label>
               Profile photo
 
@@ -269,17 +334,26 @@ export default function ProfilePage({
 
             <div className="actions">
 
+<<<<<<< HEAD
               <button className="btn" disabled={saving}>
                 {saving ? 'Saving…' : 'Save changes'}
+=======
+              <button className="btn">
+                Save changes
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
               </button>
 
               <button
                 type="button"
                 className="btn ghost"
+<<<<<<< HEAD
                 onClick={() => {
                   setError('');
                   setTab('');
                 }}
+=======
+                onClick={() => setTab('')}
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
               >
                 Cancel
               </button>
@@ -290,11 +364,20 @@ export default function ProfilePage({
         ) : tab === 'pw' ? (
           <form
             className="card panel"
+<<<<<<< HEAD
             onSubmit={submitPassword}
+=======
+            onSubmit={(e) => {
+              e.preventDefault();
+              setTab('');
+              notify('Password form checked (demo)');
+            }}
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
           >
 
             <h2>Change Password</h2>
 
+<<<<<<< HEAD
             {user.hasPassword && (
               <label>
                 Current password
@@ -306,21 +389,36 @@ export default function ProfilePage({
                 />
               </label>
             )}
+=======
+            <p className="muted">
+              Demo form. Nothing you type here is saved.
+            </p>
+
+            <label>
+              Current password
+              <input type="password" required />
+            </label>
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
 
             <label>
               New password
               <input
                 type="password"
+<<<<<<< HEAD
                 minLength="8"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="At least 8 characters"
+=======
+                minLength="6"
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
                 required
               />
             </label>
 
             <label>
               Confirm new password
+<<<<<<< HEAD
               <input
                 type="password"
                 value={confirmNewPassword}
@@ -337,15 +435,28 @@ export default function ProfilePage({
 
               <button className="btn" disabled={saving}>
                 {saving ? 'Updating…' : 'Update password'}
+=======
+              <input type="password" required />
+            </label>
+
+            <div className="actions">
+
+              <button className="btn">
+                Update password
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
               </button>
 
               <button
                 type="button"
                 className="btn ghost"
+<<<<<<< HEAD
                 onClick={() => {
                   setError('');
                   setTab('');
                 }}
+=======
+                onClick={() => setTab('')}
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
               >
                 Cancel
               </button>

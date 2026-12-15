@@ -19,13 +19,20 @@ export default function PlaceCard({
         animate: { opacity: 1, y: 0 },
         transition: {
           duration: 0.48,
+<<<<<<< HEAD
           delay: Math.min(index * 0.04, 0.32),
+=======
+          delay: Math.min(index * 0.07, 0.35),
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
           ease: [0.22, 1, 0.36, 1]
         }
       };
 
+<<<<<<< HEAD
   const hasReviews = place.n > 0 && place.rating > 0;
 
+=======
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
   return (
     <motion.article
       className="card place"
@@ -58,7 +65,11 @@ export default function PlaceCard({
           aria-label={`${
             isFavorite ? 'Remove' : 'Add'
           } ${place.name} to favorites`}
+<<<<<<< HEAD
           onClick={() => onToggleFavorite(place.id, place)}
+=======
+          onClick={() => onToggleFavorite(place.id)}
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
           whileTap={reduceMotion ? undefined : { scale: 0.86 }}
         >
           <svg
@@ -83,11 +94,19 @@ export default function PlaceCard({
         </h3>
 
         <span className="muted">
+<<<<<<< HEAD
           📍 {[place.area, place.city].filter(Boolean).join(', ')}
         </span>
 
         <div className="row">
           {hasReviews ? (
+=======
+          📍 {place.area}, {place.city}
+        </span>
+
+        <div className="row">
+          {place.n > 0 && place.rating > 0 ? (
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
             <span>
               <span
                 className="stars"
@@ -103,11 +122,21 @@ export default function PlaceCard({
               {' '}
 
               <span className="muted">
+<<<<<<< HEAD
                 ({place.n.toLocaleString()})
               </span>
             </span>
           ) : (
             <span className="muted">No ratings yet</span>
+=======
+                ({place.n})
+              </span>
+            </span>
+          ) : (
+            <span className="muted">
+              No ratings yet
+            </span>
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
           )}
 
           <span className="price">
@@ -127,7 +156,11 @@ export default function PlaceCard({
           {mode === 'fav' && (
             <button
               className="btn ghost sm"
+<<<<<<< HEAD
               onClick={() => onToggleFavorite(place.id, place)}
+=======
+              onClick={() => onToggleFavorite(place.id)}
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
             >
               Remove from Favorites
             </button>

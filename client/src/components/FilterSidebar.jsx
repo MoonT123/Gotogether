@@ -1,10 +1,17 @@
+<<<<<<< HEAD
 import { CATS } from '../utils/illustrations';
 import { PRICE_OPTIONS } from '../data/places';
 import { useMetadata } from '../hooks/useMetadata';
+=======
+import { PRICE_OPTIONS } from '../data/places';
+
+import { useCategories, useCities } from '../hooks/useCatalogue';
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
 
 export default function FilterSidebar({
   filters,
   setFilters,
+<<<<<<< HEAD
   onClear,
   cities: citiesProp,
   categories: categoriesProp
@@ -16,11 +23,20 @@ export default function FilterSidebar({
       ? metadata.categories.map((c) => c.name)
       : CATS
   );
+=======
+  onClear
+}) {
+  const cities = useCities();
+  const { categories } = useCategories();
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
 
   const toggle = (cat) => {
     setFilters((current) => ({
       ...current,
+<<<<<<< HEAD
       page: 1,
+=======
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
       cats: current.cats.includes(cat)
         ? current.cats.filter((item) => item !== cat)
         : [...current.cats, cat]
@@ -41,7 +57,10 @@ export default function FilterSidebar({
           onChange={(e) =>
             setFilters((current) => ({
               ...current,
+<<<<<<< HEAD
               page: 1,
+=======
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
               city: e.target.value
             }))
           }
@@ -49,7 +68,11 @@ export default function FilterSidebar({
           <option value="">All locations</option>
 
           {cities.map((city) => (
+<<<<<<< HEAD
             <option key={city} value={city}>
+=======
+            <option key={city}>
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
               {city}
             </option>
           ))}
@@ -60,7 +83,11 @@ export default function FilterSidebar({
         <h3>Category</h3>
 
         <div className="chips">
+<<<<<<< HEAD
           {categories.map((cat) => (
+=======
+          {categories.map(({ name: cat }) => (
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
             <button
               type="button"
               className="chip"
@@ -82,7 +109,10 @@ export default function FilterSidebar({
           onChange={(e) =>
             setFilters((current) => ({
               ...current,
+<<<<<<< HEAD
               page: 1,
+=======
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
               price: e.target.value
             }))
           }
@@ -106,7 +136,10 @@ export default function FilterSidebar({
           onChange={(e) =>
             setFilters((current) => ({
               ...current,
+<<<<<<< HEAD
               page: 1,
+=======
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
               rating: Number(e.target.value)
             }))
           }

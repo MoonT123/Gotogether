@@ -20,6 +20,10 @@ if (command === "reset" && config.databasePath !== ":memory:") {
 
 const db = openDatabase(config.databasePath);
 migrate(db);
+<<<<<<< HEAD
+=======
+console.log(seedIfEmpty(db) ? "Sample data inserted." : "Sample data already present.");
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
 if (command === "import-catalogue") {
   const file = process.argv[3];
   if (!file || !fs.existsSync(file)) {
@@ -28,11 +32,17 @@ if (command === "import-catalogue") {
   }
   const { inserted, updated, skipped } = importCatalogue(db, path.resolve(file));
   console.log(`Catalogue imported: ${inserted} new, ${updated} updated, ${skipped} skipped.`);
+<<<<<<< HEAD
 } else {
   console.log(seedIfEmpty(db) ? "Sample data inserted." : "Sample data already present.");
+=======
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
 }
 if (await ensureAdmin(db, { email: config.adminEmail, password: config.adminPassword })) {
   console.log(`Admin account created for ${config.adminEmail}.`);
 }
 db.close();
+<<<<<<< HEAD
 
+=======
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2

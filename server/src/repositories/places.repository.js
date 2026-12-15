@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 const toPlace = (r) => ({
+=======
+export const toPlace = (r) => ({
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
   id: r.id,
   name: r.name,
   category: r.category,
@@ -16,6 +20,10 @@ const toPlace = (r) => ({
   rating: r.rating,
   reviewCount: r.review_count,
   isFavorite: Boolean(r.is_favorite),
+<<<<<<< HEAD
+=======
+  placeKey: r.place_key ?? null, // spec 004: catalogue places have a key and coordinates
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
   createdAt: r.created_at,
   updatedAt: r.updated_at,
 });
@@ -111,4 +119,7 @@ export function createPlacesRepository(db) {
     delete: (id) => remove.run(id).changes > 0,
   };
 }
+<<<<<<< HEAD
 
+=======
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2

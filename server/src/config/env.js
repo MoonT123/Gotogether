@@ -54,6 +54,14 @@ const config = Object.freeze({
     authMax: toInt(env.RATE_LIMIT_AUTH_MAX, 20), // per 15 minutes per IP
   },
   logRequests: toBool(env.LOG_REQUESTS, !isTest),
+<<<<<<< HEAD
+=======
+  // Recommendation service (spec 004). Use 127.0.0.1, not localhost: on Windows localhost tries IPv6 first (~2 s).
+  ml: {
+    baseUrl: env.ML_API_URL || "http://127.0.0.1:8000",
+    timeoutMs: toInt(env.ML_TIMEOUT_MS, 2000),
+  },
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
 });
 
 export default config;

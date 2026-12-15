@@ -11,7 +11,10 @@
   "dependencies": {
     "@base-ui/react": "^1.9.0",
     "@fontsource-variable/geist": "^5.3.1",
+<<<<<<< HEAD
     "@fontsource-variable/lora": "^5.3.1",
+=======
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "framer-motion": "^15.0.2",

@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import { useCallback, useEffect, useState } from 'react';
 import { getDateIdeas } from '../services/api';
 import { fetchPlaces } from '../services/placesService';
@@ -49,10 +50,14 @@ function buildRealDateIdeas(cafes, restaurants) {
 
   return plans;
 }
+=======
+import { useDateIdeas } from '../hooks/useCatalogue';
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
 
 export default function DateIdeasPage({
   onSavePlan
 }) {
+<<<<<<< HEAD
   const [ideas, setIdeas] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -86,6 +91,9 @@ export default function DateIdeasPage({
   useEffect(() => {
     loadIdeas();
   }, [loadIdeas]);
+=======
+  const { data: ideas, loading, error } = useDateIdeas();
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
 
   return (
     <div className="wrap page">
@@ -94,6 +102,7 @@ export default function DateIdeasPage({
         <h1>Date Ideas</h1>
 
         <p className="muted">
+<<<<<<< HEAD
           Ready-made plans built from real places. Save a whole one to your favorites.
         </p>
       </div>
@@ -166,10 +175,91 @@ export default function DateIdeasPage({
             Explore the catalogue to pick your own favorite stops.
           </p>
           <a className="btn sm" href="#explore">
+=======
+          Ready-made plans. Save a whole one to your favorites.
+        </p>
+      </div>
+
+      {loading && <p className="muted">Loading date ideas…</p>}
+
+      {error && (
+        <div className="card empty">
+          <h3>Cannot load date ideas</h3>
+          <p className="muted">{error}</p>
+        </div>
+      )}
+
+      {ideas && ideas.length === 0 && (
+        <div className="card empty">
+          <h3>No date ideas yet</h3>
+
+          <p className="muted">
+            Plans will appear here once they are added to the database.
+          </p>
+
+          <a className="btn" href="#explore">
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
             Explore places
           </a>
         </div>
       )}
+<<<<<<< HEAD
+=======
+
+      <div className="ideas">
+
+        {(ideas || []).map((idea) => (
+          <article
+            className="card panel"
+            key={idea.id}
+          >
+
+            <h2>{idea.title}</h2>
+
+            <p className="muted">
+              {idea.description}
+            </p>
+
+            <ol className="plan">
+
+              {idea.stops.map(({ time, place }) => (
+                <li key={`${time}-${place.id}`}>
+
+                  <time>{time}</time>
+
+                  <div>
+                    <a href={`#place-${place.id}`}>
+                      <b>{place.name}</b>
+                    </a>
+
+                    <div className="muted">
+                      {place.category}, {place.area}
+                    </div>
+                  </div>
+
+                </li>
+              ))}
+
+            </ol>
+
+            <div className="actions">
+
+              <button
+                className="btn sm"
+                onClick={() =>
+                  onSavePlan(idea.stops.map((stop) => stop.place.id))
+                }
+              >
+                Save this plan
+              </button>
+
+            </div>
+
+          </article>
+        ))}
+
+      </div>
+>>>>>>> 7f1c4ffe817425cdbbb00106327b4d01ec2ba0b2
     </div>
   );
 }
