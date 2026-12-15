@@ -16,6 +16,6 @@ export function createPlacesRouter({ places, reviews, auth }) {
   router.delete("/:id", ...admin, validate({ params: idParams }), places.remove);
 
   router.get("/:id/reviews", validate({ params: idParams, query: listReviewsQuery }), reviews.list);
-  router.post("/:id/reviews", auth.requireAuth, validate({ params: idParams, body: reviewBody }), reviews.create);
+  router.post("/:id/reviews", auth.requireAuth, auth.requireRole("user"), validate({ params: idParams, body: reviewBody }), reviews.create);
   return router;
 }
