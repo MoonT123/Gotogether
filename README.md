@@ -1,115 +1,66 @@
-# GoTogether — React + Express starter
+# GoTogether — Full Project (React, Express, SQLite and ML)
 
-This project packages the supplied `GoTogether.html` prototype inside a React application, plus a separate Express backend starter.
-
-## Important: how the UI is preserved
-
-- The original `GoTogether.html` is copied unchanged to `client/public/prototype/GoTogether.html`.
-- The exact original scooter-street background assets are included in `client/public/assets/`.
-- React currently displays the complete original prototype in `PrototypeFrame.jsx`. This is the safest way to keep the appearance and existing interactions **exactly the same** at the beginning.
-- This is a migration-ready starter, not yet a full rewrite of every HTML screen into independent React components. Replace the iframe screen by screen as you develop.
+This is the consolidated GoTogether project. It includes the React/Vite user application, Admin dashboard, Express API, SQLite database layer, recommendation API integration, and automated tests.
 
 ## Requirements
 
-- Node.js 20.19+ or 22.12+ recommended
+- Node.js **22.13+** (the server uses the built-in `node:sqlite` module)
 - npm
+- Python 3.10+ only if you want to run the optional ML service
 
-## Run the project
+## First-time setup
 
-Open a terminal in the `GoTogether-React-Project` root folder:
+1. Open a terminal in the project root.
+2. Install dependencies:
+
+   ```bash
+   npm install
+   npm run install:all
+   ```
+3. Create the server environment file:
+
+   ```bash
+   cp server/.env.example server/.env
+   ```
+   On Windows PowerShell use `Copy-Item server/.env.example server/.env`.
+4. Edit `server/.env`: set a long random `JWT_SECRET`, and set `ADMIN_EMAIL` and `ADMIN_PASSWORD` if you need the initial Admin account. For Google sign-in, configure the same OAuth client ID in `GOOGLE_CLIENT_ID` and `client/.env` as `VITE_GOOGLE_CLIENT_ID`.
+5. Start both applications:
+
+   ```bash
+   npm run dev
+   ```
+
+Open the frontend at http://localhost:5173 and the API health check at http://localhost:5000/api/health.
+
+## Authentication notes
+
+- Email/password registration and login use the Express API and SQLite database.
+- Passwords are hashed by the server; the browser stores the issued bearer token, not the password.
+- Google sign-in requires a configured Google Identity Services OAuth Client ID.
+- Password reset tokens are exposed only in development/test. Production email delivery still needs a mail provider and configuration.
+- Logout revokes the current user's token version on the server.
+- Existing password accounts are not automatically linked to Google identities solely because their email addresses match.
+
+## Admin
+
+Open `http://localhost:5173/#admin`. The server must have an Admin account configured. Admin routes are protected by server-side role checks; hiding the Admin UI is not the security boundary.
+
+## Tests and build
 
 ```bash
-npm install
-npm run install:all
-npm run dev
+npm test
+npm run build
 ```
 
-Open:
-- Frontend: http://localhost:5173
-- Backend health check: http://localhost:5000/api/health
-- API status screen: http://localhost:5173/api-status
-- Places API: http://localhost:5000/api/places
+The API test suite uses an in-memory SQLite database. The ML service has separate Python setup and tests documented in [`ml/README.md`](ml/README.md).
 
-If PowerShell blocks `npm`, use Command Prompt (cmd) or configure the PowerShell execution policy according to your school's/device's rules.
+## Project layout
 
-## ML service and database
+- `client/` — React + Vite frontend, user pages, Admin UI and API client.
+- `server/` — Express API, authentication, authorization, repositories, SQLite migrations and tests.
+- `ml/` — optional recommendation service and catalogue/recommender tooling.
+- `compose.yaml` — local service orchestration, if using Docker.
 
-The recommendation (ML) service and the local MySQL database are documented in **[`ml/README.md`](ml/README.md)**: what is done, how to run it, ports and tests.
+## Security
 
-## Project structure
-
-```text
-GoTogether-React-Project/
-├── client/                         # FRONTEND — React + Vite
-│   ├── public/
-│   │   ├── assets/
-│   │   │   ├── login-background.webp
-│   │   │   └── scooter-street-reference.png
-│   │   └── prototype/
-│   │       └── GoTogether.html      # Original UI prototype, preserved
-│   ├── src/
-│   │   ├── components/              # Reusable UI components
-│   │   │   └── PrototypeFrame.jsx
-│   │   ├── pages/                   # Page-level components
-│   │   │   ├── PrototypePage.jsx
-│   │   │   └── ApiStatusPage.jsx
-│   │   ├── hooks/                   # Reusable React hooks
-│   │   │   └── usePlaces.js
-│   │   ├── services/                # Calls to backend APIs
-│   │   │   └── api.js
-│   │   ├── styles/
-│   │   │   └── global.css
-│   │   ├── App.jsx
-│   │   └── main.jsx
-│   ├── index.html
-│   └── vite.config.js
-├── server/                         # BACKEND — Node.js + Express
-│   └── src/
-│       ├── config/                  # Database configuration (to add)
-│       ├── controllers/             # Request/response handling
-│       ├── data/                    # Temporary sample data
-│       ├── middleware/              # Error handling, auth, validation
-│       ├── routes/                  # API endpoints
-│       ├── services/                # Business logic
-│       └── server.js
-├── package.json
-└── README.md
-```
-
-## Suggested next development stages
-
-1. Keep this prototype as the visual reference and run the app.
-2. Migrate the navigation/header and shared buttons into React components.
-3. Migrate Home, Explore, Place Detail, Favorites and Date Ideas into separate React pages.
-4. Connect React pages to Express APIs.
-5. Add a database (MySQL is a good fit for users, places, categories, favorites and reviews).
-6. Implement authentication securely on the backend; the original prototype's login is demo-only and does not provide real authentication.
-
-## Suggested future components
-
-```text
-components/
-├── common/
-│   ├── Button.jsx
-│   ├── Input.jsx
-│   ├── Modal.jsx
-│   └── Loading.jsx
-├── layout/
-│   ├── Navbar.jsx
-│   ├── Footer.jsx
-│   └── AdminSidebar.jsx
-├── places/
-│   ├── PlaceCard.jsx
-│   ├── PlaceGrid.jsx
-│   ├── PlaceFilters.jsx
-│   └── RatingStars.jsx
-└── auth/
-    ├── AuthLayout.jsx
-    └── ProtectedRoute.jsx
-```
-
-## Current limitations
-
-- The included Express API is a starter with sample place data, not a complete production backend.
-- The prototype itself uses browser-side demo behavior and sample data.
-- No database, real user accounts, payment system, or production authentication is configured yet.
+Never commit or share `.env` files. Use `.env.example` as a template and generate a unique production `JWT_SECRET`. Review `server/README.md` for endpoint details, configuration, security behavior and current limitations.

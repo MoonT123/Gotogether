@@ -71,6 +71,7 @@ test("protected routes need a valid token", async () => {
   assert.equal((await t.api("GET", "/api/users/me", { token: `${h}.${forged}.${s}` })).status, 401);
   assert.equal((await t.api("GET", "/api/users/me", { token: `${h}.${b}.${s}x` })).status, 401);
   assert.equal((await t.api("POST", "/api/auth/logout", { token })).status, 200);
+  assert.equal((await t.api("GET", "/api/users/me", { token })).status, 401);
 });
 
 test("forgot + reset password flow", async () => {

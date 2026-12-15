@@ -1,19 +1,11 @@
-import { CATS } from '../utils/illustrations';
-import { useMetadata } from '../hooks/useMetadata';
+import { useCategories, useCities } from '../hooks/useCatalogue';
 
 export default function SearchBar({
   initial = {},
-  cities: citiesProp,
-  categories: categoriesProp,
   onSearch
 }) {
-  const metadata = useMetadata();
-  const cities = citiesProp || metadata.cities.map((c) => c.name);
-  const categories = categoriesProp || (
-    metadata.categories.length
-      ? metadata.categories.map((c) => c.name)
-      : CATS
-  );
+  const cities = useCities();
+  const { categories } = useCategories();
 
   function submit(e) {
     e.preventDefault();
@@ -34,11 +26,11 @@ export default function SearchBar({
     >
 
       <label>
-        Place name or area
+        Place name
 
         <input
           name="q"
-          placeholder="e.g. Rooftop, Bến Thành, Hải sản"
+          placeholder="e.g. phở, cà phê"
           defaultValue={initial.q || ''}
         />
       </label>
@@ -53,7 +45,7 @@ export default function SearchBar({
           <option value="">All locations</option>
 
           {cities.map((city) => (
-            <option key={city} value={city}>
+            <option key={city}>
               {city}
             </option>
           ))}
@@ -69,9 +61,9 @@ export default function SearchBar({
         >
           <option value="">All categories</option>
 
-          {categories.map((cat) => (
-            <option key={cat} value={cat}>
-              {cat}
+          {categories.map(({ name }) => (
+            <option key={name}>
+              {name}
             </option>
           ))}
         </select>

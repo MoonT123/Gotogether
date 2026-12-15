@@ -11,9 +11,6 @@ export function createAuthController({ auth, users }) {
     async google(req, res) {
       ok(res, await auth.loginWithGoogle(req.valid.body));
     },
-    googleConfig(_req, res) {
-      ok(res, auth.googleConfig());
-    },
     async forgotPassword(req, res) {
       const { devResetToken } = await auth.requestPasswordReset(req.valid.body);
       ok(res, {
@@ -24,9 +21,8 @@ export function createAuthController({ auth, users }) {
     async resetPassword(req, res) {
       ok(res, await auth.resetPassword(req.valid.body));
     },
-    // Tokens are stateless, so signing out means the client discards its token.
-    logout(_req, res) {
-      ok(res, { message: "Logged out." });
+    async logout(req, res) {
+      ok(res, await auth.logout(req.user));
     },
     me(req, res) {
       ok(res, users.getProfile(req.user));

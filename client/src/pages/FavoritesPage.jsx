@@ -1,37 +1,16 @@
+import { usePlacesByIds } from '../hooks/useCatalogue';
+
 import { emptyArt } from '../utils/illustrations';
 
 import Illustration from '../components/Illustration';
 import PlaceGrid from '../components/PlaceGrid';
 
 export default function FavoritesPage({
-  user,
-  loading,
-  favoritePlaces,
   favorites,
   isFavorite,
   onToggleFavorite
 }) {
-  if (!user) {
-    return (
-      <div className="wrap page">
-        <div>
-          <h1>My Favorites</h1>
-          <p className="muted">Log in to view and save your favorite date spots.</p>
-        </div>
-
-        <div className="card empty">
-          <Illustration html={emptyArt} />
-          <h2>Sign in to save places</h2>
-          <p className="muted">
-            Your favorites are saved to your GoTogether account.
-          </p>
-          <a className="btn" href="#login">
-            Log In
-          </a>
-        </div>
-      </div>
-    );
-  }
+  const { places: list, loading } = usePlacesByIds(favorites);
 
   return (
     <div className="wrap page">
@@ -40,25 +19,23 @@ export default function FavoritesPage({
         <h1>My Favorites</h1>
 
         <p className="muted">
-          {favoritePlaces.length
-            ? `${favoritePlaces.length} saved for your next dates.`
-            : 'Your saved date spots live here.'}
+          {list.length
+            ? `${list.length} saved for your next dates.`
+            : loading
+              ? 'Loading your favorites…'
+              : 'Your saved date spots live here.'}
         </p>
       </div>
 
-      {loading && !favoritePlaces.length ? (
-        <div className="card empty">
-          <p className="muted">Loading your favorites…</p>
-        </div>
-      ) : favoritePlaces.length ? (
+      {list.length ? (
         <PlaceGrid
-          places={favoritePlaces}
+          places={list}
           favorites={favorites}
           isFavorite={isFavorite}
           onToggleFavorite={onToggleFavorite}
           mode="fav"
         />
-      ) : (
+      ) : loading ? null : (
         <div className="card empty">
 
           <Illustration html={emptyArt} />

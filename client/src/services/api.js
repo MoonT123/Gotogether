@@ -12,7 +12,7 @@ export class ApiError extends Error {
   }
 }
 
-async function request(path, { method = "GET", body, params } = {}) {
+export async function request(path, { method = "GET", body, params } = {}) {
   const query = params
     ? "?" + new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== "")).toString()
     : "";
@@ -43,11 +43,23 @@ export const getApiHealth = () => request("/health");
 // Auth & profile
 export const register = (fields) => startSession(request("/auth/register", { method: "POST", body: fields }));
 export const login = (email, password) => startSession(request("/auth/login", { method: "POST", body: { email, password } }));
-export const getGoogleAuthConfig = () => request("/auth/google/config");
 export const loginWithGoogle = (idToken) => startSession(request("/auth/google", { method: "POST", body: { idToken } }));
 export const forgotPassword = (email) => request("/auth/forgot-password", { method: "POST", body: { email } });
 export const resetPassword = (token, newPassword) => startSession(request("/auth/reset-password", { method: "POST", body: { token, newPassword } }));
-export const logout = async () => { setToken(null); };
+export const logout = async () => {
+  const token = getToken();
+  // Clear local state immediately so route changes cannot reuse a stale session.
+  setToken(null);
+  if (!token) return;
+  const response = await fetch(`${API_BASE}/auth/logout`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!response.ok && response.status !== 401) {
+    const json = await response.json().catch(() => null);
+    throw new ApiError(json?.message || "Could not revoke the session on the server.", response.status);
+  }
+};
 export const getMe = async () => (await request("/users/me")).data;
 export const updateMe = async (fields) => (await request("/users/me", { method: "PATCH", body: fields })).data;
 export const changePassword = (currentPassword, newPassword) =>
@@ -55,18 +67,6 @@ export const changePassword = (currentPassword, newPassword) =>
 
 // Places (params: q, city, category, price, minRating, sort, page, limit)
 export const getPlaces = (params) => request("/places", { params });
-export async function getAllPlaces() {
-  const limit = 100;
-  const firstPage = await getPlaces({ page: 1, limit });
-  const places = [...firstPage.data];
-
-  for (let page = 2; page <= firstPage.meta.totalPages; page += 1) {
-    const result = await getPlaces({ page, limit });
-    places.push(...result.data);
-  }
-
-  return places;
-}
 export const getFeaturedPlaces = (limit) => request("/places/featured", { params: { limit } });
 export const getPlace = (id) => request(`/places/${id}`);
 export const getCategories = () => request("/categories");

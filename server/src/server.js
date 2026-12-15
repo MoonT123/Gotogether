@@ -9,9 +9,6 @@ import { createApp } from "./app.js";
 import { logger } from "./utils/logger.js";
 
 const db = openDatabase(config.databasePath);
-logger.info(
-  `[google] Config loaded: ${Boolean(config.googleClientId)}`
-);
 migrate(db);
 
 const processedDir = path.resolve(import.meta.dirname, "../../ml/data/processed");

@@ -1,24 +1,32 @@
 import {
-  getFavorites as fetchFavoritesApi,
-  addFavorite as addFavoriteApi,
-  removeFavorite as removeFavoriteApi
-} from './api';
-import { toDisplayPlace } from './placesService';
+  readStorage,
+  writeStorage
+} from './storageService.js';
 
-export async function fetchFavorites(limit = 100) {
-  const response = await fetchFavoritesApi({ limit });
-  return {
-    items: (response.data || []).map(toDisplayPlace),
-    total: response.meta?.total ?? (response.data || []).length
-  };
+const FAVORITES_KEY = 'favorites_v2';
+
+export function getFavorites() {
+  return readStorage(FAVORITES_KEY, []);
 }
 
-export async function addFavoritePlace(placeId) {
-  const response = await addFavoriteApi(placeId);
-  return response.data;
+export function setFavorites(favorites) {
+  writeStorage(FAVORITES_KEY, favorites);
 }
 
-export async function removeFavoritePlace(placeId) {
-  const response = await removeFavoriteApi(placeId);
-  return response.data;
+export function toggleFavorite(placeId) {
+  const favorites = getFavorites();
+
+  const exists = favorites.includes(placeId);
+
+  const updatedFavorites = exists
+    ? favorites.filter((id) => id !== placeId)
+    : [...favorites, placeId];
+
+  setFavorites(updatedFavorites);
+
+  return updatedFavorites;
+}
+
+export function isFavorite(placeId) {
+  return getFavorites().includes(placeId);
 }

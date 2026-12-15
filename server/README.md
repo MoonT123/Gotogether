@@ -12,10 +12,10 @@ npm run dev               # http://localhost:5000 (runs with NODE_ENV=developmen
 npm test                  # 41 integration tests, in-memory database
 ```
 
-* **Development vs production:** the server is safe by default. Only `NODE_ENV=development` (set by `npm run dev` and
-  in `.env.example`) or `NODE_ENV=test` allow the conveniences (fallback `JWT_SECRET`, reset tokens in the API response
-  and log). **Any other value, or no `NODE_ENV` at all, is production**: the server then refuses to start without a
-  strong `JWT_SECRET` (32+ characters, not a placeholder). When deploying, set `NODE_ENV=production`.
+* **Development vs production:** only `NODE_ENV=development` or `NODE_ENV=test` allow the development fallback
+  `JWT_SECRET` and expose reset tokens in the API response/log. Production requires a strong `JWT_SECRET` (32+
+  characters, not a placeholder). Password-reset email delivery is not yet integrated; production reset requests
+  therefore require a configured mailer before they can be delivered to users.
 * **Node.js 22.13 or newer** is required: the database uses Node's built-in `node:sqlite`, so there is nothing
   extra to install (Node prints an `ExperimentalWarning` about it; that is expected).
 * The SQLite file is created at `server/database/gotogether.sqlite` on first start and filled with the 12 sample
@@ -40,10 +40,10 @@ npm test                  # 41 integration tests, in-memory database
 | **Auth** | | | |
 | POST | `/auth/register` | – | `{ name, email, password, confirmPassword?, dateOfBirth?, gender? }` → `{ token, user }` |
 | POST | `/auth/login` | – | `{ email, password }` → `{ token, user }` |
-| POST | `/auth/google` | – | `{ idToken }` Google sign-in (needs `GOOGLE_CLIENT_ID`, otherwise 501). If the verified email already has a password account, Google is linked to it **and its password and old sessions are removed** (see Security notes) |
+| POST | `/auth/google` | – | `{ idToken }` Google sign-in (needs `GOOGLE_CLIENT_ID`, otherwise 501). Creates/signs in to a Google identity; it does not silently link to an existing password account. |
 | POST | `/auth/forgot-password` | – | `{ email }`. Always answers the same. No mailer yet: with `NODE_ENV=development/test` the token is printed in the server log and returned as `devResetToken`; in production it is neither logged nor returned (so password reset needs a mailer before it is usable there) |
 | POST | `/auth/reset-password` | – | `{ token, newPassword }` → `{ token, user }` |
-| POST | `/auth/logout` | user | Stateless; the client just discards its token |
+| POST | `/auth/logout` | user | Increments the user's token version, revoking all existing sessions |
 | GET | `/auth/me` | user | Same as `/users/me` |
 | **Profile** | | | |
 | GET | `/users/me` | user | Profile incl. `favoritesCount` and `avatar` (data URL) |
@@ -79,14 +79,6 @@ See [`.env.example`](.env.example). Important ones: `JWT_SECRET` (**required** w
 refuses to start without it), `CLIENT_URL` (comma-separated list of allowed origins), `DATABASE_PATH`,
 `ADMIN_EMAIL` + `ADMIN_PASSWORD` (creates an admin on startup when no account has that email; an existing account is never promoted and a warning is logged instead), `GOOGLE_CLIENT_ID`, `TRUST_PROXY`.
 
-### Google sign-in setup
-
-1. In Google Cloud Console, create an OAuth 2.0 client with application type **Web application** and add the frontend origin (for local development, `http://localhost:5173`) to **Authorized JavaScript origins**.
-2. Set that same client ID as `GOOGLE_CLIENT_ID` in `server/.env` and `VITE_GOOGLE_CLIENT_ID` in `client/.env.local`. The client ID is public; do not put a client secret in the frontend.
-3. Restart both the API and Vite dev server. The API verifies Google's ID token before creating or signing in to an account.
-
-The client ID must match on both sides. Without it, the login page displays a configuration message and the API rejects Google sign-in as unconfigured.
-
 ## Code layout
 
 ```text
@@ -104,12 +96,10 @@ test/                      # node:test integration suites (npm test)
 ## Security notes
 
 * Passwords must have at least 8 characters (`PASSWORD_MIN_LENGTH`).
-* Emails are **not verified** at registration (there is no mailer yet). Because of that, signing in with Google to an
-  email that already has a password account takes the account over for the Google identity: the password is removed
-  and every older token is revoked, so whoever registered the address first cannot keep access. The owner sets a new
-  password with "forgot password" or `PUT /users/me/password`. A Google identity that is already linked is never
-  replaced by another one. For the same reason `register` still answers 409 for a taken email, unlike
-  `forgot-password`, which always answers the same: hiding it would need email verification.
+* Emails are **not verified** at registration yet. Google sign-in never silently links to an existing password
+  account based only on a matching email; the user must sign in with the existing method. A dedicated, authenticated
+  account-linking flow and email verification are still needed to support safe linking and prevent unverified-email
+  reservation. `register` answers 409 for a taken email; `forgot-password` always returns the same public message.
 * Passwords are hashed with scrypt; login does the same work for unknown emails to avoid timing leaks, and reset
   tokens are stored only as SHA-256 hashes, expire after `RESET_TOKEN_MINUTES`, and work once (claimed with a conditional
   `UPDATE`, so concurrent requests with the same token cannot both succeed).

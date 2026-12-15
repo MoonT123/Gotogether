@@ -8,11 +8,10 @@ export function createAuthRouter({ controller, auth, authLimiter }) {
   
   router.post("/register", authLimiter, validate({ body: registerBody }), h(controller.register));
   router.post("/login", authLimiter, validate({ body: loginBody }), h(controller.login));
-  router.get("/google/config", controller.googleConfig);
   router.post("/google", authLimiter, validate({ body: googleBody }), h(controller.google));
   router.post("/forgot-password", authLimiter, validate({ body: forgotBody }), h(controller.forgotPassword));
   router.post("/reset-password", authLimiter, validate({ body: resetBody }), h(controller.resetPassword));
-  router.post("/logout", auth.requireAuth, controller.logout);
+  router.post("/logout", auth.requireAuth, h(controller.logout));
   router.get("/me", auth.requireAuth, controller.me);
   return router;
 }

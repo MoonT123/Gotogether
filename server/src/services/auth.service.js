@@ -42,13 +42,6 @@ export function createAuthService({ db, repos, config, fetchImpl = globalThis.fe
     issueToken,
     session,
 
-    googleConfig() {
-      return {
-        enabled: Boolean(config.googleClientId),
-        clientId: config.googleClientId || null,
-      };
-    },
-
     async register({ name, email, password, dateOfBirth, gender }) {
       if (users.findByEmail(email)) throw conflict("An account with this email already exists.");
       const passwordHash = await hashPassword(password);
@@ -95,16 +88,18 @@ export function createAuthService({ db, repos, config, fetchImpl = globalThis.fe
       if (!user) {
         const sameEmail = users.findByEmail(email);
         if (sameEmail) {
-          
-          if (sameEmail.googleSub) throw unauthorized("Google sign-in failed. Please try again.");
-          
-          users.linkGoogle(sameEmail.id, info.sub);
-          user = users.findById(sameEmail.id);
-        } else {
-          user = users.create({ name: info.name || email.split("@")[0], email, googleSub: info.sub });
+          // Never attach a Google identity to an existing password account based on
+          // matching email alone. Account linking must require an authenticated flow.
+          throw unauthorized("An account already exists for this email. Sign in with your password first.");
         }
+        user = users.create({ name: info.name || email.split("@")[0], email, googleSub: info.sub });
       }
       return session(user);
+    },
+
+    async logout(user) {
+      users.revokeSessions(user.id);
+      return { message: "Logged out." };
     },
 
     async requestPasswordReset({ email }) {

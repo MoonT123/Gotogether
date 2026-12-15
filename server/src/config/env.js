@@ -1,3 +1,5 @@
+// Đọc .env trong thư mục đang chạy (các lệnh npm luôn chạy trong server/). Không dùng đường dẫn cố định:
+// test chế độ production chạy ở thư mục rỗng để không lẫn file .env thật của máy.
 import "dotenv/config";
 
 const env = process.env;
@@ -45,7 +47,7 @@ const config = Object.freeze({
   jwtExpiresDays: toInt(env.JWT_EXPIRES_DAYS, 7),
   resetTokenMinutes: toInt(env.RESET_TOKEN_MINUTES, 60),
   passwordMinLength: toInt(env.PASSWORD_MIN_LENGTH, 8),
-  googleClientId: env.GOOGLE_CLIENT_ID || "",
+  googleClientId: (env.GOOGLE_CLIENT_ID || "").trim(),
   adminEmail: env.ADMIN_EMAIL || "",
   adminPassword: env.ADMIN_PASSWORD || "",
   rateLimit: {

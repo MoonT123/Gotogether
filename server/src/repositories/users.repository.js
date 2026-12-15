@@ -25,6 +25,7 @@ export function createUsersRepository(db) {
     `INSERT INTO users (name, email, password_hash, google_sub, role, date_of_birth, gender)
      VALUES (?, ?, ?, ?, ?, ?, ?)`
   );
+  const revokeSessions = db.prepare(`UPDATE users SET token_version = token_version + 1, ${TOUCH} WHERE id = ?`);
   const setPassword = db.prepare(
     `UPDATE users SET password_hash = ?, token_version = token_version + 1, ${TOUCH} WHERE id = ?`
   );
@@ -58,17 +59,16 @@ export function createUsersRepository(db) {
       }
       return toUser(byId.get(id));
     },
-
+        linkGoogle(id, sub) {
+      linkGoogle.run(sub, id);
+      return toUser(byId.get(id));
+    },
+    revokeSessions(id) { revokeSessions.run(id); return toUser(byId.get(id)); },
     setPassword(id, passwordHash) {
       setPassword.run(passwordHash, id);
       return toUser(byId.get(id));
     },
   
-    linkGoogle(id, googleSub) {
-      linkGoogle.run(googleSub, id);
-      return toUser(byId.get(id));
-    },
-
     findPublicAvatar: (id) => publicAvatar.get(id)?.avatar ?? null,
     countFavorites: (id) => favoritesCount.get(id).n,
   };

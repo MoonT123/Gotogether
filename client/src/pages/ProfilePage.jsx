@@ -1,13 +1,14 @@
 import { useState } from 'react';
+import { changePassword } from '../services/api.js';
+
+import { usePlacesByIds } from '../hooks/useCatalogue';
 
 import PlaceGrid from '../components/PlaceGrid';
-import { isValidEmail, updatePassword } from '../services/authService';
 
 export default function ProfilePage({
   user,
   onUpdate,
   onLogout,
-  favoritePlaces,
   favorites,
   isFavorite,
   onToggleFavorite,
@@ -15,87 +16,25 @@ export default function ProfilePage({
 }) {
   const [tab, setTab] = useState('');
 
-  const [name, setName] = useState(user.name || '');
-  const [email, setEmail] = useState(user.email || '');
-  const [currentPasswordForEmail, setCurrentPasswordForEmail] = useState('');
-  const [photo, setPhoto] = useState(user.avatar || user.photo || '');
-
-  const [currentPassword, setCurrentPassword] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmNewPassword, setConfirmNewPassword] = useState('');
+  const [name, setName] = useState(user.name);
+  const [email, setEmail] = useState(user.email);
 
   const [error, setError] = useState('');
-  const [saving, setSaving] = useState(false);
+  const [photo, setPhoto] = useState(user.avatar || user.photo || '');
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
 
-  const list = favoritePlaces.slice(0, 3);
-  const emailChanged = email.trim().toLowerCase() !== (user.email || '').toLowerCase();
+  const { places: list } = usePlacesByIds(favorites.slice(0, 3));
 
   async function save(e) {
     e.preventDefault();
-    setError('');
-
-    if (!name.trim() || !isValidEmail(email)) {
-      setError('Enter your name and a valid email.');
-      return;
-    }
-
-    if (emailChanged && user.hasPassword && !currentPasswordForEmail) {
-      setError('Enter your current password to change your email.');
-      return;
-    }
-
-    const payload = {
-      name: name.trim(),
-      ...(emailChanged && {
-        email: email.trim(),
-        ...(currentPasswordForEmail && { currentPassword: currentPasswordForEmail })
-      }),
-      ...(photo !== (user.avatar || '') && { avatar: photo || null })
-    };
-
-    setSaving(true);
+    if (!name.trim()) { setError('Enter your name.'); return; }
     try {
-      await onUpdate(payload);
-      setCurrentPasswordForEmail('');
+      await onUpdate({ name: name.trim(), avatar: photo || null });
       setTab('');
       notify('Profile saved');
-    } catch (err) {
-      setError(err?.errors?.[0]?.message || err.message || 'Unable to save profile.');
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  async function submitPassword(e) {
-    e.preventDefault();
-    setError('');
-
-    if (user.hasPassword && !currentPassword) {
-      setError('Enter your current password.');
-      return;
-    }
-    if (newPassword.length < 8) {
-      setError('Use at least 8 characters for the new password.');
-      return;
-    }
-    if (newPassword !== confirmNewPassword) {
-      setError('The new passwords do not match.');
-      return;
-    }
-
-    setSaving(true);
-    try {
-      await updatePassword(currentPassword, newPassword);
-      setCurrentPassword('');
-      setNewPassword('');
-      setConfirmNewPassword('');
-      setTab('');
-      notify('Password updated');
-    } catch (err) {
-      setError(err?.errors?.[0]?.message || err.message || 'Unable to update password.');
-    } finally {
-      setSaving(false);
-    }
+    } catch (err) { setError(err.message || 'Could not save your profile.'); }
   }
 
   function upload(e) {
@@ -143,8 +82,6 @@ export default function ProfilePage({
     reader.readAsDataURL(file);
   }
 
-  const avatarSrc = photo || user.avatar || user.photo;
-
   return (
     <div className="wrap page">
 
@@ -157,8 +94,8 @@ export default function ProfilePage({
           <div style={{ justifySelf: 'center' }}>
 
             <span className="avatar">
-              {avatarSrc ? (
-                <img src={avatarSrc} alt="Profile" />
+              {photo ? (
+                <img src={photo} alt="Profile" />
               ) : (
                 user.name?.[0]?.toUpperCase()
               )}
@@ -178,23 +115,14 @@ export default function ProfilePage({
 
           <button
             className="btn"
-            onClick={() => {
-              setError('');
-              setName(user.name || '');
-              setEmail(user.email || '');
-              setPhoto(user.avatar || '');
-              setTab('edit');
-            }}
+            onClick={() => setTab('edit')}
           >
             Edit Profile
           </button>
 
           <button
             className="btn ghost"
-            onClick={() => {
-              setError('');
-              setTab('pw');
-            }}
+            onClick={() => setTab('pw')}
           >
             Change Password
           </button>
@@ -210,7 +138,7 @@ export default function ProfilePage({
             className="btn ghost"
             onClick={onLogout}
           >
-            Log out
+            Logout
           </button>
 
         </aside>
@@ -238,20 +166,10 @@ export default function ProfilePage({
               <input
                 type="email"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                readOnly
+                aria-readonly="true"
               />
             </label>
-
-            {emailChanged && user.hasPassword && (
-              <label>
-                Current password (required to change email)
-                <input
-                  type="password"
-                  value={currentPasswordForEmail}
-                  onChange={(e) => setCurrentPasswordForEmail(e.target.value)}
-                />
-              </label>
-            )}
 
             <label>
               Profile photo
@@ -269,17 +187,14 @@ export default function ProfilePage({
 
             <div className="actions">
 
-              <button className="btn" disabled={saving}>
-                {saving ? 'Saving…' : 'Save changes'}
+              <button className="btn">
+                Save changes
               </button>
 
               <button
                 type="button"
                 className="btn ghost"
-                onClick={() => {
-                  setError('');
-                  setTab('');
-                }}
+                onClick={() => setTab('')}
               >
                 Cancel
               </button>
@@ -290,62 +205,37 @@ export default function ProfilePage({
         ) : tab === 'pw' ? (
           <form
             className="card panel"
-            onSubmit={submitPassword}
+            onSubmit={(e) => {
+              e.preventDefault();
+              setError('');
+              if (newPassword.length < 8 || newPassword !== confirmPassword) {
+                setError('Use at least 8 characters and make sure the passwords match.');
+                return;
+              }
+              changePassword(currentPassword || undefined, newPassword)
+                .then(() => { setCurrentPassword(''); setNewPassword(''); setConfirmPassword(''); setTab(''); notify('Password changed successfully'); })
+                .catch((err) => setError(err.message || 'Could not change password.'));
+            }}
           >
 
             <h2>Change Password</h2>
 
-            {user.hasPassword && (
-              <label>
-                Current password
-                <input
-                  type="password"
-                  value={currentPassword}
-                  onChange={(e) => setCurrentPassword(e.target.value)}
-                  required
-                />
-              </label>
-            )}
-
-            <label>
-              New password
-              <input
-                type="password"
-                minLength="8"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                placeholder="At least 8 characters"
-                required
-              />
-            </label>
-
-            <label>
-              Confirm new password
-              <input
-                type="password"
-                value={confirmNewPassword}
-                onChange={(e) => setConfirmNewPassword(e.target.value)}
-                required
-              />
-            </label>
-
-            <div className="err">
-              {error}
-            </div>
+            <p className="muted">Your new password must contain at least 8 characters.</p>
+            <label>Current Password (required for password accounts)<input type="password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} autoComplete="current-password" /></label>
+            <label>New Password<input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} autoComplete="new-password" /></label>
+            <label>Confirm New Password<input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} autoComplete="new-password" /></label>
+            <div className="err" role="alert">{error}</div>
 
             <div className="actions">
 
-              <button className="btn" disabled={saving}>
-                {saving ? 'Updating…' : 'Update password'}
+              <button className="btn">
+                Update password
               </button>
 
               <button
                 type="button"
                 className="btn ghost"
-                onClick={() => {
-                  setError('');
-                  setTab('');
-                }}
+                onClick={() => setTab('')}
               >
                 Cancel
               </button>

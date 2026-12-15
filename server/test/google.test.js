@@ -36,39 +36,19 @@ test("creates an account, then signs in to the same one", async () => {
   assert.equal(set.status, 200);
 });
 
-test("links to an existing account with the same verified email", async () => {
-  const user = await t.newUser();
-  tokenInfo = good({ sub: "google-sub-2", email: user.email });
-  const res = await t.api("POST", "/api/auth/google", { body: { idToken: "valid-id-token-2" } });
-  assert.equal(res.body.data.user.id, user.user.id);
-});
+test("does not silently link Google to an existing password account", async () => {
+  const existing = await t.newUser();
+  const loginBefore = await t.api("POST", "/api/auth/login", { body: { email: existing.email, password: existing.password } });
+  assert.equal(loginBefore.status, 200);
 
-test("linking Google to a password account takes the account away from whoever registered it (takeover)", async () => {
-  // The attacker registers the victim's email with a password of their own; register() does not verify emails.
-  const attacker = await t.newUser();
-  const attackerLogin = await t.api("POST", "/api/auth/login", { body: { email: attacker.email, password: attacker.password } });
-  assert.equal(attackerLogin.status, 200);
+  tokenInfo = good({ sub: "google-sub-existing-email", email: existing.email });
+  const attempt = await t.api("POST", "/api/auth/google", { body: { idToken: "valid-id-token-existing" } });
+  assert.equal(attempt.status, 401);
+  assert.match(attempt.body.message, /sign in with your password/i);
 
-  // The real owner then clicks "Continue with Google".
-  tokenInfo = good({ sub: "google-sub-victim", email: attacker.email });
-  const victim = await t.api("POST", "/api/auth/google", { body: { idToken: "valid-id-token-5" } });
-  assert.equal(victim.status, 200);
-  assert.equal(victim.body.data.user.id, attacker.user.id);
-  assert.equal(victim.body.data.user.hasPassword, false);
-
-  // The attacker's password and every token they already hold are dead.
-  assert.equal((await t.api("POST", "/api/auth/login", { body: { email: attacker.email, password: attacker.password } })).status, 401);
-  assert.equal((await t.api("GET", "/api/users/me", { token: attacker.token })).status, 401);
-  assert.equal((await t.api("GET", "/api/users/me", { token: attackerLogin.body.data.token })).status, 401);
-
-  // The owner's own session works, and so does signing in with Google again.
-  assert.equal((await t.api("GET", "/api/users/me", { token: victim.body.data.token })).status, 200);
-  const again = await t.api("POST", "/api/auth/google", { body: { idToken: "valid-id-token-5" } });
-  assert.equal(again.body.data.user.id, attacker.user.id);
-
-  // ...and they can set a password of their own without knowing the old one.
-  const set = await t.api("PUT", "/api/users/me/password", { token: again.body.data.token, body: { newPassword: "owner-new-pass" } });
-  assert.equal(set.status, 200);
+  // Existing password credentials and sessions remain valid; Google was not linked.
+  assert.equal((await t.api("POST", "/api/auth/login", { body: { email: existing.email, password: existing.password } })).status, 200);
+  assert.equal((await t.api("GET", "/api/users/me", { token: loginBefore.body.data.token })).status, 200);
 });
 
 test("a Google-only account must set a password before it can change its email", async () => {

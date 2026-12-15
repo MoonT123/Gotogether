@@ -15,7 +15,9 @@ import { createDateIdeasRouter } from "./dateIdeas.routes.js";
 import { createRecommendationsController } from "../controllers/recommendations.controller.js";
 import { createRecommendationsRouter } from "./recommendations.routes.js";
 
-export function createApiRouter({ services, auth, limiters }) {
+import { createAdminRouter } from "./admin.routes.js";
+
+export function createApiRouter({ db, services, auth, limiters }) {
   const places = createPlacesController({ places: services.places });
   const router = Router();
 
@@ -29,5 +31,6 @@ export function createApiRouter({ services, auth, limiters }) {
   router.use("/reviews", createReviewsRouter({ controller: createReviewsController({ reviews: services.reviews }), auth }));
   router.use("/favorites", createFavoritesRouter({ controller: createFavoritesController({ favorites: services.favorites }), auth }));
   router.use("/date-ideas", createDateIdeasRouter({ controller: createDateIdeasController({ dateIdeas: services.dateIdeas }), auth }));
+  router.use("/admin", createAdminRouter({ db, auth }));
   return router;
 }

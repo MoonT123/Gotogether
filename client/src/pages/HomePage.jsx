@@ -1,18 +1,16 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
-
 import {
-  CATS,
   ICON,
-  scene
+  scene,
+  art
 } from '../utils/illustrations';
+
+import { usePlaces } from '../hooks/usePlaces';
+import { useCategories } from '../hooks/useCatalogue';
 
 import Illustration from '../components/Illustration';
 import SearchBar from '../components/SearchBar';
 import PlaceGrid from '../components/PlaceGrid';
-
-import { useMetadata } from '../hooks/useMetadata';
-import { fetchFeaturedPlaces } from '../services/placesService';
+import { motion, useReducedMotion } from 'framer-motion';
 
 export default function HomePage({
   favorites,
@@ -21,46 +19,14 @@ export default function HomePage({
   onSearch
 }) {
   const reduceMotion = useReducedMotion();
-  const { categories, cities } = useMetadata();
+  const { categories } = useCategories();
 
-  const [featured, setFeatured] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-
-  const loadFeatured = useCallback(() => {
-    setLoading(true);
-    setError('');
-    fetchFeaturedPlaces(4)
-      .then((items) => setFeatured(items))
-      .catch((err) => setError(err.message || 'Unable to load featured places.'))
-      .finally(() => setLoading(false));
-  }, []);
-
-  useEffect(() => {
-    loadFeatured();
-  }, [loadFeatured]);
-
-  const categoryItems = useMemo(() => {
-    const countByName = new Map(
-      categories.map((item) => [item.name, item.placeCount])
-    );
-    const list = CATS.map((name) => ({
-      name,
-      placeCount: countByName.get(name) ?? 0
-    }));
-    for (const item of categories) {
-      if (!CATS.includes(item.name)) {
-        list.push({ name: item.name, placeCount: item.placeCount });
-      }
-    }
-    return list;
-  }, [categories]);
-
-  const cityNames = useMemo(() => cities.map((c) => c.name), [cities]);
-  const categoryNames = useMemo(
-    () => (categories.length ? categories.map((c) => c.name) : CATS),
-    [categories]
-  );
+  // Popular places with a good rating (the database holds thousands, so show only a few).
+  const { places: featured, loading: featuredLoading, error: featuredError } = usePlaces({
+    sort: 'popular',
+    minRating: 4.5,
+    limit: 4
+  });
 
   return (
     <>
@@ -96,11 +62,7 @@ export default function HomePage({
             animate={reduceMotion ? undefined : { opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.62, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
           >
-            <SearchBar
-              cities={cityNames}
-              categories={categoryNames}
-              onSearch={onSearch}
-            />
+            <SearchBar onSearch={onSearch} />
           </motion.div>
 
         </div>
@@ -124,22 +86,23 @@ export default function HomePage({
 
           <div className="cats">
 
-            {categoryItems.map((cat) => (
+            {categories.map(({ name: cat, placeCount }) => (
               <button
                 className="card cat"
-                key={cat.name}
-                data-category={cat.name}
-                onClick={() => onSearch({ cat: cat.name })}
+                key={cat}
+                data-category={cat}
+                onClick={() => onSearch({ cat })}
               >
                 <Illustration
-                  html={`<svg viewBox="0 0 100 100" aria-hidden="true">${ICON[cat.name] || ICON.Restaurants}</svg>`}
+                  html={`<svg viewBox="0 0 100 100" aria-hidden="true">${ICON[cat]}</svg>`}
                 />
 
-                <span>{cat.name}</span>
+                <span>{cat}</span>
 
                 <small>
-                  {cat.placeCount.toLocaleString()}{' '}
-                  {cat.placeCount === 1 ? 'place' : 'places'}
+                  {placeCount === null
+                    ? 'Explore'
+                    : `${placeCount.toLocaleString()} places`}
                 </small>
               </button>
             ))}
@@ -155,7 +118,7 @@ export default function HomePage({
               <h2>Featured Places</h2>
 
               <p>
-                Highly rated spots from our catalogue for your next date.
+                Highly rated spots for your next date.
               </p>
             </div>
 
@@ -165,24 +128,21 @@ export default function HomePage({
 
           </div>
 
-          {loading ? (
-            <div className="card empty">
-              <p className="muted">Loading featured places…</p>
-            </div>
-          ) : error ? (
-            <div className="card empty">
-              <p className="err">{error}</p>
-              <button className="btn sm" onClick={loadFeatured}>
-                Try again
-              </button>
-            </div>
-          ) : (
+          {featured.length ? (
             <PlaceGrid
               places={featured}
               favorites={favorites}
               isFavorite={isFavorite}
               onToggleFavorite={onToggleFavorite}
             />
+          ) : (
+            <p className="muted">
+              {featuredLoading
+                ? 'Loading places…'
+                : featuredError
+                  ? `Cannot load places: ${featuredError}.`
+                  : 'No places yet.'}
+            </p>
           )}
 
         </section>
