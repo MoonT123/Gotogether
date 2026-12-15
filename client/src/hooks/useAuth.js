@@ -1,61 +1,36 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
+
 import {
-  hasStoredSession,
-  restoreSession,
-  logoutSession,
-  updateProfile
-} from '../services/authService';
+  getCurrentUser,
+  authenticateDemo,
+  clearUser,
+  saveUser
+} from '../services/authService.js';
 
 export default function useAuth() {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(() => hasStoredSession());
+  const [user, setUser] = useState(() => getCurrentUser());
 
-  useEffect(() => {
-    if (!hasStoredSession()) {
-      setLoading(false);
-      return;
-    }
-
-    let cancelled = false;
-    restoreSession()
-      .then((profile) => {
-        if (!cancelled) setUser(profile);
-      })
-      .catch(() => {
-        if (!cancelled) setUser(null);
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const login = useCallback((authenticatedUser) => {
+  function login(credentials) {
+    const authenticatedUser = authenticateDemo(credentials);
     setUser(authenticatedUser);
     return authenticatedUser;
-  }, []);
+  }
 
-  const logout = useCallback(() => {
-    logoutSession();
-    setUser(null);
-  }, []);
-
-  const updateUser = useCallback(async (fields) => {
-    const updated = await updateProfile(fields);
+  function updateUser(updated) {
+    saveUser(updated);
     setUser(updated);
-    return updated;
-  }, []);
+  }
+
+  function logout() {
+    clearUser();
+    setUser(null);
+  }
 
   return {
     user,
-    loading,
     isAuthenticated: Boolean(user),
     login,
     logout,
-    updateUser,
-    setUser
+    updateUser
   };
 }
