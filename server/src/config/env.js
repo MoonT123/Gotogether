@@ -1,4 +1,9 @@
-import "dotenv/config";
+import { config as loadDotenv } from "dotenv";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+loadDotenv({ path: path.resolve(__dirname, "../../.env") });
 
 const env = process.env;
 
@@ -45,7 +50,7 @@ const config = Object.freeze({
   jwtExpiresDays: toInt(env.JWT_EXPIRES_DAYS, 7),
   resetTokenMinutes: toInt(env.RESET_TOKEN_MINUTES, 60),
   passwordMinLength: toInt(env.PASSWORD_MIN_LENGTH, 8),
-  googleClientId: env.GOOGLE_CLIENT_ID || "",
+  googleClientId: (env.GOOGLE_CLIENT_ID || "").trim(),
   adminEmail: env.ADMIN_EMAIL || "",
   adminPassword: env.ADMIN_PASSWORD || "",
   rateLimit: {
