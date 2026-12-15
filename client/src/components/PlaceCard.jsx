@@ -19,12 +19,10 @@ export default function PlaceCard({
         animate: { opacity: 1, y: 0 },
         transition: {
           duration: 0.48,
-          delay: Math.min(index * 0.04, 0.32),
+          delay: Math.min(index * 0.07, 0.35),
           ease: [0.22, 1, 0.36, 1]
         }
       };
-
-  const hasReviews = place.n > 0 && place.rating > 0;
 
   return (
     <motion.article
@@ -58,7 +56,7 @@ export default function PlaceCard({
           aria-label={`${
             isFavorite ? 'Remove' : 'Add'
           } ${place.name} to favorites`}
-          onClick={() => onToggleFavorite(place.id, place)}
+          onClick={() => onToggleFavorite(place.id)}
           whileTap={reduceMotion ? undefined : { scale: 0.86 }}
         >
           <svg
@@ -83,11 +81,11 @@ export default function PlaceCard({
         </h3>
 
         <span className="muted">
-          📍 {[place.area, place.city].filter(Boolean).join(', ')}
+          📍 {place.area}, {place.city}
         </span>
 
         <div className="row">
-          {hasReviews ? (
+          {place.n > 0 && place.rating > 0 ? (
             <span>
               <span
                 className="stars"
@@ -103,11 +101,13 @@ export default function PlaceCard({
               {' '}
 
               <span className="muted">
-                ({place.n.toLocaleString()})
+                ({place.n})
               </span>
             </span>
           ) : (
-            <span className="muted">No ratings yet</span>
+            <span className="muted">
+              No ratings yet
+            </span>
           )}
 
           <span className="price">
@@ -127,7 +127,7 @@ export default function PlaceCard({
           {mode === 'fav' && (
             <button
               className="btn ghost sm"
-              onClick={() => onToggleFavorite(place.id, place)}
+              onClick={() => onToggleFavorite(place.id)}
             >
               Remove from Favorites
             </button>
