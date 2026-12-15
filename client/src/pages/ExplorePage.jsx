@@ -1,15 +1,14 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 
-import { CATS, emptyArt } from '../utils/illustrations';
+import { emptyArt } from '../utils/illustrations';
 
 import Illustration from '../components/Illustration';
 import FilterSidebar from '../components/FilterSidebar';
 import PlaceGrid from '../components/PlaceGrid';
 
-import { useMetadata } from '../hooks/useMetadata';
 import { usePlaces } from '../hooks/usePlaces';
 
-const PAGE_LIMIT = 24;
+const PAGE_SIZE = 24;
 
 const defaults = {
   q: '',
@@ -17,8 +16,7 @@ const defaults = {
   cats: [],
   price: '',
   rating: 0,
-  sort: 'popular',
-  page: 1
+  sort: 'popular'
 };
 
 export default function ExplorePage({
@@ -30,46 +28,47 @@ export default function ExplorePage({
   const [filters, setFilters] = useState({
     ...defaults,
     ...initialFilters,
-    cats: initialFilters.cats || [],
-    page: initialFilters.page || 1
+    cats: initialFilters.cats || []
   });
 
-  const [debouncedQ, setDebouncedQ] = useState(filters.q);
+  // Wait until the user stops typing before asking the server.
+  const [query, setQuery] = useState(filters.q.trim());
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedQ(filters.q);
-    }, 250);
+    const timer = setTimeout(() => setQuery(filters.q.trim()), 300);
     return () => clearTimeout(timer);
   }, [filters.q]);
 
-  const { categories, cities } = useMetadata();
-  const cityNames = useMemo(() => cities.map((c) => c.name), [cities]);
-  const categoryNames = useMemo(
-    () => (categories.length ? categories.map((c) => c.name) : CATS),
-    [categories]
-  );
+  const filterKey = JSON.stringify([
+    query,
+    filters.city,
+    filters.cats,
+    filters.price,
+    filters.rating,
+    filters.sort
+  ]);
 
-  const queryParams = useMemo(() => ({
-    q: debouncedQ.trim() || undefined,
-    city: filters.city || undefined,
-    category: filters.cats.length ? filters.cats.join(',') : undefined,
-    price: filters.price || undefined,
-    minRating: filters.rating > 0 ? filters.rating : undefined,
-    sort: filters.sort,
-    page: filters.page,
-    limit: PAGE_LIMIT
-  }), [debouncedQ, filters.city, filters.cats, filters.price, filters.rating, filters.sort, filters.page]);
-
-  const { places, meta, loading, error, reload } = usePlaces(queryParams);
-
-  const changePage = (nextPage) => {
-    setFilters((current) => ({
-      ...current,
-      page: nextPage
-    }));
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  // The page number belongs to one set of filters; changing a filter goes back to page 1.
+  const [pager, setPager] = useState({ key: '', page: 1 });
+  const page = pager.key === filterKey ? pager.page : 1;
+  const goToPage = (next) => {
+    setPager({ key: filterKey, page: next });
+    window.scrollTo(0, 0);
   };
+
+  const { places, meta, loading, error } = usePlaces({
+    q: query,
+    city: filters.city,
+    category: filters.cats.join(','),
+    price: filters.price,
+    minRating: filters.rating || '',
+    sort: filters.sort,
+    page,
+    limit: PAGE_SIZE
+  });
+
+  const total = meta?.total ?? 0;
+  const totalPages = meta?.totalPages ?? 1;
 
   return (
     <div className="wrap page">
@@ -78,7 +77,7 @@ export default function ExplorePage({
         <h1>Explore date spots</h1>
 
         <p className="muted">
-          Search and filter across real places to find a spot
+          Search and filter to find a place
           you will both love.
         </p>
       </div>
@@ -93,7 +92,6 @@ export default function ExplorePage({
           onChange={(e) =>
             setFilters((current) => ({
               ...current,
-              page: 1,
               q: e.target.value
             }))
           }
@@ -105,8 +103,6 @@ export default function ExplorePage({
         <FilterSidebar
           filters={filters}
           setFilters={setFilters}
-          cities={cityNames}
-          categories={categoryNames}
           onClear={() => setFilters(defaults)}
         />
 
@@ -115,11 +111,9 @@ export default function ExplorePage({
           <div className="row">
 
             <b>
-              {loading && !places.length
-                ? 'Loading places…'
-                : `${(meta?.total ?? places.length).toLocaleString()} ${
-                    (meta?.total ?? places.length) === 1 ? 'place' : 'places'
-                  }`}
+              {meta
+                ? `${total.toLocaleString()} ${total === 1 ? 'place' : 'places'}`
+                : 'Loading…'}
             </b>
 
             <select
@@ -128,7 +122,6 @@ export default function ExplorePage({
               onChange={(e) =>
                 setFilters((current) => ({
                   ...current,
-                  page: 1,
                   sort: e.target.value
                 }))
               }
@@ -140,63 +133,56 @@ export default function ExplorePage({
               <option value="rating">
                 Sort by rating
               </option>
-
-              <option value="newest">
-                Sort by newest
-              </option>
             </select>
 
           </div>
 
           {error ? (
             <div className="card empty">
-              <h3>Could not load places</h3>
-              <p className="err">{error}</p>
-              <button className="btn sm" onClick={reload}>
-                Try again
-              </button>
-            </div>
-          ) : loading && !places.length ? (
-            <div className="card empty">
-              <p className="muted">Loading places from catalogue…</p>
+              <h3>Cannot load places</h3>
+
+              <p className="muted">
+                {error}. Make sure the backend is running
+                (npm run dev) and try again.
+              </p>
             </div>
           ) : places.length ? (
             <>
-              <div className={loading ? 'results-dimmed' : undefined}>
-                <PlaceGrid
-                  places={places}
-                  favorites={favorites}
-                  isFavorite={isFavorite}
-                  onToggleFavorite={onToggleFavorite}
-                />
-              </div>
+              <PlaceGrid
+                places={places}
+                favorites={favorites}
+                isFavorite={isFavorite}
+                onToggleFavorite={onToggleFavorite}
+              />
 
-              {meta && meta.totalPages > 1 && (
-                <div className="pagination" role="navigation" aria-label="Pagination">
+              {totalPages > 1 && (
+                <div className="row" style={{ justifyContent: 'center', gap: 12, marginTop: 20 }}>
                   <button
                     type="button"
                     className="btn ghost sm"
-                    disabled={meta.page <= 1 || loading}
-                    onClick={() => changePage(meta.page - 1)}
+                    disabled={page <= 1 || loading}
+                    onClick={() => goToPage(page - 1)}
                   >
                     ← Previous
                   </button>
 
                   <span className="muted">
-                    Page <b>{meta.page}</b> of <b>{meta.totalPages}</b>
+                    Page {page} of {totalPages}
                   </span>
 
                   <button
                     type="button"
                     className="btn ghost sm"
-                    disabled={meta.page >= meta.totalPages || loading}
-                    onClick={() => changePage(meta.page + 1)}
+                    disabled={page >= totalPages || loading}
+                    onClick={() => goToPage(page + 1)}
                   >
                     Next →
                   </button>
                 </div>
               )}
             </>
+          ) : loading ? (
+            <p className="muted">Loading places…</p>
           ) : (
             <div className="card empty">
 
