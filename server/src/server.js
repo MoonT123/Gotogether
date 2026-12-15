@@ -1,0 +1,62 @@
+import fs from "node:fs";
+import path from "node:path";
+import config from "./config/env.js";
+import { openDatabase } from "./config/db.js";
+import { migrate } from "./db/schema.js";
+import { seedIfEmpty, ensureAdmin } from "./db/seed.js";
+import { importCatalogue } from "./db/importCatalogue.js";
+import { createApp } from "./app.js";
+import { logger } from "./utils/logger.js";
+
+const db = openDatabase(config.databasePath);
+logger.info(
+  `[google] Config loaded: ${Boolean(config.googleClientId)}`
+);
+migrate(db);
+
+const processedDir = path.resolve(import.meta.dirname, "../../ml/data/processed");
+const cataloguePath = fs.existsSync(processedDir)
+  ? fs.readdirSync(processedDir, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => path.join(processedDir, entry.name, "catalogue.csv"))
+      .filter((file) => fs.existsSync(file))
+      .sort()
+      .at(-1)
+  : null;
+
+if (cataloguePath) {
+  const { inserted, updated, skipped } = importCatalogue(db, cataloguePath);
+  logger.info(`[db] Catalogue imported from ${cataloguePath}: ${inserted} new, ${updated} updated, ${skipped} skipped.`);
+} else if (seedIfEmpty(db)) {
+  logger.info("[db] No processed catalogue found; inserted sample categories, places and date ideas.");
+}
+
+if (await ensureAdmin(db, { email: config.adminEmail, password: config.adminPassword })) {
+  logger.info(`[db] Created admin account ${config.adminEmail}.`);
+}
+
+const app = createApp({ db });
+const server = app.listen(config.port, () => logger.info(`GoTogether API running at http://localhost:${config.port}`));
+
+let shuttingDown = false;
+function shutdown(reason, exitCode = 0) {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  logger.info(`${reason} received, shutting down...`);
+  server.close(() => {
+    db.close();
+    process.exit(exitCode);
+  });
+  setTimeout(() => process.exit(1), 10_000).unref();
+}
+process.on("SIGINT", () => shutdown("SIGINT"));
+process.on("SIGTERM", () => shutdown("SIGTERM"));
+
+process.on("unhandledRejection", (reason) => {
+  logger.error("[fatal] Unhandled promise rejection:", reason);
+  shutdown("unhandledRejection", 1);
+});
+process.on("uncaughtException", (error) => {
+  logger.error("[fatal] Uncaught exception:", error);
+  shutdown("uncaughtException", 1);
+});

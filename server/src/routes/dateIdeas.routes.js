@@ -1,0 +1,11 @@
+import { Router } from "express";
+import { validate } from "../middleware/validate.js";
+import { idParams } from "../validators/common.js";
+
+export function createDateIdeasRouter({ controller, auth }) {
+  const router = Router();
+  router.get("/", controller.list);
+  router.get("/:id", validate({ params: idParams }), controller.get);
+  router.post("/:id/save", auth.requireAuth, validate({ params: idParams }), controller.save);
+  return router;
+}
