@@ -1,0 +1,30 @@
+# Cơ sở dữ liệu cho môi trường phát triển của GoTogether.
+# Giá trị lấy từ file ".env" trong thư mục này (Docker Compose tự đọc).
+#
+#   Chạy:       docker compose up -d
+#   Trạng thái: docker compose ps          (chờ tới khi "healthy")
+#   Dừng:       docker compose stop
+#   Xoá sạch:   docker compose down -v     (XOÁ toàn bộ dữ liệu trong volume)
+
+services:
+  mysql:
+    image: mysql:8.4                      # bản LTS, cố định phiên bản
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}   # tạo ở lần chạy đầu tiên
+      MYSQL_USER: ${MYSQL_USER}           # CHỈ có quyền trên MYSQL_DATABASE
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    ports:
+      - "127.0.0.1:${MYSQL_PORT:-3306}:3306"   # chỉ máy này truy cập được, không mở ra mạng
+    volumes:
+      - mysql-data:/var/lib/mysql         # dữ liệu còn nguyên khi khởi động lại container
+    healthcheck:
+      # Mật khẩu truyền qua MYSQL_PWD, không nằm trên dòng lệnh ($$ = ký tự $ cho shell trong container)
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_ROOT_PASSWORD mysqladmin ping -h 127.0.0.1 -u root --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 20s
+
+volumes:
+  mysql-data:

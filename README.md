@@ -1,0 +1,66 @@
+# GoTogether — Full Project (React, Express, SQLite and ML)
+
+This is the consolidated GoTogether project. It includes the React/Vite user application, Admin dashboard, Express API, SQLite database layer, recommendation API integration, and automated tests.
+
+## Requirements
+
+- Node.js **22.13+** (the server uses the built-in `node:sqlite` module)
+- npm
+- Python 3.10+ only if you want to run the optional ML service
+
+## First-time setup
+
+1. Open a terminal in the project root.
+2. Install dependencies:
+
+   ```bash
+   npm install
+   npm run install:all
+   ```
+3. Create the server environment file:
+
+   ```bash
+   cp server/.env.example server/.env
+   ```
+   On Windows PowerShell use `Copy-Item server/.env.example server/.env`.
+4. Edit `server/.env`: set a long random `JWT_SECRET`, and set `ADMIN_EMAIL` and `ADMIN_PASSWORD` if you need the initial Admin account. For Google sign-in, configure the same OAuth client ID in `GOOGLE_CLIENT_ID` and `client/.env` as `VITE_GOOGLE_CLIENT_ID`.
+5. Start both applications:
+
+   ```bash
+   npm run dev
+   ```
+
+Open the frontend at http://localhost:5173 and the API health check at http://localhost:5000/api/health.
+
+## Authentication notes
+
+- Email/password registration and login use the Express API and SQLite database.
+- Passwords are hashed by the server; the browser stores the issued bearer token, not the password.
+- Google sign-in requires a configured Google Identity Services OAuth Client ID.
+- Password reset tokens are exposed only in development/test. Production email delivery still needs a mail provider and configuration.
+- Logout revokes the current user's token version on the server.
+- Existing password accounts are not automatically linked to Google identities solely because their email addresses match.
+
+## Admin
+
+Open `http://localhost:5173/#admin`. The server must have an Admin account configured. Admin routes are protected by server-side role checks; hiding the Admin UI is not the security boundary.
+
+## Tests and build
+
+```bash
+npm test
+npm run build
+```
+
+The API test suite uses an in-memory SQLite database. The ML service has separate Python setup and tests documented in [`ml/README.md`](ml/README.md).
+
+## Project layout
+
+- `client/` — React + Vite frontend, user pages, Admin UI and API client.
+- `server/` — Express API, authentication, authorization, repositories, SQLite migrations and tests.
+- `ml/` — optional recommendation service and catalogue/recommender tooling.
+- `compose.yaml` — local service orchestration, if using Docker.
+
+## Security
+
+Never commit or share `.env` files. Use `.env.example` as a template and generate a unique production `JWT_SECRET`. Review `server/README.md` for endpoint details, configuration, security behavior and current limitations.

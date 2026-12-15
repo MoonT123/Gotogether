@@ -1,0 +1,39 @@
+import config from "./config/env.js";
+import { openDatabase } from "./config/db.js";
+import { migrate } from "./db/schema.js";
+import { seedIfEmpty, ensureAdmin } from "./db/seed.js";
+import { createApp } from "./app.js";
+import { logger } from "./utils/logger.js";
+
+const db = openDatabase(config.databasePath);
+migrate(db);
+if (seedIfEmpty(db)) logger.info("[db] Inserted sample categories, places and date ideas.");
+if (await ensureAdmin(db, { email: config.adminEmail, password: config.adminPassword })) {
+  logger.info(`[db] Created admin account ${config.adminEmail}.`);
+}
+
+const app = createApp({ db });
+const server = app.listen(config.port, () => logger.info(`GoTogether API running at http://localhost:${config.port}`));
+
+let shuttingDown = false;
+function shutdown(reason, exitCode = 0) {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  logger.info(`${reason} received, shutting down...`);
+  server.close(() => {
+    db.close();
+    process.exit(exitCode);
+  });
+  setTimeout(() => process.exit(1), 10_000).unref();
+}
+process.on("SIGINT", () => shutdown("SIGINT"));
+process.on("SIGTERM", () => shutdown("SIGTERM"));
+
+process.on("unhandledRejection", (reason) => {
+  logger.error("[fatal] Unhandled promise rejection:", reason);
+  shutdown("unhandledRejection", 1);
+});
+process.on("uncaughtException", (error) => {
+  logger.error("[fatal] Uncaught exception:", error);
+  shutdown("uncaughtException", 1);
+});
