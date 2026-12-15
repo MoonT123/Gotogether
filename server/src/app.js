@@ -38,7 +38,7 @@ export function createApp({ db, fetchImpl } = {}) {
     res.json({ success: true, message: "GoTogether backend is running ♡" });
   });
 
-  app.use("/api", limiters.global, createApiRouter({ services, auth, limiters }));
+  app.use("/api", limiters.global, createApiRouter({ db, services, auth, limiters }));
 
   app.use(notFound);
   app.use(errorHandler);
