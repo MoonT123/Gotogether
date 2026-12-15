@@ -6,6 +6,6 @@ export function createDateIdeasRouter({ controller, auth }) {
   const router = Router();
   router.get("/", controller.list);
   router.get("/:id", validate({ params: idParams }), controller.get);
-  router.post("/:id/save", auth.requireAuth, validate({ params: idParams }), controller.save);
+  router.post("/:id/save", auth.requireAuth, auth.requireRole("user"), validate({ params: idParams }), controller.save);
   return router;
 }
