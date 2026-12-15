@@ -11,7 +11,7 @@ import Toast from './components/Toast';
 
 import HomePage from './pages/HomePage';
 import ExplorePage from './pages/ExplorePage';
-import DetailPage from './pages/DetailPage';
+import PlaceDetailRoute from './pages/PlaceDetailRoute';
 import FavoritesPage from './pages/FavoritesPage';
 import DateIdeasPage from './pages/DateIdeasPage';
 import LoginPage from './pages/LoginPage';
@@ -21,8 +21,9 @@ import PrototypePage from './pages/PrototypePage';
 
 import useFavorites from './hooks/useFavorites';
 import useAuth from './hooks/useAuth';
+import useLocalStorage from './hooks/useLocalStorage';
 
-import { addFavorite, saveDateIdea } from './services/api';
+import { setFavorites as persistFavorites } from './services/favoritesService';
 
 function getRoute() {
   return window.location.hash.replace(/^#/, '') || 'home';
@@ -35,43 +36,24 @@ export default function App() {
   const reduceMotion = useReducedMotion();
 
   const {
+    favorites,
+    setFavorites,
+    toggleFavorite,
+    isFavorite
+  } = useFavorites();
+
+  const {
     user,
-    loading: authLoading,
     login,
     logout,
     updateUser
   } = useAuth();
 
-  const {
-    favorites,
-    favoritePlaces,
-    loading: favoritesLoading,
-    refreshFavorites,
-    toggleFavorite,
-    isFavorite
-  } = useFavorites(user);
+  const [reviews, setReviews] = useLocalStorage('reviews_v2', {});
 
   const notify = useCallback((message) => {
     setToast(message);
   }, []);
-
-  const promptLoginForFavorites = useCallback(() => {
-    notify('Log in to save favorites');
-    window.location.hash = 'login';
-  }, [notify]);
-
-  const handleToggleFavorite = useCallback(async (placeId, placeData = null) => {
-    if (!user) {
-      promptLoginForFavorites();
-      return;
-    }
-
-    try {
-      await toggleFavorite(placeId, placeData);
-    } catch (err) {
-      notify(err.message || 'Unable to update favorites');
-    }
-  }, [user, promptLoginForFavorites, toggleFavorite, notify]);
 
   // Listen to URL hash changes
   useEffect(() => {
@@ -87,6 +69,11 @@ export default function App() {
     };
   }, []);
 
+  // Persist favorites
+  useEffect(() => {
+    persistFavorites(favorites);
+  }, [favorites]);
+
   // Search from Home page
   const goSearch = (filters) => {
     setPendingFilters({
@@ -95,49 +82,40 @@ export default function App() {
       cats: filters.cat ? [filters.cat] : [],
       price: '',
       rating: 0,
-      sort: 'popular',
-      page: 1
+      sort: 'popular'
     });
 
     window.location.hash = 'explore';
   };
 
   // Save an entire date plan
-  const savePlan = async (idea) => {
-    if (!user) {
-      promptLoginForFavorites();
-      return;
-    }
+  const savePlan = (placeIds) => {
+    setFavorites((current) => [
+      ...new Set([
+        ...current,
+        ...placeIds
+      ])
+    ]);
 
-    try {
-      if (idea?.fromApi) {
-        await saveDateIdea(idea.id);
-      } else {
-        const ids = (idea?.stops || [])
-          .map((stop) => stop.place?.id)
-          .filter(Boolean);
-        await Promise.all(ids.map((id) => addFavorite(id)));
-      }
-      await refreshFavorites();
-      notify('Plan saved to Favorites');
-    } catch (err) {
-      notify(err.message || 'Unable to save plan');
-    }
+    notify('Plan saved to Favorites');
   };
 
   // Check whether the current route is a place detail
   const detailMatch = route.match(/^place-(\d+)$/);
-  const placeId = detailMatch ? Number(detailMatch[1]) : null;
-  const activeRoute = placeId ? 'explore' : route;
+
+  const activeRoute = detailMatch ? 'explore' : route;
 
   let page;
 
-  if (placeId) {
+  if (detailMatch) {
     page = (
-      <DetailPage
-        placeId={placeId}
-        isFavorite={isFavorite(placeId)}
-        onToggleFavorite={handleToggleFavorite}
+      <PlaceDetailRoute
+        key={detailMatch[1]}
+        id={detailMatch[1]}
+        isFavorite={isFavorite}
+        onToggleFavorite={toggleFavorite}
+        reviews={reviews}
+        setReviews={setReviews}
         user={user}
         notify={notify}
       />
@@ -151,7 +129,7 @@ export default function App() {
             initialFilters={pendingFilters}
             favorites={favorites}
             isFavorite={isFavorite}
-            onToggleFavorite={handleToggleFavorite}
+            onToggleFavorite={toggleFavorite}
           />
         );
         break;
@@ -165,12 +143,9 @@ export default function App() {
       case 'favorites':
         page = (
           <FavoritesPage
-            user={user}
-            loading={favoritesLoading}
-            favoritePlaces={favoritePlaces}
             favorites={favorites}
             isFavorite={isFavorite}
-            onToggleFavorite={handleToggleFavorite}
+            onToggleFavorite={toggleFavorite}
           />
         );
         break;
@@ -196,13 +171,7 @@ export default function App() {
         break;
 
       case 'profile':
-        page = authLoading ? (
-          <div className="wrap page">
-            <div className="card empty">
-              <p className="muted">Loading profile…</p>
-            </div>
-          </div>
-        ) : user ? (
+        page = user ? (
           <ProfilePage
             user={user}
             onUpdate={updateUser}
@@ -211,10 +180,9 @@ export default function App() {
               window.location.hash = 'login';
               notify('Logged out');
             }}
-            favoritePlaces={favoritePlaces}
             favorites={favorites}
             isFavorite={isFavorite}
-            onToggleFavorite={handleToggleFavorite}
+            onToggleFavorite={toggleFavorite}
             notify={notify}
           />
         ) : (
@@ -239,7 +207,7 @@ export default function App() {
           <HomePage
             favorites={favorites}
             isFavorite={isFavorite}
-            onToggleFavorite={handleToggleFavorite}
+            onToggleFavorite={toggleFavorite}
             onSearch={goSearch}
           />
         );
