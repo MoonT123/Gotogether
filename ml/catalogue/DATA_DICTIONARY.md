@@ -1,7 +1,7 @@
 # Data dictionary: HCMC restaurant catalogue
 
 The cleaner (`python -m catalogue.clean <snapshot_dir>`) writes two files to `ml/data/processed/<snapshot date>/`.
-Both stay on the machine that ran the cleaner; they are never committed.
+The snapshot of 2026-12-09 is published in this repository; newer snapshots stay local unless they are added on purpose.
 
 Conventions for both files:
 - CSV, UTF-8 without BOM, `\n` line ends, the header row first.
@@ -42,7 +42,7 @@ One row per place (restaurant, café or bubble-tea shop) inside the agreed zones
 
 ## reviews.csv
 
-One row per Google review of a place in `catalogue.csv` (at most about 5 per place). **Local only:** it holds real reviewer IDs, so it is never shared, loaded into a shared database or returned by an API.
+One row per Google review of a place in `catalogue.csv` (at most about 5 per place). It holds real reviewer IDs, so it is never loaded into a shared database or returned by an API.
 
 | Field | Type | Meaning | Allowed values | Source |
 |---|---|---|---|---|

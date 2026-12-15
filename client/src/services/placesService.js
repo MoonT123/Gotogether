@@ -1,51 +1,44 @@
-
 import {
-  PLACES,
-  priceOk
-} from '../data/places';
+  getPlaces as fetchPlacesApi,
+  getFeaturedPlaces as fetchFeaturedPlacesApi,
+  getPlace as fetchPlaceApi
+} from './api';
 
-export const getPlaceById = (id) => {
-  return PLACES.find(
-    (place) => place.id === Number(id)
-  );
+export const toDisplayPlace = (place) => {
+  if (!place) return null;
+
+  const hasPrice =
+    place.priceMin != null &&
+    place.priceMax != null &&
+    !(place.priceMin === 0 && place.priceMax === 0);
+
+  return {
+    ...place,
+    cat: place.category ?? place.cat ?? 'Restaurants',
+    n: place.reviewCount ?? place.n ?? 0,
+    rating: Number(place.rating ?? 0),
+    min: hasPrice ? place.priceMin / 1000 : place.min ?? null,
+    max: hasPrice ? place.priceMax / 1000 : place.max ?? null,
+    hours: place.openingHours ?? place.hours ?? 'Not available',
+    desc: place.description ?? place.desc ?? '',
+    addr: place.address ?? place.addr ?? ''
+  };
 };
 
-export function filterPlaces(filters) {
-  const query = filters.q.trim().toLowerCase();
+export async function fetchPlaces(params = {}) {
+  const response = await fetchPlacesApi(params);
+  return {
+    items: (response.data || []).map(toDisplayPlace),
+    meta: response.meta || { page: 1, limit: 24, total: 0, totalPages: 1 }
+  };
+}
 
-  return PLACES
-    .filter((place) => {
-      const matchesQuery =
-        !query ||
-        `${place.name} ${place.area} ${place.city}`
-          .toLowerCase()
-          .includes(query);
+export async function fetchFeaturedPlaces(limit = 4) {
+  const response = await fetchFeaturedPlacesApi(limit);
+  return (response.data || []).map(toDisplayPlace);
+}
 
-      const matchesCity =
-        !filters.city ||
-        place.city === filters.city;
-
-      const matchesCategory =
-        !filters.cats.length ||
-        filters.cats.includes(place.cat);
-
-      const matchesPrice =
-        priceOk(place, filters.price);
-
-      const matchesRating =
-        place.rating >= filters.rating;
-
-      return (
-        matchesQuery &&
-        matchesCity &&
-        matchesCategory &&
-        matchesPrice &&
-        matchesRating
-      );
-    })
-    .sort((a, b) => {
-      return filters.sort === 'rating'
-        ? b.rating - a.rating
-        : b.n - a.n;
-    });
+export async function fetchPlaceById(id) {
+  const response = await fetchPlaceApi(id);
+  return toDisplayPlace(response.data);
 }

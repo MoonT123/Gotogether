@@ -380,9 +380,10 @@ const TONES = [
 ];
 
 export function art(p, v = 0, wide = 0) {
-  const [sky, wall, awn] = TONES[(p.id + v) % 4];
+  const [sky, wall, awn] = TONES[(Math.abs(Number(p.id) || 0) + v) % 4];
 
-  const c = p.cat;
+  const c = p.cat || p.category || 'Restaurants';
+  const categoryIcon = ICON[c] || ICON.Restaurants;
 
   let b;
 
@@ -395,7 +396,7 @@ export function art(p, v = 0, wide = 0) {
       R(-300, 172, 1000, 78, '#b9783f') +
       C(78, 66, 44, sky) +
       C(330, 50, 26, awn) +
-      at(122, 28, 1.6, ICON[c]) +
+      at(122, 28, 1.6, categoryIcon) +
       heart(322, 128, 1.4) +
       heart(60, 148, .9);
 
@@ -466,7 +467,7 @@ export function art(p, v = 0, wide = 0) {
         tree(52, 140, .95) +
         shop(96, 50, 1, wall, awn) +
         lamp(344, 108, .95) +
-        at(300, 150, .6, ICON[c]);
+        at(300, 150, .6, categoryIcon);
 
     } else if (c === 'Cinemas') {
       b +=
@@ -491,12 +492,12 @@ export function art(p, v = 0, wide = 0) {
         R(102, 126, 40, 52, awn, 3) +
         R(258, 126, 40, 52, '#8f8f33', 3) +
 
-        at(325, 140, .65, ICON[c]) +
+        at(325, 140, .65, categoryIcon) +
         lamp(46, 108, .95);
 
     } else if (c === 'Amusement Parks') {
       b +=
-        at(100, 20, 2, ICON[c]) +
+        at(100, 20, 2, categoryIcon) +
 
         P(
           'M20 196V130L56 100L92 130V196Z',
@@ -511,7 +512,7 @@ export function art(p, v = 0, wide = 0) {
       b +=
         R(70, 60, 260, 140, wall, 16) +
         R(96, 86, 208, 70, '#6f411f', 10) +
-        at(160, 80, .8, ICON[c]) +
+        at(160, 80, .8, categoryIcon) +
         R(170, 162, 60, 38, awn, 5) +
         tree(36, 160, .7) +
         lamp(364, 110, .9);
@@ -561,8 +562,15 @@ export function art(p, v = 0, wide = 0) {
 ================================ */
 
 export const mapSvg = (p) => {
-  const x = 120 + (p.id * 47) % 160;
-  const y = 70 + (p.id * 29) % 70;
+  const hasCoords = p.lat != null && p.lng != null;
+  const x = hasCoords
+    ? Math.round(80 + ((Number(p.lng) - 106.5) / 0.7) * 240)
+    : 120 + ((Number(p.id) || 1) * 47) % 160;
+  const y = hasCoords
+    ? Math.round(160 - ((Number(p.lat) - 10.3) / 0.7) * 110)
+    : 70 + ((Number(p.id) || 1) * 29) % 70;
+  const pinX = Math.max(40, Math.min(360, x));
+  const pinY = Math.max(46, Math.min(180, y));
 
   return S(
     '0 0 400 220',
@@ -580,18 +588,18 @@ export const mapSvg = (p) => {
     ) +
 
     P(
-      `M0 ${y + 14}H400M${x} 0V220M0 36H400M70 0L150 220M320 0V220`,
+      `M0 ${pinY + 14}H400M${pinX} 0V220M0 36H400M70 0L150 220M320 0V220`,
       'none',
       '#fffdf8',
       9
     ) +
 
     P(
-      `M${x} ${y + 16}C${x - 30} ${y - 18} ${x - 14} ${y - 36} ${x} ${y - 36}S${x + 30} ${y - 18} ${x} ${y + 16}Z`,
+      `M${pinX} ${pinY + 16}C${pinX - 30} ${pinY - 18} ${pinX - 14} ${pinY - 36} ${pinX} ${pinY - 36}S${pinX + 30} ${pinY - 18} ${pinX} ${pinY + 16}Z`,
       '#c9502f'
     ) +
 
-    C(x, y - 15, 8, '#fff8ea'),
+    C(pinX, pinY - 15, 8, '#fff8ea'),
 
     'role="img"'
   );

@@ -1,0 +1,27 @@
+{
+ "catalogue_venue_share": {
+  "bubble tea": 0.0002,
+  "café": 0.5391,
+  "restaurant": 0.4607
+ },
+ "created_at": "2026-12-10T08:49:21+00:00",
+ "git_commit": "f383f384186c023c071944915f9b12fdc1bf6914",
+ "git_dirty": false,
+ "input_hashes": {
+  "catalogue.csv": "a46e35bc6183d04a93983fe34a220bee1dcbcc563bb932b05a0a7bac3ff65203",
+  "reviews.csv": "eacb9e8b4f721721441df33f831dc458d42180efc5031fdbd21cdde328c39f4f"
+ },
+ "input_rows": {
+  "places": 5173,
+  "reviews": 23258
+ },
+ "shippable": true,
+ "snapshot": "2026-12-09",
+ "software": {
+  "numpy": "2.5.5",
+  "pandas": "3.1.2",
+  "python": "3.14.10"
+ },
+ "train_seconds": 36.2,
+ "version": "v1-998036697e66"
+}

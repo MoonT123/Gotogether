@@ -51,10 +51,15 @@ def test_ac12_no_reviewer_id_or_review_text_in_any_file(two_runs):
         assert not leaked, f"{path.name} contains {leaked[:3]}"
 
 
-def test_ac12_models_folder_is_not_tracked_by_git():
+# Model duy nhất được công khai trong repo; model khác bị commit nhầm sẽ làm test này fail.
+PUBLISHED_MODEL = "models/recommender/v1-998036697e66/"
+
+
+def test_ac12_only_the_published_model_is_tracked_by_git():
     out = subprocess.run(["git", "ls-files", "models"], cwd=ML_DIR, capture_output=True, text=True,
                          check=True)
-    assert out.stdout.strip() == ""
+    unexpected = [f for f in out.stdout.splitlines() if not f.startswith(PUBLISHED_MODEL)]
+    assert unexpected == []
 
 
 def test_ac13_two_runs_are_identical(two_runs):

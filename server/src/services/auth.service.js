@@ -42,6 +42,13 @@ export function createAuthService({ db, repos, config, fetchImpl = globalThis.fe
     issueToken,
     session,
 
+    googleConfig() {
+      return {
+        enabled: Boolean(config.googleClientId),
+        clientId: config.googleClientId || null,
+      };
+    },
+
     async register({ name, email, password, dateOfBirth, gender }) {
       if (users.findByEmail(email)) throw conflict("An account with this email already exists.");
       const passwordHash = await hashPassword(password);

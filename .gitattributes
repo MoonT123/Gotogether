@@ -2,3 +2,8 @@
 # "-text" = không bao giờ đổi kiểu xuống dòng (nếu không, core.autocrlf sẽ đổi LF thành CRLF
 # khi checkout và làm thay đổi mã SHA-256 của file).
 ml/data/raw/** -text
+
+# Dữ liệu và model được công khai trong repo. manifest.json của model lưu SHA-256 của dữ liệu đầu vào,
+# nên mọi máy phải nhận đúng từng byte như bản gốc.
+ml/data/** -text
+ml/models/** -text

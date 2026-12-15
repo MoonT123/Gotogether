@@ -1,13 +1,39 @@
+import fs from "node:fs";
+import path from "node:path";
 import config from "./config/env.js";
 import { openDatabase } from "./config/db.js";
 import { migrate } from "./db/schema.js";
 import { seedIfEmpty, ensureAdmin } from "./db/seed.js";
+import { importCatalogue } from "./db/importCatalogue.js";
 import { createApp } from "./app.js";
 import { logger } from "./utils/logger.js";
 
 const db = openDatabase(config.databasePath);
+logger.info(
+  `[google] Config loaded: ${Boolean(config.googleClientId)}`
+);
 migrate(db);
+
+const processedDir = path.resolve(import.meta.dirname, "../../ml/data/processed");
+const cataloguePath = fs.existsSync(processedDir)
+  ? fs.readdirSync(processedDir, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => path.join(processedDir, entry.name, "catalogue.csv"))
+      .filter((file) => fs.existsSync(file))
+      .sort()
+      .at(-1)
+  : null;
+
+// Seed trước: import cần các danh mục có sẵn, nếu không server sẽ dừng khi database còn trống.
 if (seedIfEmpty(db)) logger.info("[db] Inserted sample categories, places and date ideas.");
+
+if (cataloguePath) {
+  const { inserted, updated, skipped } = importCatalogue(db, cataloguePath);
+  logger.info(`[db] Catalogue imported from ${cataloguePath}: ${inserted} new, ${updated} updated, ${skipped} skipped.`);
+} else {
+  logger.info("[db] No processed catalogue found.");
+}
+
 if (await ensureAdmin(db, { email: config.adminEmail, password: config.adminPassword })) {
   logger.info(`[db] Created admin account ${config.adminEmail}.`);
 }

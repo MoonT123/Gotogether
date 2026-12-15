@@ -1,36 +1,24 @@
 import {
-  readStorage,
-  writeStorage
-} from './storageService.js';
+  getFavorites as fetchFavoritesApi,
+  addFavorite as addFavoriteApi,
+  removeFavorite as removeFavoriteApi
+} from './api';
+import { toDisplayPlace } from './placesService';
 
-const FAVORITES_KEY = 'favorites';
-
-// Lấy danh sách yêu thích
-export function getFavorites() {
-  return readStorage(FAVORITES_KEY, []);
+export async function fetchFavorites(limit = 100) {
+  const response = await fetchFavoritesApi({ limit });
+  return {
+    items: (response.data || []).map(toDisplayPlace),
+    total: response.meta?.total ?? (response.data || []).length
+  };
 }
 
-// Lưu danh sách yêu thích
-export function setFavorites(favorites) {
-  writeStorage(FAVORITES_KEY, favorites);
+export async function addFavoritePlace(placeId) {
+  const response = await addFavoriteApi(placeId);
+  return response.data;
 }
 
-// Thêm hoặc xóa địa điểm khỏi danh sách yêu thích
-export function toggleFavorite(placeId) {
-  const favorites = getFavorites();
-
-  const exists = favorites.includes(placeId);
-
-  const updatedFavorites = exists
-    ? favorites.filter((id) => id !== placeId)
-    : [...favorites, placeId];
-
-  setFavorites(updatedFavorites);
-
-  return updatedFavorites;
-}
-
-// Kiểm tra địa điểm có nằm trong danh sách yêu thích không
-export function isFavorite(placeId) {
-  return getFavorites().includes(placeId);
+export async function removeFavoritePlace(placeId) {
+  const response = await removeFavoriteApi(placeId);
+  return response.data;
 }

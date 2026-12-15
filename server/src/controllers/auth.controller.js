@@ -11,6 +11,9 @@ export function createAuthController({ auth, users }) {
     async google(req, res) {
       ok(res, await auth.loginWithGoogle(req.valid.body));
     },
+    googleConfig(_req, res) {
+      ok(res, auth.googleConfig());
+    },
     async forgotPassword(req, res) {
       const { devResetToken } = await auth.requestPasswordReset(req.valid.body);
       ok(res, {

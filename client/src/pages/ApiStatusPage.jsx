@@ -1,5 +1,52 @@
+import { useEffect, useState } from 'react';
+import { getApiHealth, getCategories, getCities, getPlaces } from '../services/api';
 
 export default function ApiStatusPage() {
+  const [status, setStatus] = useState({
+    loading: true,
+    ok: false,
+    message: '',
+    totalPlaces: 0,
+    categories: [],
+    cities: []
+  });
+
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([
+      getApiHealth(),
+      getPlaces({ page: 1, limit: 1 }),
+      getCategories(),
+      getCities()
+    ])
+      .then(([health, places, cats, cities]) => {
+        if (!cancelled) {
+          setStatus({
+            loading: false,
+            ok: Boolean(health?.success),
+            message: health?.message || 'Connected',
+            totalPlaces: places?.meta?.total ?? 0,
+            categories: cats?.data || [],
+            cities: cities?.data || []
+          });
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setStatus((s) => ({
+            ...s,
+            loading: false,
+            ok: false,
+            message: err.message || 'Backend unreachable'
+          }));
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   return (
     <div className="wrap page">
 
@@ -7,16 +54,35 @@ export default function ApiStatusPage() {
 
       <section className="card panel">
 
-        <h2>Demo mode</h2>
+        <h2>{status.loading ? 'Checking backend…' : status.ok ? 'Live Catalogue Connected' : 'Connection Error'}</h2>
 
         <p>
-          This version uses local sample data
-          and browser localStorage.
-          No remote API is connected.
+          {status.loading
+            ? 'Contacting the GoTogether Express API…'
+            : status.ok
+            ? `${status.message} — serving ${status.totalPlaces.toLocaleString()} places imported from ml/data/processed.`
+            : status.message}
         </p>
 
+        {!status.loading && status.ok && (
+          <dl>
+            <div>
+              <dt>Categories</dt>
+              <dd>
+                {status.categories.map((c) => `${c.name} (${c.placeCount.toLocaleString()})`).join(' · ') || 'None'}
+              </dd>
+            </div>
+            <div>
+              <dt>Cities</dt>
+              <dd>
+                {status.cities.map((c) => `${c.name} (${c.placeCount.toLocaleString()})`).join(' · ') || 'None'}
+              </dd>
+            </div>
+          </dl>
+        )}
+
         <span className="tag">
-          Local data available
+          {status.loading ? 'Checking…' : status.ok ? 'API Online' : 'API Offline'}
         </span>
 
       </section>

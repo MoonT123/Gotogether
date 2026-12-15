@@ -1,13 +1,15 @@
+import { useEffect, useMemo, useState } from 'react';
 
-import { useMemo, useState } from 'react';
-
-import { emptyArt } from '../utils/illustrations';
+import { CATS, emptyArt } from '../utils/illustrations';
 
 import Illustration from '../components/Illustration';
 import FilterSidebar from '../components/FilterSidebar';
 import PlaceGrid from '../components/PlaceGrid';
 
-import { filterPlaces } from '../services/placesService';
+import { useMetadata } from '../hooks/useMetadata';
+import { usePlaces } from '../hooks/usePlaces';
+
+const PAGE_LIMIT = 24;
 
 const defaults = {
   q: '',
@@ -15,7 +17,8 @@ const defaults = {
   cats: [],
   price: '',
   rating: 0,
-  sort: 'popular'
+  sort: 'popular',
+  page: 1
 };
 
 export default function ExplorePage({
@@ -27,13 +30,46 @@ export default function ExplorePage({
   const [filters, setFilters] = useState({
     ...defaults,
     ...initialFilters,
-    cats: initialFilters.cats || []
+    cats: initialFilters.cats || [],
+    page: initialFilters.page || 1
   });
 
-  const results = useMemo(
-    () => filterPlaces(filters),
-    [filters]
+  const [debouncedQ, setDebouncedQ] = useState(filters.q);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedQ(filters.q);
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [filters.q]);
+
+  const { categories, cities } = useMetadata();
+  const cityNames = useMemo(() => cities.map((c) => c.name), [cities]);
+  const categoryNames = useMemo(
+    () => (categories.length ? categories.map((c) => c.name) : CATS),
+    [categories]
   );
+
+  const queryParams = useMemo(() => ({
+    q: debouncedQ.trim() || undefined,
+    city: filters.city || undefined,
+    category: filters.cats.length ? filters.cats.join(',') : undefined,
+    price: filters.price || undefined,
+    minRating: filters.rating > 0 ? filters.rating : undefined,
+    sort: filters.sort,
+    page: filters.page,
+    limit: PAGE_LIMIT
+  }), [debouncedQ, filters.city, filters.cats, filters.price, filters.rating, filters.sort, filters.page]);
+
+  const { places, meta, loading, error, reload } = usePlaces(queryParams);
+
+  const changePage = (nextPage) => {
+    setFilters((current) => ({
+      ...current,
+      page: nextPage
+    }));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   return (
     <div className="wrap page">
@@ -42,7 +78,7 @@ export default function ExplorePage({
         <h1>Explore date spots</h1>
 
         <p className="muted">
-          Search and filter to find a place
+          Search and filter across real places to find a spot
           you will both love.
         </p>
       </div>
@@ -57,6 +93,7 @@ export default function ExplorePage({
           onChange={(e) =>
             setFilters((current) => ({
               ...current,
+              page: 1,
               q: e.target.value
             }))
           }
@@ -68,6 +105,8 @@ export default function ExplorePage({
         <FilterSidebar
           filters={filters}
           setFilters={setFilters}
+          cities={cityNames}
+          categories={categoryNames}
           onClear={() => setFilters(defaults)}
         />
 
@@ -76,10 +115,11 @@ export default function ExplorePage({
           <div className="row">
 
             <b>
-              {results.length}{' '}
-              {results.length === 1
-                ? 'place'
-                : 'places'}
+              {loading && !places.length
+                ? 'Loading places…'
+                : `${(meta?.total ?? places.length).toLocaleString()} ${
+                    (meta?.total ?? places.length) === 1 ? 'place' : 'places'
+                  }`}
             </b>
 
             <select
@@ -88,6 +128,7 @@ export default function ExplorePage({
               onChange={(e) =>
                 setFilters((current) => ({
                   ...current,
+                  page: 1,
                   sort: e.target.value
                 }))
               }
@@ -99,17 +140,63 @@ export default function ExplorePage({
               <option value="rating">
                 Sort by rating
               </option>
+
+              <option value="newest">
+                Sort by newest
+              </option>
             </select>
 
           </div>
 
-          {results.length ? (
-            <PlaceGrid
-              places={results}
-              favorites={favorites}
-              isFavorite={isFavorite}
-              onToggleFavorite={onToggleFavorite}
-            />
+          {error ? (
+            <div className="card empty">
+              <h3>Could not load places</h3>
+              <p className="err">{error}</p>
+              <button className="btn sm" onClick={reload}>
+                Try again
+              </button>
+            </div>
+          ) : loading && !places.length ? (
+            <div className="card empty">
+              <p className="muted">Loading places from catalogue…</p>
+            </div>
+          ) : places.length ? (
+            <>
+              <div className={loading ? 'results-dimmed' : undefined}>
+                <PlaceGrid
+                  places={places}
+                  favorites={favorites}
+                  isFavorite={isFavorite}
+                  onToggleFavorite={onToggleFavorite}
+                />
+              </div>
+
+              {meta && meta.totalPages > 1 && (
+                <div className="pagination" role="navigation" aria-label="Pagination">
+                  <button
+                    type="button"
+                    className="btn ghost sm"
+                    disabled={meta.page <= 1 || loading}
+                    onClick={() => changePage(meta.page - 1)}
+                  >
+                    ← Previous
+                  </button>
+
+                  <span className="muted">
+                    Page <b>{meta.page}</b> of <b>{meta.totalPages}</b>
+                  </span>
+
+                  <button
+                    type="button"
+                    className="btn ghost sm"
+                    disabled={meta.page >= meta.totalPages || loading}
+                    onClick={() => changePage(meta.page + 1)}
+                  >
+                    Next →
+                  </button>
+                </div>
+              )}
+            </>
           ) : (
             <div className="card empty">
 

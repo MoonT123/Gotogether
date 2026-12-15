@@ -1,17 +1,18 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 
 import {
   CATS,
   ICON,
-  scene,
-  art
+  scene
 } from '../utils/illustrations';
-
-import { PLACES } from '../data/places';
 
 import Illustration from '../components/Illustration';
 import SearchBar from '../components/SearchBar';
 import PlaceGrid from '../components/PlaceGrid';
-import { motion, useReducedMotion } from 'framer-motion';
+
+import { useMetadata } from '../hooks/useMetadata';
+import { fetchFeaturedPlaces } from '../services/placesService';
 
 export default function HomePage({
   favorites,
@@ -20,6 +21,46 @@ export default function HomePage({
   onSearch
 }) {
   const reduceMotion = useReducedMotion();
+  const { categories, cities } = useMetadata();
+
+  const [featured, setFeatured] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const loadFeatured = useCallback(() => {
+    setLoading(true);
+    setError('');
+    fetchFeaturedPlaces(4)
+      .then((items) => setFeatured(items))
+      .catch((err) => setError(err.message || 'Unable to load featured places.'))
+      .finally(() => setLoading(false));
+  }, []);
+
+  useEffect(() => {
+    loadFeatured();
+  }, [loadFeatured]);
+
+  const categoryItems = useMemo(() => {
+    const countByName = new Map(
+      categories.map((item) => [item.name, item.placeCount])
+    );
+    const list = CATS.map((name) => ({
+      name,
+      placeCount: countByName.get(name) ?? 0
+    }));
+    for (const item of categories) {
+      if (!CATS.includes(item.name)) {
+        list.push({ name: item.name, placeCount: item.placeCount });
+      }
+    }
+    return list;
+  }, [categories]);
+
+  const cityNames = useMemo(() => cities.map((c) => c.name), [cities]);
+  const categoryNames = useMemo(
+    () => (categories.length ? categories.map((c) => c.name) : CATS),
+    [categories]
+  );
 
   return (
     <>
@@ -55,7 +96,11 @@ export default function HomePage({
             animate={reduceMotion ? undefined : { opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.62, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
           >
-            <SearchBar onSearch={onSearch} />
+            <SearchBar
+              cities={cityNames}
+              categories={categoryNames}
+              onSearch={onSearch}
+            />
           </motion.div>
 
         </div>
@@ -79,24 +124,22 @@ export default function HomePage({
 
           <div className="cats">
 
-            {CATS.map((cat) => (
+            {categoryItems.map((cat) => (
               <button
                 className="card cat"
-                key={cat}
-                data-category={cat}
-                onClick={() => onSearch({ cat })}
+                key={cat.name}
+                data-category={cat.name}
+                onClick={() => onSearch({ cat: cat.name })}
               >
                 <Illustration
-                  html={`<svg viewBox="0 0 100 100" aria-hidden="true">${ICON[cat]}</svg>`}
+                  html={`<svg viewBox="0 0 100 100" aria-hidden="true">${ICON[cat.name] || ICON.Restaurants}</svg>`}
                 />
 
-                <span>{cat}</span>
+                <span>{cat.name}</span>
 
                 <small>
-                  {PLACES.filter(
-                    (place) => place.cat === cat
-                  ).length}{' '}
-                  places
+                  {cat.placeCount.toLocaleString()}{' '}
+                  {cat.placeCount === 1 ? 'place' : 'places'}
                 </small>
               </button>
             ))}
@@ -112,7 +155,7 @@ export default function HomePage({
               <h2>Featured Places</h2>
 
               <p>
-                Highly rated spots for your next date.
+                Highly rated spots from our catalogue for your next date.
               </p>
             </div>
 
@@ -122,14 +165,25 @@ export default function HomePage({
 
           </div>
 
-          <PlaceGrid
-            places={[...PLACES]
-              .sort((a, b) => b.rating - a.rating)
-              .slice(0, 4)}
-            favorites={favorites}
-            isFavorite={isFavorite}
-            onToggleFavorite={onToggleFavorite}
-          />
+          {loading ? (
+            <div className="card empty">
+              <p className="muted">Loading featured places…</p>
+            </div>
+          ) : error ? (
+            <div className="card empty">
+              <p className="err">{error}</p>
+              <button className="btn sm" onClick={loadFeatured}>
+                Try again
+              </button>
+            </div>
+          ) : (
+            <PlaceGrid
+              places={featured}
+              favorites={favorites}
+              isFavorite={isFavorite}
+              onToggleFavorite={onToggleFavorite}
+            />
+          )}
 
         </section>
 

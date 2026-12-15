@@ -1,19 +1,26 @@
-
 import { CATS } from '../utils/illustrations';
-
-import {
-  CITIES,
-  PRICE_OPTIONS
-} from '../data/places';
+import { PRICE_OPTIONS } from '../data/places';
+import { useMetadata } from '../hooks/useMetadata';
 
 export default function FilterSidebar({
   filters,
   setFilters,
-  onClear
+  onClear,
+  cities: citiesProp,
+  categories: categoriesProp
 }) {
+  const metadata = useMetadata();
+  const cities = citiesProp || metadata.cities.map((c) => c.name);
+  const categories = categoriesProp || (
+    metadata.categories.length
+      ? metadata.categories.map((c) => c.name)
+      : CATS
+  );
+
   const toggle = (cat) => {
     setFilters((current) => ({
       ...current,
+      page: 1,
       cats: current.cats.includes(cat)
         ? current.cats.filter((item) => item !== cat)
         : [...current.cats, cat]
@@ -34,14 +41,15 @@ export default function FilterSidebar({
           onChange={(e) =>
             setFilters((current) => ({
               ...current,
+              page: 1,
               city: e.target.value
             }))
           }
         >
           <option value="">All locations</option>
 
-          {CITIES.map((city) => (
-            <option key={city}>
+          {cities.map((city) => (
+            <option key={city} value={city}>
               {city}
             </option>
           ))}
@@ -52,7 +60,7 @@ export default function FilterSidebar({
         <h3>Category</h3>
 
         <div className="chips">
-          {CATS.map((cat) => (
+          {categories.map((cat) => (
             <button
               type="button"
               className="chip"
@@ -74,6 +82,7 @@ export default function FilterSidebar({
           onChange={(e) =>
             setFilters((current) => ({
               ...current,
+              page: 1,
               price: e.target.value
             }))
           }
@@ -97,6 +106,7 @@ export default function FilterSidebar({
           onChange={(e) =>
             setFilters((current) => ({
               ...current,
+              page: 1,
               rating: Number(e.target.value)
             }))
           }
