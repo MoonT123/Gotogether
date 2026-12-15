@@ -22,6 +22,12 @@ export function createApp({ db, fetchImpl } = {}) {
       enabled: config.rateLimit.enabled,
       message: "Too many attempts. Please wait a few minutes and try again.",
     }),
+    directions: createRateLimiter({
+      windowMs: 60_000,
+      max: config.rateLimit.directionsMax,
+      enabled: config.rateLimit.enabled,
+      message: "Too many direction requests. Please wait a minute and try again.",
+    }),
   };
 
   const app = express();

@@ -6,13 +6,11 @@ import {
   stars
 } from '../data/places';
 
-import {
-  art,
-  mapSvg
-} from '../utils/illustrations';
+import { art } from '../utils/illustrations';
 
 import Illustration from '../components/Illustration';
 import {Gallery} from '../components/Gallery';
+import PlaceMap from '../components/PlaceMap';
 
 export default function DetailPage({
   place,
@@ -33,7 +31,7 @@ export default function DetailPage({
   const directionsTarget =
     place.lat != null && place.lng != null
       ? `${place.lat},${place.lng}`
-      : `${place.area}, ${place.city}, Vietnam`;
+      : `${place.addr}, Vietnam`;
 
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState('');
@@ -250,24 +248,12 @@ export default function DetailPage({
                 directionsTarget
               )}`}
             >
-              Get Directions ↗
+              Open in Google Maps ↗
             </a>
 
           </section>
 
-          <section className="card panel map">
-
-            <h3>Location</h3>
-
-            <Illustration html={mapSvg(place)} />
-
-            <p className="muted">
-              {place.lat != null && place.lng != null
-                ? 'Illustrated map. Get Directions opens the exact location in Google Maps.'
-                : `Illustrated map. This place has no pin, so directions lead to ${place.area}.`}
-            </p>
-
-          </section>
+          <PlaceMap place={place} />
 
         </div>
       </div>

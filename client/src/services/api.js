@@ -69,6 +69,7 @@ export const changePassword = (currentPassword, newPassword) =>
 export const getPlaces = (params) => request("/places", { params });
 export const getFeaturedPlaces = (limit) => request("/places/featured", { params: { limit } });
 export const getPlace = (id) => request(`/places/${id}`);
+export const getRoute = (id, { lat, lng }) => request(`/places/${id}/route`, { params: { from: `${lat},${lng}` } });
 export const getCategories = () => request("/categories");
 export const getCities = () => request("/cities");
 

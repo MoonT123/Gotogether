@@ -14,6 +14,8 @@ import { createFavoritesRouter } from "./favorites.routes.js";
 import { createDateIdeasRouter } from "./dateIdeas.routes.js";
 import { createRecommendationsController } from "../controllers/recommendations.controller.js";
 import { createRecommendationsRouter } from "./recommendations.routes.js";
+import { createDirectionsController } from "../controllers/directions.controller.js";
+import { createDirectionsRouter } from "./directions.routes.js";
 
 import { createAdminRouter } from "./admin.routes.js";
 
@@ -27,6 +29,7 @@ export function createApiRouter({ db, services, auth, limiters }) {
   router.get("/cities", places.cities);
   // spec 004: /recommendations and /places/:id/similar (calls the ML API, with fallback)
   router.use(createRecommendationsRouter({ controller: createRecommendationsController({ recommendations: services.recommendations }), auth }));
+  router.use(createDirectionsRouter({ controller: createDirectionsController({ directions: services.directions }), limiter: limiters.directions }));
   router.use("/places", createPlacesRouter({ places, reviews: createReviewsController({ reviews: services.reviews }), auth }));
   router.use("/reviews", createReviewsRouter({ controller: createReviewsController({ reviews: services.reviews }), auth }));
   router.use("/favorites", createFavoritesRouter({ controller: createFavoritesController({ favorites: services.favorites }), auth }));

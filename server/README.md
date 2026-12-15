@@ -93,6 +93,18 @@ src/
 test/                      # node:test integration suites (npm test)
 ```
 
+## Motorbike directions
+
+`GET /api/places/:id/route?from=<lat>,<lng>` → `data: { distanceKm, durationMin, line, steps: [{ text, distanceM }] }`. `line` is a GeoJSON LineString (`[lng, lat]`).
+
+| Status | `code` | When |
+|---|---|---|
+| 400 | `VALIDATION_ERROR` | `from` is missing or not a valid position |
+| 404 | | unknown place |
+| 422 | `NO_POSITION` / `NO_ROUTE` | the place has no coordinates / no route exists |
+| 429 | | more than `RATE_LIMIT_DIRECTIONS_MAX` requests (default 10) in a minute from one IP |
+| 503 | `DIRECTIONS_UNAVAILABLE` | no `VIETMAP_SERVICES_KEY`, or Vietmap failed or took longer than `VIETMAP_TIMEOUT_MS` (default 5000) |
+
 ## Security notes
 
 * Passwords must have at least 8 characters (`PASSWORD_MIN_LENGTH`).

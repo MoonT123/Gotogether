@@ -54,12 +54,18 @@ const config = Object.freeze({
     enabled: toBool(env.RATE_LIMIT_ENABLED, !isTest),
     globalMax: toInt(env.RATE_LIMIT_GLOBAL_MAX, 300), // per minute per IP
     authMax: toInt(env.RATE_LIMIT_AUTH_MAX, 20), // per 15 minutes per IP
+    directionsMax: toInt(env.RATE_LIMIT_DIRECTIONS_MAX, 10), // per minute per IP
   },
   logRequests: toBool(env.LOG_REQUESTS, !isTest),
   // Recommendation service (spec 004). Use 127.0.0.1, not localhost: on Windows localhost tries IPv6 first (~2 s).
   ml: {
     baseUrl: env.ML_API_URL || "http://127.0.0.1:8000",
     timeoutMs: toInt(env.ML_TIMEOUT_MS, 2000),
+  },
+  // Chỉ đường xe máy. Services key chỉ dùng ở backend, không bao giờ gửi xuống trình duyệt.
+  vietmap: {
+    servicesKey: (env.VIETMAP_SERVICES_KEY || "").trim(),
+    timeoutMs: toInt(env.VIETMAP_TIMEOUT_MS, 5000),
   },
 });
 

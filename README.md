@@ -41,6 +41,19 @@ Open the frontend at http://localhost:5173 and the API health check at http://lo
 - Logout revokes the current user's token version on the server.
 - Existing password accounts are not automatically linked to Google identities solely because their email addresses match.
 
+## Map and motorbike directions
+
+The place page shows a Vietmap map and, on request, the motorbike route from the user's position. It needs two **different** keys from the [Vietmap console](https://maps.vietmap.vn/console/):
+
+| Key | File | Variable | Used for |
+|---|---|---|---|
+| Services | `server/.env` | `VIETMAP_SERVICES_KEY` | routes; backend only, keep it secret |
+| Tilemap | `client/.env.local` | `VITE_VIETMAP_TILEMAP_KEY` | drawing the map; visible in the browser, so restrict it to your domains in the console |
+
+- Without keys the app still runs: the page shows an illustration, and directions answer "unavailable".
+- Browsers share the user's position only on `https` or `localhost`, so open http://localhost:5173.
+- The user's position is used for that one request. It is not stored, and it is hidden in the server log.
+
 ## Admin
 
 Open `http://localhost:5173/#admin`. The server must have an Admin account configured. Admin routes are protected by server-side role checks; hiding the Admin UI is not the security boundary.
@@ -48,7 +61,8 @@ Open `http://localhost:5173/#admin`. The server must have an Admin account confi
 ## Tests and build
 
 ```bash
-npm test
+npm test                    # server
+npm test --prefix client    # map and directions helpers
 npm run build
 ```
 

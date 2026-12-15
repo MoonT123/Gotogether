@@ -1,0 +1,22 @@
+/* Không dùng class .map của trang: quy tắc ".map svg { width: 100% }" sẽ kéo giãn biểu tượng của SDK. */
+.place-map {
+  height: 300px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.route-steps summary {
+  cursor: pointer;
+}
+
+.route-steps ol {
+  max-height: 260px;
+  overflow-y: auto;
+  margin: 10px 0 0;
+  padding-left: 28px;
+  list-style: decimal;
+}
+
+.route-steps li {
+  margin-bottom: 6px;
+}
