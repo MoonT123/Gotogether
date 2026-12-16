@@ -5,7 +5,7 @@ import {
 } from '../utils/illustrations';
 
 import { useEffect, useRef, useState } from 'react';
-import { LocateFixed, Sparkles } from 'lucide-react';
+import { LocateFixed } from 'lucide-react';
 
 import { usePlaces } from '../hooks/usePlaces';
 import { useCategories } from '../hooks/useCatalogue';
@@ -156,7 +156,7 @@ export default function HomePage({
         <section className="block ml-recommendations" aria-labelledby="ml-recommendations-title">
           <div className="ml-recommendations-head">
             <div>
-              <span className="ml-kicker"><Sparkles size={15} aria-hidden="true" /> Gợi ý từ AI</span>
+              <span className="ml-kicker">Gợi ý từ AI</span>
               <h2 id="ml-recommendations-title">CHỌN ĐỊA ĐIỂM CHO CẶP ĐÔI</h2>
               <p>Chọn kiểu địa điểm và sở thích. Mô hình sẽ tìm quán phù hợp gần vị trí của bạn.</p>
             </div>
@@ -194,7 +194,6 @@ export default function HomePage({
             </fieldset>
 
             <button className="btn ml-submit" type="button" onClick={findRecommendations} disabled={recommendationLoading}>
-              <Sparkles size={17} aria-hidden="true" />
               {recommendationLoading ? 'Đang tìm…' : 'Tìm gợi ý'}
             </button>
           </div>
