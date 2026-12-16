@@ -177,6 +177,7 @@ export const placeLabel = (place) => PLACE_LABELS[place] || place;
 
 export const priceOk = (place, key) => {
   if (!key) return true;
+  if (!hasPrice(place)) return false; // chưa có giá thì không thể xếp vào mức nào
 
   if (key === 'low') return place.min < 100;
 
@@ -189,14 +190,18 @@ export const priceOk = (place, key) => {
   return true;
 };
 
-export const price = (place) =>
-  place.max
-    ? place.minUnknown
-      ? `đến ${place.max}k ₫`
-      : `${place.min ? place.min + 'k' : 'Miễn phí'} – ${place.max}k ₫`
-    : place.min
-      ? `từ ${place.min}k ₫`
-      : 'Chưa cập nhật giá';
+// Giá tính bằng nghìn đồng. min/max = 0 nghĩa là chưa có; minUnknown = true khi quán chưa có giá thấp nhất.
+export const hasPrice = (place) => place.max > 0 || place.min > 0;
+
+export const price = (place) => {
+  const { min, max, minUnknown } = place;
+  if (max > 0) {
+    if (min > 0) return `${min}k – ${max}k ₫`;
+    return minUnknown ? `đến ${max}k ₫` : `Miễn phí – ${max}k ₫`;
+  }
+  if (min > 0) return `từ ${min}k ₫`;
+  return 'Chưa cập nhật giá';
+};
 
 export const stars = (rating) =>
   '★'.repeat(Math.round(rating)) +

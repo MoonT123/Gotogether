@@ -71,7 +71,7 @@ export default function App() {
   }, []);
 
   if (authLoading) {
-    return <div className="wrap page center" role="status">Đang kiểm tra phiên đăng nhập…</div>;
+    return <div className="wrap page center muted" role="status">Đang kiểm tra phiên đăng nhập…</div>;
   }
 
   // Search from Home page
@@ -90,7 +90,7 @@ export default function App() {
 
   // Khách không có favorite: mời đăng nhập thay vì lưu tạm trong trình duyệt.
   const askToLogIn = () => {
-    notify('Đăng nhập để lưu mục yêu thích');
+    notify('Hãy đăng nhập để lưu địa điểm yêu thích');
     window.location.hash = 'login';
   };
 
@@ -258,10 +258,10 @@ export default function App() {
       <AnimatePresence mode="wait" initial={false}>
         <motion.main
           key={route}
-          initial={reduceMotion ? false : { opacity: 0, y: 10, filter: 'blur(3px)' }}
-          animate={reduceMotion ? undefined : { opacity: 1, y: 0, filter: 'blur(0px)' }}
-          exit={reduceMotion ? undefined : { opacity: 0, y: -6, filter: 'blur(2px)' }}
-          transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+          initial={reduceMotion ? false : { opacity: 0 }}
+          animate={reduceMotion ? undefined : { opacity: 1 }}
+          exit={reduceMotion ? undefined : { opacity: 0 }}
+          transition={{ duration: 0.16, ease: 'easeOut' }}
         >
           {page}
         </motion.main>

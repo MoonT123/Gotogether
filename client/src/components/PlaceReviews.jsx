@@ -83,7 +83,7 @@ export default function PlaceReviews({ place, user, notify, onSummary }) {
       notify(editingId ? 'Đã cập nhật đánh giá' : 'Đã đăng đánh giá');
       resetForm();
     } catch (err) {
-      setError(err.status === 401 ? 'Vui lòng đăng nhập lại để gửi đánh giá.' : err.message || 'Không thể lưu đánh giá.');
+      setError(err.status === 401 ? 'Vui lòng đăng nhập lại để đăng đánh giá.' : err.message || 'Không thể lưu đánh giá.');
     } finally {
       writes.current += 1;
       setSaving(false);
@@ -98,7 +98,7 @@ export default function PlaceReviews({ place, user, notify, onSummary }) {
   }
 
   async function remove(review) {
-    if (!window.confirm('Bạn có chắc muốn xóa đánh giá này không?')) return;
+    if (!window.confirm('Xóa đánh giá này?')) return;
     writes.current += 1;
     try {
       const { data } = await deleteReview(review.id);
@@ -107,7 +107,7 @@ export default function PlaceReviews({ place, user, notify, onSummary }) {
       if (editingId === review.id) resetForm();
       notify('Đã xóa đánh giá');
     } catch (err) {
-      notify(err.message || 'Không thể xóa đánh giá.');
+      notify(err.message || 'Không thể xóa đánh giá');
     } finally {
       writes.current += 1;
     }
@@ -122,7 +122,7 @@ export default function PlaceReviews({ place, user, notify, onSummary }) {
 
       {!user && (
         <p className="muted">
-          <a className="link" href="#login">Đăng nhập</a> để gửi đánh giá hoặc nhận xét.
+          <a className="link" href="#login">Đăng nhập</a> để chấm điểm hoặc viết nhận xét.
         </p>
       )}
 
@@ -130,7 +130,7 @@ export default function PlaceReviews({ place, user, notify, onSummary }) {
         <form className="col" onSubmit={submit} style={{ gap: 10 }}>
 
           <label>
-            Đánh giá của bạn
+            Điểm của bạn
 
             <select value={rating} onChange={(e) => setRating(Number(e.target.value))}>
               {[5, 4, 3, 2, 1].map((number) => (
@@ -195,7 +195,7 @@ export default function PlaceReviews({ place, user, notify, onSummary }) {
               {' '}
               <span className="stars">{stars(review.rating)}</span>
               {' '}
-              <small className="muted">{new Date(review.createdAt).toLocaleDateString()}</small>
+              <small className="muted">{new Date(review.createdAt).toLocaleDateString('vi-VN')}</small>
 
               <p>{review.comment}</p>
 
@@ -204,7 +204,7 @@ export default function PlaceReviews({ place, user, notify, onSummary }) {
                   {isMine && (
                     <>
                       <button type="button" className="btn ghost sm" onClick={() => startEdit(review)}>
-                        Chỉnh sửa
+                        Sửa
                       </button>
                       {' '}
                     </>
@@ -222,9 +222,9 @@ export default function PlaceReviews({ place, user, notify, onSummary }) {
 
       {!loading && !loadError && !reviews.length && (
         <p className="muted">
-          Chưa có đánh giá GoTogether nào.
+          Chưa có đánh giá nào trên GoTogether.
           {place.sourceId && place.n > 0
-            ? ' Điểm đánh giá phía trên được lấy từ Google Maps.'
+            ? ' Điểm ở trên lấy từ Google Maps.'
             : ' Hãy là người đầu tiên chia sẻ trải nghiệm!'}
         </p>
       )}

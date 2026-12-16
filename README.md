@@ -43,7 +43,9 @@ Open the frontend at http://localhost:5173 and the API health check at http://lo
 
 ## Map and motorbike directions
 
-The place page shows a Vietmap map and, on request, the motorbike route from the user's position. It needs two **different** keys from the [Vietmap console](https://maps.vietmap.vn/console/):
+The place page shows a Vietmap map and, on request, the motorbike route from the user's position. The implementation (map SDK, GPS, backend route API, rate limit and tests) is already included in this project. For the full Vietnamese setup and troubleshooting steps, see [`HUONG_DAN_CAI_VIETMAP.md`](HUONG_DAN_CAI_VIETMAP.md).
+
+It needs two **different** keys from the [Vietmap console](https://maps.vietmap.vn/console/):
 
 | Key | File | Variable | Used for |
 |---|---|---|---|
@@ -78,3 +80,7 @@ The API test suite uses an in-memory SQLite database. The ML service has separat
 ## Security
 
 Never commit or share `.env` files. Use `.env.example` as a template and generate a unique production `JWT_SECRET`. Review `server/README.md` for endpoint details, configuration, security behavior and current limitations.
+
+## Demo review data
+
+The first server start (or `npm run seed` from the repository root) adds eight clearly labelled demo reviews to each of the 12 fictional prototype places. Demo authors use reserved `.invalid` email addresses and have no password, so they cannot sign in. Existing reviews are never overwritten, catalogue places are not given synthetic reviews, and demo reviews are excluded from the “Loved on GoTogether” ranking. The catalogue `reviews.csv` is intentionally not imported because it contains real third-party reviewer identifiers.

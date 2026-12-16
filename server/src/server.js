@@ -4,6 +4,7 @@ import config from "./config/env.js";
 import { openDatabase } from "./config/db.js";
 import { migrate } from "./db/schema.js";
 import { seedIfEmpty, ensureAdmin } from "./db/seed.js";
+import { seedDemoReviewsIfMissing } from "./db/demoReviews.js";
 import { loadCatalogueIfEmpty } from "./db/loadCatalogue.js";
 import { createApp } from "./app.js";
 import { logger } from "./utils/logger.js";
@@ -32,6 +33,9 @@ if (cataloguePath) {
 } else {
   logger.info("[db] No processed catalogue found.");
 }
+
+const demoReviewsInserted = seedDemoReviewsIfMissing(db);
+if (demoReviewsInserted) logger.info(`[db] Inserted ${demoReviewsInserted} clearly labelled demo reviews for prototype places.`);
 
 if (await ensureAdmin(db, { email: config.adminEmail, password: config.adminPassword })) {
   logger.info(`[db] Created admin account ${config.adminEmail}.`);

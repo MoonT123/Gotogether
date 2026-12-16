@@ -21,7 +21,7 @@ export default function SimilarPlaces({ placeId, ...gridProps }) {
       <div className="head">
         <div>
           <h2>Địa điểm tương tự</h2>
-          <p>Gợi ý phù hợp trong phạm vi 10 km.</p>
+          <p className="muted">Do mô hình gợi ý chọn, trong bán kính 10 km.</p>
         </div>
       </div>
 

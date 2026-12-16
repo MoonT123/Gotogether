@@ -53,12 +53,14 @@ function buildWhere({ q, city, categories = [], price, minRating }) {
   return { sql: where.length ? ` WHERE ${where.join(" AND ")}` : "", params };
 }
 
-// "Loved on GoTogether": chỉ tính review viết trong app.
+// "Loved on GoTogether": chỉ tính review của tài khoản thật trong app; tài khoản demo bị loại trừ.
 // Điểm xếp hạng = (3 × 3,5 + tổng sao) / (3 + số review): coi như mỗi quán có sẵn 3 review 3,5 sao,
 // nên 2 review 5 sao (4,1) không vượt được 10 review trung bình 4,8 (4,5).
 const LOVED = `WITH app AS (
-    SELECT place_id, COUNT(*) AS cnt, SUM(rating) AS total FROM reviews
-     GROUP BY place_id HAVING COUNT(*) >= 2 AND AVG(rating) >= 4
+    SELECT r.place_id, COUNT(*) AS cnt, SUM(r.rating) AS total
+      FROM reviews r JOIN users u ON u.id = r.user_id
+     WHERE u.email NOT LIKE 'demo-reviewer-%@seed.gotogether.invalid'
+     GROUP BY r.place_id HAVING COUNT(*) >= 2 AND AVG(r.rating) >= 4
   )
   SELECT s.*, ROUND(app.total * 1.0 / app.cnt, 1) AS app_rating, app.cnt AS app_review_count
     FROM app JOIN (${SELECT}) s ON s.id = app.place_id

@@ -1,6 +1,5 @@
-import { emptyArt } from '../utils/illustrations';
+import { Heart } from 'lucide-react';
 
-import Illustration from '../components/Illustration';
 import PlaceGrid from '../components/PlaceGrid';
 
 export default function FavoritesPage({
@@ -15,26 +14,26 @@ export default function FavoritesPage({
     return (
       <div className="wrap page">
 
-        <div>
-          <h1>My Favorites</h1>
+        <div className="page-head">
+          <h1>Địa điểm yêu thích</h1>
 
           <p className="muted">
-            Log in to view and save your favorite date spots.
+            Đăng nhập để xem và lưu những nơi hai bạn muốn đến.
           </p>
         </div>
 
         <div className="card empty">
 
-          <Illustration html={emptyArt} />
+          <Heart size={34} strokeWidth={1.5} aria-hidden="true" />
 
-          <h2>Log in to save places</h2>
+          <h2>Đăng nhập để lưu địa điểm</h2>
 
           <p className="muted">
-            Your favorites are saved to your GoTogether account.
+            Danh sách yêu thích được lưu vào tài khoản GoTogether của bạn.
           </p>
 
           <a className="btn" href="#login">
-            Log In
+            Đăng nhập
           </a>
 
         </div>
@@ -46,7 +45,7 @@ export default function FavoritesPage({
   return (
     <div className="wrap page">
 
-      <div>
+      <div className="page-head">
         <h1>Địa điểm yêu thích</h1>
 
         <p className="muted">
@@ -69,7 +68,7 @@ export default function FavoritesPage({
       ) : loading ? null : (
         <div className="card empty">
 
-          <Illustration html={emptyArt} />
+          <Heart size={34} strokeWidth={1.5} aria-hidden="true" />
 
           <h2>Bạn chưa lưu địa điểm nào</h2>
 

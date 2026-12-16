@@ -1,12 +1,8 @@
 import { useDateIdeas } from '../hooks/useCatalogue';
 import { categoryLabel, placeLabel } from '../data/places';
-
-const IDEA_TRANSLATIONS = {
-  'Slow Sunday in Saigon': ['Chủ nhật thong thả ở Sài Gòn', 'Một ngày nhẹ nhàng với cà phê, đạp xe ven sông và xem phim.'],
-  'Hanoi, hand in hand': ['Nắm tay nhau dạo Hà Nội', 'Cùng làm một món đồ nhỏ, rồi dùng bữa và ngắm sao.'],
-  'Misty Da Lat morning': ['Sớm mai Đà Lạt mờ sương', 'Thưởng thức cà phê thơm rồi dạo bước giữa rừng thông.'],
-  'Da Nang by the sea': ['Đêm biển Đà Nẵng', 'Thưởng thức hải sản gần bãi biển rồi ngắm thành phố từ vòng quay đêm.']
-};
+import { ideaText, ideaTitle } from '../utils/ideas';
+import { toUiPlace } from '../services/placeAdapter';
+import Cover from '../components/Cover';
 
 export default function DateIdeasPage({
   onSavePlan
@@ -16,7 +12,7 @@ export default function DateIdeasPage({
   return (
     <div className="wrap page">
 
-      <div>
+      <div className="page-head">
         <h1>Ý tưởng hẹn hò</h1>
 
         <p className="muted">
@@ -55,10 +51,10 @@ export default function DateIdeasPage({
             key={idea.id}
           >
 
-            <h2>{IDEA_TRANSLATIONS[idea.title]?.[0] || idea.title}</h2>
+            <h2>{ideaTitle(idea)}</h2>
 
             <p className="muted">
-              {IDEA_TRANSLATIONS[idea.title]?.[1] || idea.description}
+              {ideaText(idea)}
             </p>
 
             <ol className="plan">
@@ -68,15 +64,16 @@ export default function DateIdeasPage({
 
                   <time>{time}</time>
 
-                  <div>
-                    <a href={`#place-${place.id}`}>
-                      <b>{place.name}</b>
-                    </a>
+                  <a className="stop" href={`#place-${place.id}`}>
+                    <Cover place={toUiPlace(place)} className="cv-thumb" />
 
-                    <div className="muted">
-                      {categoryLabel(place.category)}, {placeLabel(place.area)}
-                    </div>
-                  </div>
+                    <span>
+                      <b>{place.name}</b>
+                      <small className="muted">
+                        {categoryLabel(place.category)}, {placeLabel(place.area)}
+                      </small>
+                    </span>
+                  </a>
 
                 </li>
               ))}

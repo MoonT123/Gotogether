@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 
-import { emptyArt } from '../utils/illustrations';
+import { ChevronLeft, ChevronRight, SearchX } from 'lucide-react';
 
-import Illustration from '../components/Illustration';
 import FilterSidebar from '../components/FilterSidebar';
 import PlaceGrid from '../components/PlaceGrid';
 
@@ -73,7 +72,7 @@ export default function ExplorePage({
   return (
     <div className="wrap page">
 
-      <div>
+      <div className="page-head">
         <h1>Khám phá địa điểm hẹn hò</h1>
 
         <p className="muted">
@@ -81,8 +80,8 @@ export default function ExplorePage({
         </p>
       </div>
 
-      <label>
-        Tìm kiếm
+      <label className="field search-field">
+        <span>Tìm kiếm</span>
 
         <input
           type="search"
@@ -107,7 +106,7 @@ export default function ExplorePage({
 
         <div className="results">
 
-          <div className="row">
+          <div className="results-bar">
 
             <b>
               {meta
@@ -154,14 +153,15 @@ export default function ExplorePage({
               />
 
               {totalPages > 1 && (
-                <div className="row" style={{ justifyContent: 'center', gap: 12, marginTop: 20 }}>
+                <nav className="pager" aria-label="Phân trang">
                   <button
                     type="button"
                     className="btn ghost sm"
                     disabled={page <= 1 || loading}
                     onClick={() => goToPage(page - 1)}
                   >
-                    ← Trang trước
+                    <ChevronLeft size={16} aria-hidden="true" />
+                    Trang trước
                   </button>
 
                   <span className="muted">
@@ -174,9 +174,10 @@ export default function ExplorePage({
                     disabled={page >= totalPages || loading}
                     onClick={() => goToPage(page + 1)}
                   >
-                    Trang sau →
+                    Trang sau
+                    <ChevronRight size={16} aria-hidden="true" />
                   </button>
-                </div>
+                </nav>
               )}
             </>
           ) : loading ? (
@@ -184,7 +185,7 @@ export default function ExplorePage({
           ) : (
             <div className="card empty">
 
-              <Illustration html={emptyArt} />
+              <SearchX size={34} strokeWidth={1.5} aria-hidden="true" />
 
               <h3>Chưa tìm thấy địa điểm phù hợp</h3>
 

@@ -26,7 +26,7 @@ export default function LovedPlaces(gridProps) {
       <div className="head">
         <div>
           <h2>Được yêu thích trên GoTogether</h2>
-          <p>Những địa điểm được người dùng GoTogether đánh giá cao.</p>
+          <p className="muted">Điểm cao nhất theo đánh giá của người dùng ứng dụng.</p>
         </div>
       </div>
 

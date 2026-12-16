@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { isValidEmail } from '../services/authService.js';
 import { forgotPassword, resetPassword } from '../services/api.js';
-import { scene, logo } from '../utils/illustrations.js';
-import Illustration from '../components/Illustration.jsx';
+import { Heart, MapPin, Sparkles } from 'lucide-react';
 
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
 
@@ -114,12 +113,22 @@ export default function LoginPage({ register, onLogin, onGoogleLogin, notify }) 
 
   return (
     <div className="auth">
-      <Illustration html={scene()} className="scene-holder" />
-      <div className="wrap">
+      <aside className="auth-aside">
+        <div>
+          <h2>Lưu nơi hai bạn thích, lên kế hoạch cho buổi hẹn tiếp theo.</h2>
+
+          <ul>
+            <li><Heart size={20} aria-hidden="true" />Lưu địa điểm yêu thích vào tài khoản</li>
+            <li><Sparkles size={20} aria-hidden="true" />Nhận gợi ý theo sở thích và vị trí</li>
+            <li><MapPin size={20} aria-hidden="true" />Chấm điểm và nhận xét sau mỗi buổi hẹn</li>
+          </ul>
+        </div>
+      </aside>
+
+      <div className="auth-main">
         <form className="card" onSubmit={mode === 'form' ? submit : mode === 'forgot' ? requestReset : completeReset} noValidate>
           <div className="center">
-            <span className="logo"><Illustration html={logo} />GoTogether</span>
-            <h2 style={{ fontSize: '1.4rem', marginTop: 6 }}>
+            <h2>
               {mode === 'forgot' ? 'Đặt lại mật khẩu' : mode === 'reset' ? 'Tạo mật khẩu mới' : register ? 'Bắt đầu một hành trình mới' : 'Chào mừng bạn đến với GoTogether!'}
             </h2>
             <p className="muted">
@@ -140,13 +149,15 @@ export default function LoginPage({ register, onLogin, onGoogleLogin, notify }) 
             </> : <button type="button" className="link" style={{ justifySelf: 'end', fontSize: 13 }} onClick={() => { setMode('forgot'); setResetEmail(form.email); setError(''); }}>Quên mật khẩu?</button>}
             <div className="err" role="alert">{error}</div>
             <button className="btn" disabled={busy}>{busy ? 'Vui lòng chờ…' : register ? 'Tạo tài khoản' : 'Đăng nhập'}</button>
-            <div className="center muted">{register ? 'hoặc đăng ký bằng' : 'hoặc tiếp tục bằng'}</div>
+            {(GOOGLE_CLIENT_ID || import.meta.env.DEV) && (
+              <div className="center muted">{register ? 'hoặc đăng ký bằng' : 'hoặc tiếp tục bằng'}</div>
+            )}
             {GOOGLE_CLIENT_ID ? (
               <div className="google-signin" aria-label="Tiếp tục bằng Google">
                 <div ref={googleButtonRef} />
                 {!googleReady && <p className="center muted" style={{ fontSize: 12 }}>Đang tải đăng nhập Google…</p>}
               </div>
-            ) : (
+            ) : import.meta.env.DEV && (
               <p className="center muted" style={{ fontSize: 12 }}>Chưa cấu hình đăng nhập Google. Hãy thêm OAuth Client ID vào client/.env và server/.env.</p>
             )}
             <p className="center">{register ? <>Đã có tài khoản? <a className="link" href="#login">Đăng nhập</a></> : <>Chưa có tài khoản? <a className="link" href="#register">Đăng ký</a></>}</p>
@@ -172,7 +183,6 @@ export default function LoginPage({ register, onLogin, onGoogleLogin, notify }) 
           <p className="center"><a className="link" href="#admin">Đăng nhập quản trị</a></p>
           <p className="center muted" style={{ fontSize: 12 }}>Mật khẩu được gửi an toàn đến máy chủ xác thực GoTogether và không lưu trong dữ liệu hồ sơ trên trình duyệt.</p>
         </form>
-        <span className="foot">Cùng nhau tạo nên những chuyến đi nhỏ đầy kỷ niệm. ♡</span>
       </div>
     </div>
   );

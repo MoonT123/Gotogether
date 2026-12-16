@@ -8,7 +8,7 @@ import {
 } from '../services/api';
 
 import { toUiPlace } from '../services/placeAdapter';
-import { CATS } from '../utils/illustrations';
+import { CATS } from '../utils/categories';
 
 const cache = new Map();
 

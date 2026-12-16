@@ -8,6 +8,7 @@ export function toUiPlace(p) {
     sourceId: p.sourceId ?? null,
     hidePrice: p.hidePrice ?? false,
     name: p.name,
+    image: p.imageUrl || null,
     cat: p.category,
     city: p.city,
     area: p.area,

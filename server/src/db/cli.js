@@ -4,6 +4,7 @@ import config from "../config/env.js";
 import { openDatabase } from "../config/db.js";
 import { migrate } from "./schema.js";
 import { seedIfEmpty, ensureAdmin } from "./seed.js";
+import { seedDemoReviewsIfMissing } from "./demoReviews.js";
 import { importCatalogue } from "./importCatalogue.js";
 
 const command = process.argv[2];
@@ -21,6 +22,10 @@ if (command === "reset" && config.databasePath !== ":memory:") {
 const db = openDatabase(config.databasePath);
 migrate(db);
 console.log(seedIfEmpty(db) ? "Sample data inserted." : "Sample data already present.");
+const demoReviewsInserted = seedDemoReviewsIfMissing(db);
+console.log(demoReviewsInserted
+  ? `${demoReviewsInserted} clearly labelled demo reviews inserted.`
+  : "Demo reviews already seeded, or no matching prototype places found.");
 if (command === "import-catalogue") {
   const file = process.argv[3];
   if (!file || !fs.existsSync(file)) {

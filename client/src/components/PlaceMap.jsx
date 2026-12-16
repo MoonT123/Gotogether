@@ -2,8 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { getRoute } from '../services/api';
 import { askPosition, hasPosition, lineBounds, routeSummary, stepDistance } from '../services/directions';
-import { mapSvg } from '../utils/illustrations';
-import Illustration from './Illustration';
+import { MapPinOff } from 'lucide-react';
 import '../styles/place-map.css';
 
 // Tilemap key công khai theo thiết kế (nằm trong URL của bản đồ). Services key thì chỉ backend giữ.
@@ -113,8 +112,9 @@ export default function PlaceMap({ place }) {
       <h3>Vị trí</h3>
 
       {mapState === 'off' ? (
-        <div className="map">
-          <Illustration html={mapSvg(place)} />
+        <div className="map-off">
+          <MapPinOff size={28} strokeWidth={1.5} aria-hidden="true" />
+          <span>Bản đồ chưa sẵn sàng</span>
         </div>
       ) : (
         <div ref={box} className="place-map" aria-label={`Bản đồ vị trí ${place.name}`} />
@@ -122,7 +122,7 @@ export default function PlaceMap({ place }) {
 
       {!located && <p className="muted">Chưa có vị trí chính xác của địa điểm này.</p>}
       {located && mapState === 'off' && (
-        <p className="muted">Bản đồ trực tuyến hiện không khả dụng, đang hiển thị hình minh họa.</p>
+        <p className="muted">Bản đồ trực tuyến hiện không khả dụng. Bạn vẫn có thể chỉ đường bằng Google Maps.</p>
       )}
 
       {located && (
