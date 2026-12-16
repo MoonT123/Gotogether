@@ -1,5 +1,5 @@
 import { art } from '../utils/illustrations';
-import { price, stars } from '../data/places';
+import { categoryLabel, placeLabel, price, stars } from '../data/places';
 import { motion, useReducedMotion } from 'framer-motion';
 
 import Illustration from './Illustration';
@@ -54,7 +54,7 @@ export default function PlaceCard({
           data-fav
           aria-pressed={isFavorite}
           aria-label={`${
-            isFavorite ? 'Remove' : 'Add'
+            isFavorite ? 'Bỏ' : 'Thêm'
           } ${place.name} to favorites`}
           onClick={() => onToggleFavorite(place.id)}
           whileTap={reduceMotion ? undefined : { scale: 0.86 }}
@@ -71,7 +71,7 @@ export default function PlaceCard({
       <div className="body">
 
         <span className="tag">
-          {place.cat}
+          {categoryLabel(place.cat)}
         </span>
 
         <h3>
@@ -81,8 +81,14 @@ export default function PlaceCard({
         </h3>
 
         <span className="muted">
-          📍 {place.area}, {place.city}
+          📍 {placeLabel(place.area)}, {placeLabel(place.city)}
         </span>
+
+        {place.distanceKm != null && (
+          <span className="distance">
+            Cách bạn {Number(place.distanceKm).toFixed(1)} km
+          </span>
+        )}
 
         <div className="row">
           {place.n > 0 && place.rating > 0 ? (
@@ -106,13 +112,15 @@ export default function PlaceCard({
             </span>
           ) : (
             <span className="muted">
-              No ratings yet
+              Chưa có đánh giá
             </span>
           )}
 
-          <span className="price">
-            {price(place)}
-          </span>
+          {!place.hidePrice && (
+            <span className="price">
+              {price(place)}
+            </span>
+          )}
         </div>
 
         <div className="actions">
@@ -121,7 +129,7 @@ export default function PlaceCard({
             className="btn sm"
             href={`#place-${place.id}`}
           >
-            View Details
+            Xem chi tiết
           </a>
 
           {mode === 'fav' && (
@@ -129,7 +137,7 @@ export default function PlaceCard({
               className="btn ghost sm"
               onClick={() => onToggleFavorite(place.id)}
             >
-              Remove from Favorites
+              Bỏ khỏi mục yêu thích
             </button>
           )}
 

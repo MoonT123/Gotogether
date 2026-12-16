@@ -14,14 +14,14 @@ export default function PrototypePage() {
 
       <div className="wrap">
 
-        <h1>GoTogether prototype</h1>
+        <h1>Bản thử nghiệm GoTogether</h1>
 
         <p>
-          Explore places and plan little adventures together.
+          Khám phá địa điểm và cùng nhau lên kế hoạch cho những chuyến đi thú vị.
         </p>
 
         <a className="btn" href="#home">
-          Back to Home
+          Về trang chủ
         </a>
 
       </div>

@@ -1,4 +1,12 @@
 import { useDateIdeas } from '../hooks/useCatalogue';
+import { categoryLabel, placeLabel } from '../data/places';
+
+const IDEA_TRANSLATIONS = {
+  'Slow Sunday in Saigon': ['Chủ nhật thong thả ở Sài Gòn', 'Một ngày nhẹ nhàng với cà phê, đạp xe ven sông và xem phim.'],
+  'Hanoi, hand in hand': ['Nắm tay nhau dạo Hà Nội', 'Cùng làm một món đồ nhỏ, rồi dùng bữa và ngắm sao.'],
+  'Misty Da Lat morning': ['Sớm mai Đà Lạt mờ sương', 'Thưởng thức cà phê thơm rồi dạo bước giữa rừng thông.'],
+  'Da Nang by the sea': ['Đêm biển Đà Nẵng', 'Thưởng thức hải sản gần bãi biển rồi ngắm thành phố từ vòng quay đêm.']
+};
 
 export default function DateIdeasPage({
   onSavePlan
@@ -9,32 +17,32 @@ export default function DateIdeasPage({
     <div className="wrap page">
 
       <div>
-        <h1>Date Ideas</h1>
+        <h1>Ý tưởng hẹn hò</h1>
 
         <p className="muted">
-          Ready-made plans. Save a whole one to your favorites.
+          Những kế hoạch có sẵn để bạn lưu lại và cùng nhau trải nghiệm.
         </p>
       </div>
 
-      {loading && <p className="muted">Loading date ideas…</p>}
+      {loading && <p className="muted">Đang tải ý tưởng hẹn hò…</p>}
 
       {error && (
         <div className="card empty">
-          <h3>Cannot load date ideas</h3>
+          <h3>Không thể tải ý tưởng hẹn hò</h3>
           <p className="muted">{error}</p>
         </div>
       )}
 
       {ideas && ideas.length === 0 && (
         <div className="card empty">
-          <h3>No date ideas yet</h3>
+          <h3>Chưa có ý tưởng hẹn hò</h3>
 
           <p className="muted">
-            Plans will appear here once they are added to the database.
+            Các kế hoạch mới sẽ xuất hiện tại đây khi được cập nhật.
           </p>
 
           <a className="btn" href="#explore">
-            Explore places
+            Khám phá địa điểm
           </a>
         </div>
       )}
@@ -47,10 +55,10 @@ export default function DateIdeasPage({
             key={idea.id}
           >
 
-            <h2>{idea.title}</h2>
+            <h2>{IDEA_TRANSLATIONS[idea.title]?.[0] || idea.title}</h2>
 
             <p className="muted">
-              {idea.description}
+              {IDEA_TRANSLATIONS[idea.title]?.[1] || idea.description}
             </p>
 
             <ol className="plan">
@@ -66,7 +74,7 @@ export default function DateIdeasPage({
                     </a>
 
                     <div className="muted">
-                      {place.category}, {place.area}
+                      {categoryLabel(place.category)}, {placeLabel(place.area)}
                     </div>
                   </div>
 
@@ -83,7 +91,7 @@ export default function DateIdeasPage({
                   onSavePlan(idea.stops.map((stop) => stop.place.id))
                 }
               >
-                Save this plan
+                Lưu kế hoạch này
               </button>
 
             </div>

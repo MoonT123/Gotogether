@@ -4,7 +4,7 @@ export default function Footer() {
     <footer>
       <div className="wrap">
         <span>
-          Made for little adventures, together. ♡
+          Cùng nhau tạo nên những chuyến đi nhỏ đầy kỷ niệm. ♡
         </span>
       </div>
     </footer>

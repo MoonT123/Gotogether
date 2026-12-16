@@ -9,16 +9,16 @@ export function Gallery({ place }) {
   const [selected, setSelected] = useState(0);
 
   const views = [
-    'Front view',
-    'Signature detail',
-    'In the evening',
-    'On the way there'
+    'Góc nhìn phía trước',
+    'Chi tiết đặc trưng',
+    'Khung cảnh buổi tối',
+    'Trên đường đến đây'
   ];
 
   return (
     <section className="card panel">
 
-      <h2>Photo gallery</h2>
+      <h2>Thư viện ảnh</h2>
 
       <div className="cover">
         <Illustration
@@ -43,7 +43,7 @@ export function Gallery({ place }) {
       </div>
 
       <p className="muted">
-        {views[selected]}. Select a picture to show it large.
+        {views[selected]}. Chọn ảnh để xem cỡ lớn.
       </p>
 
     </section>

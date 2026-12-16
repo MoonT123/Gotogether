@@ -6,7 +6,7 @@ export const RAW = [
     'District 1',
     4.8, 412, 45, 95,
     '07:30 – 22:30',
-    'A sunny corner café with window seats for two, egg coffee and honey cakes baked each morning.'
+    'Quán cà phê ngập nắng với chỗ ngồi bên cửa sổ dành cho hai người, cà phê trứng và bánh mật ong nướng mỗi sáng.'
   ],
   [
     'Lantern & Basil',
@@ -15,7 +15,7 @@ export const RAW = [
     'Hoan Kiem',
     4.7, 356, 150, 350,
     '11:00 – 22:00',
-    'Home-style northern dishes served under paper lanterns. Ask for the balcony table.'
+    'Món ăn miền Bắc đậm vị nhà làm, phục vụ dưới ánh đèn lồng giấy. Hãy thử bàn ngoài ban công.'
   ],
   [
     'Moonbeam Cinema',
@@ -24,7 +24,7 @@ export const RAW = [
     'District 3',
     4.6, 289, 90, 180,
     '09:00 – 00:00',
-    'A small cinema with couple sofas, classic romance nights and caramel popcorn.'
+    'Rạp chiếu phim nhỏ với ghế sofa đôi, đêm phim tình cảm kinh điển và bỏng caramel.'
   ],
   [
     'Cloud Nine Fun Park',
@@ -33,7 +33,7 @@ export const RAW = [
     'Hai Chau',
     4.5, 940, 200, 450,
     '15:00 – 22:30',
-    'Ferris wheel, carousel and prize stalls. The wheel is prettiest right after sunset.'
+    'Vòng quay khổng lồ, đu quay ngựa gỗ và các quầy trò chơi. Vòng quay đẹp nhất ngay sau hoàng hôn.'
   ],
   [
     'Pine Hill Picnic',
@@ -42,7 +42,7 @@ export const RAW = [
     'Ward 3',
     4.9, 198, 60, 150,
     '06:00 – 18:00',
-    'Rent a basket and a blanket, then settle under the pines with a view over the valley.'
+    'Thuê giỏ đồ ăn và tấm trải, rồi thư thả dưới rừng thông ngắm nhìn thung lũng.'
   ],
   [
     'Clay Together Studio',
@@ -51,7 +51,7 @@ export const RAW = [
     'Tay Ho',
     4.8, 167, 180, 320,
     '09:00 – 21:00',
-    'Shape two mugs side by side. The studio glazes them and has them ready in a week.'
+    'Cùng nhau nặn hai chiếc cốc. Xưởng sẽ tráng men và hoàn thiện trong vòng một tuần.'
   ],
   [
     'Little Tide Kitchen',
@@ -60,7 +60,7 @@ export const RAW = [
     'Son Tra',
     4.4, 221, 120, 280,
     '10:00 – 22:00',
-    'Fresh seafood a short walk from the beach, with open-air tables and a calm evening breeze.'
+    'Hải sản tươi ngon cách bãi biển vài phút đi bộ, với bàn ngoài trời và làn gió chiều dịu nhẹ.'
   ],
   [
     'Misty Morning Roastery',
@@ -69,7 +69,7 @@ export const RAW = [
     'Ward 1',
     4.7, 503, 35, 80,
     '06:30 – 21:00',
-    'Locally roasted beans, warm blankets on the terrace and fog rolling past at breakfast.'
+    'Cà phê rang tại địa phương, chăn ấm trên sân hiên và sương mờ lững lờ buổi sớm.'
   ],
   [
     'Riverside Bike Loop',
@@ -78,7 +78,7 @@ export const RAW = [
     'Thu Duc',
     4.3, 132, 0, 70,
     '05:30 – 19:00',
-    'An easy riverside route with tandem bikes for hire and sugarcane juice at the halfway point.'
+    'Đường đạp xe ven sông dễ đi, có xe đạp đôi cho thuê và nước mía ở điểm dừng giữa chặng.'
   ],
   [
     'Melody Box Lounge',
@@ -87,7 +87,7 @@ export const RAW = [
     'District 7',
     4.2, 275, 100, 250,
     '12:00 – 23:30',
-    'Private singing rooms for two, soft lights and a long list of duets.'
+    'Phòng hát riêng cho hai người, ánh đèn dịu và danh sách dài những bài song ca.'
   ],
   [
     'Starlight Rooftop Screen',
@@ -96,7 +96,7 @@ export const RAW = [
     'Ba Dinh',
     4.5, 144, 130, 220,
     '18:00 – 23:00',
-    'Open-air films on a rooftop with bean bags, blankets and hot ginger tea.'
+    'Xem phim ngoài trời trên sân thượng với ghế lười, chăn ấm và trà gừng nóng.'
   ],
   [
     'Sunflower Wonderland',
@@ -105,13 +105,14 @@ export const RAW = [
     'District 9',
     4.1, 612, 250, 600,
     '09:00 – 18:00',
-    'Gentle rides, flower gardens and plenty of photo corners for a full day out.'
+    'Trò chơi nhẹ nhàng, vườn hoa và nhiều góc chụp ảnh cho một ngày vui trọn vẹn.'
   ]
 ];
 
 export const PLACES = RAW.map(
   ([name, cat, city, area, rating, n, min, max, hours, desc], i) => ({
     id: i + 1,
+    hidePrice: true,
     name,
     cat,
     city,
@@ -122,7 +123,7 @@ export const PLACES = RAW.map(
     max,
     hours,
     desc,
-    addr: `${12 + i * 7} Sample Lane, ${area}, ${city}`
+    addr: `Đường mẫu ${12 + i * 7}, ${area}, ${city}`
   })
 );
 
@@ -131,11 +132,48 @@ export const CITIES = [
 ];
 
 export const PRICE_OPTIONS = [
-  { value: '', label: 'Any price' },
-  { value: 'low', label: 'Under 100k' },
-  { value: 'mid', label: '100k – 200k' },
-  { value: 'high', label: 'Over 200k' }
+  { value: '', label: 'Mọi mức giá' },
+  { value: 'low', label: 'Dưới 100 nghìn' },
+  { value: 'mid', label: '100 – 200 nghìn' },
+  { value: 'high', label: 'Trên 200 nghìn' }
 ];
+
+const CATEGORY_LABELS = {
+  'Coffee Shops': 'Quán cà phê',
+  Restaurants: 'Nhà hàng',
+  Cinemas: 'Rạp chiếu phim',
+  'Amusement Parks': 'Khu vui chơi',
+  'Outdoor Activities': 'Hoạt động ngoài trời',
+  Entertainment: 'Giải trí',
+  café: 'Quán cà phê',
+  restaurant: 'Nhà hàng',
+  park: 'Công viên',
+  museum: 'Bảo tàng',
+  bar: 'Quán bar'
+};
+
+export const categoryLabel = (category) => CATEGORY_LABELS[category] || category;
+
+const PLACE_LABELS = {
+  'Ho Chi Minh City': 'Thành phố Hồ Chí Minh',
+  Hanoi: 'Hà Nội',
+  'Da Nang': 'Đà Nẵng',
+  'Da Lat': 'Đà Lạt',
+  'District 1': 'Quận 1',
+  'District 3': 'Quận 3',
+  'District 7': 'Quận 7',
+  'District 9': 'Quận 9',
+  'Hoan Kiem': 'Hoàn Kiếm',
+  'Hai Chau': 'Hải Châu',
+  'Ward 1': 'Phường 1',
+  'Ward 3': 'Phường 3',
+  'Tay Ho': 'Tây Hồ',
+  'Son Tra': 'Sơn Trà',
+  'Thu Duc': 'Thủ Đức',
+  'Ba Dinh': 'Ba Đình'
+};
+
+export const placeLabel = (place) => PLACE_LABELS[place] || place;
 
 export const priceOk = (place, key) => {
   if (!key) return true;
@@ -153,8 +191,8 @@ export const priceOk = (place, key) => {
 
 export const price = (place) =>
   place.max
-    ? `${place.min ? place.min + 'k' : 'Free'} – ${place.max}k ₫`
-    : 'Price not listed';
+    ? `${place.min ? place.min + 'k' : 'Miễn phí'} – ${place.max}k ₫`
+    : 'Chưa cập nhật giá';
 
 export const stars = (rating) =>
   '★'.repeat(Math.round(rating)) +
@@ -162,21 +200,21 @@ export const stars = (rating) =>
 
 export const SAMPLE_REVIEWS = [
   [
-    'Sample guest A',
+    'Khách mẫu A',
     5,
-    'We stayed much longer than planned. Cozy and easy to talk.'
+    'Chúng tôi ở lại lâu hơn dự định. Không gian ấm cúng, rất dễ trò chuyện.'
   ],
   [
-    'Sample guest B',
+    'Khách mẫu B',
     4,
-    'Lovely atmosphere. Go early on weekends to get a good spot.'
+    'Không khí rất dễ chịu. Cuối tuần nên đến sớm để chọn được chỗ đẹp.'
   ]
 ];
 
 export const IDEAS = [
   [
-    'Slow Sunday in Saigon',
-    'A relaxed day with coffee, a river ride and a film.',
+    'Chủ nhật thong thả ở Sài Gòn',
+    'Một ngày nhẹ nhàng với cà phê, đạp xe ven sông và xem phim.',
     [
       ['09:00', 1],
       ['16:00', 9],
@@ -184,8 +222,8 @@ export const IDEAS = [
     ]
   ],
   [
-    'Hanoi, hand in hand',
-    'Make something together, then eat and watch the stars.',
+    'Nắm tay nhau dạo Hà Nội',
+    'Cùng làm một món đồ nhỏ, rồi dùng bữa và ngắm sao.',
     [
       ['14:00', 6],
       ['17:30', 2],
@@ -193,16 +231,16 @@ export const IDEAS = [
     ]
   ],
   [
-    'Misty Da Lat morning',
-    'Fresh coffee first, pine trees after.',
+    'Sớm mai Đà Lạt mờ sương',
+    'Thưởng thức cà phê thơm rồi dạo bước giữa rừng thông.',
     [
       ['07:30', 8],
       ['10:00', 5]
     ]
   ],
   [
-    'Da Nang by the sea',
-    'Seafood near the beach and a wheel ride at night.',
+    'Đêm biển Đà Nẵng',
+    'Thưởng thức hải sản gần bãi biển rồi ngắm thành phố từ vòng quay đêm.',
     [
       ['17:00', 7],
       ['19:30', 4]

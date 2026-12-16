@@ -16,12 +16,12 @@ export default function Header({
           GoTogether
         </a>
 
-        <nav aria-label="Main">
+        <nav aria-label="Điều hướng chính">
           {[
-            ['home', 'Home'],
-            ['explore', 'Explore'],
-            ['ideas', 'Date Ideas'],
-            ['favorites', 'Favorites']
+            ['home', 'Trang chủ'],
+            ['explore', 'Khám phá'],
+            ['ideas', 'Ý tưởng hẹn hò'],
+            ['favorites', 'Đã yêu thích']
           ].map(([route, label]) => (
             <a
               key={route}
@@ -49,7 +49,7 @@ export default function Header({
             <a
               className="user"
               href="#profile"
-              aria-label="My profile"
+              aria-label="Trang cá nhân"
             >
               <span className="avatar">
                 {user.photo ? (
@@ -65,7 +65,7 @@ export default function Header({
             </a>
           ) : (
             <a className="btn sm" href="#login">
-              Log In
+              Đăng nhập
             </a>
           )}
         </div>

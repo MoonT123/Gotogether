@@ -74,20 +74,19 @@ export default function ExplorePage({
     <div className="wrap page">
 
       <div>
-        <h1>Explore date spots</h1>
+        <h1>Khám phá địa điểm hẹn hò</h1>
 
         <p className="muted">
-          Search and filter to find a place
-          you will both love.
+          Tìm kiếm và lọc để chọn nơi cả hai cùng yêu thích.
         </p>
       </div>
 
       <label>
-        Search
+        Tìm kiếm
 
         <input
           type="search"
-          placeholder="Search by name, area or city"
+          placeholder="Tìm theo tên, khu vực hoặc thành phố"
           value={filters.q}
           onChange={(e) =>
             setFilters((current) => ({
@@ -112,12 +111,12 @@ export default function ExplorePage({
 
             <b>
               {meta
-                ? `${total.toLocaleString()} ${total === 1 ? 'place' : 'places'}`
-                : 'Loading…'}
+                ? `${total.toLocaleString()} địa điểm`
+                : 'Đang tải…'}
             </b>
 
             <select
-              aria-label="Sort by"
+              aria-label="Sắp xếp theo"
               value={filters.sort}
               onChange={(e) =>
                 setFilters((current) => ({
@@ -127,11 +126,11 @@ export default function ExplorePage({
               }
             >
               <option value="popular">
-                Sort by popularity
+                Độ phổ biến
               </option>
 
               <option value="rating">
-                Sort by rating
+                Điểm đánh giá
               </option>
             </select>
 
@@ -139,11 +138,10 @@ export default function ExplorePage({
 
           {error ? (
             <div className="card empty">
-              <h3>Cannot load places</h3>
+              <h3>Không thể tải địa điểm</h3>
 
               <p className="muted">
-                {error}. Make sure the backend is running
-                (npm run dev) and try again.
+                {error}. Hãy kiểm tra máy chủ rồi thử lại.
               </p>
             </div>
           ) : places.length ? (
@@ -163,11 +161,11 @@ export default function ExplorePage({
                     disabled={page <= 1 || loading}
                     onClick={() => goToPage(page - 1)}
                   >
-                    ← Previous
+                    ← Trang trước
                   </button>
 
                   <span className="muted">
-                    Page {page} of {totalPages}
+                    Trang {page}/{totalPages}
                   </span>
 
                   <button
@@ -176,22 +174,22 @@ export default function ExplorePage({
                     disabled={page >= totalPages || loading}
                     onClick={() => goToPage(page + 1)}
                   >
-                    Next →
+                    Trang sau →
                   </button>
                 </div>
               )}
             </>
           ) : loading ? (
-            <p className="muted">Loading places…</p>
+            <p className="muted">Đang tải địa điểm…</p>
           ) : (
             <div className="card empty">
 
               <Illustration html={emptyArt} />
 
-              <h3>No places match yet</h3>
+              <h3>Chưa tìm thấy địa điểm phù hợp</h3>
 
               <p className="muted">
-                Try a different name or clear some filters.
+                Hãy thử từ khóa khác hoặc xóa bớt bộ lọc.
               </p>
 
             </div>

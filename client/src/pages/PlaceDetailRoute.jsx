@@ -18,21 +18,21 @@ export default function PlaceDetailRoute({ id, isFavorite, ...props }) {
   return (
     <div className="wrap page">
       <a className="link" href="#explore">
-        ← Back to Explore
+        ← Quay lại khám phá
       </a>
 
       {loading ? (
-        <p className="muted">Loading place…</p>
+        <p className="muted">Đang tải địa điểm…</p>
       ) : (
         <div className="card empty">
-          <h2>Place not found</h2>
+          <h2>Không tìm thấy địa điểm</h2>
 
           <p className="muted">
-            {error || 'This place does not exist any more.'}
+            {error || 'Địa điểm này không còn tồn tại.'}
           </p>
 
           <a className="btn" href="#explore">
-            Explore places
+            Khám phá địa điểm
           </a>
         </div>
       )}

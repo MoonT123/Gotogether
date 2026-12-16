@@ -41,7 +41,7 @@ export default function DetailPage({
     e.preventDefault();
 
     if (!comment.trim()) {
-      setError('Write a few words before posting.');
+      setError('Hãy viết vài dòng trước khi đăng.');
       return;
     }
 
@@ -60,14 +60,14 @@ export default function DetailPage({
     setComment('');
     setError('');
 
-    notify('Review posted');
+    notify('Đã đăng đánh giá');
   }
 
   return (
     <div className="wrap page">
 
       <a className="link" href="#explore">
-        ← Back to Explore
+        ← Quay lại khám phá
       </a>
 
       <div className="cover">
@@ -98,8 +98,8 @@ export default function DetailPage({
 
           <span className="muted">
             {reviewCount > 0
-              ? `(${reviewCount} reviews)`
-              : 'No reviews yet'}
+              ? `(${reviewCount} lượt đánh giá)`
+              : 'Chưa có đánh giá'}
           </span>
         </p>
       </div>
@@ -109,15 +109,15 @@ export default function DetailPage({
         <div className="col">
 
           <section className="card panel">
-            <h2>About this place</h2>
-            <p>{place.desc || 'No description yet.'}</p>
+            <h2>Về địa điểm này</h2>
+            <p>{place.desc || 'Chưa có mô tả.'}</p>
           </section>
 
           <Gallery place={place} />
 
           <section className="card panel">
 
-            <h2>Reviews and comments</h2>
+            <h2>Đánh giá và nhận xét</h2>
 
             <form
               className="col"
@@ -126,7 +126,7 @@ export default function DetailPage({
             >
 
               <label>
-                Your rating
+                Đánh giá của bạn
 
                 <select
                   value={rating}
@@ -146,12 +146,12 @@ export default function DetailPage({
               </label>
 
               <label>
-                Your comment
+                Nhận xét của bạn
 
                 <textarea
                   rows="3"
                   maxLength="500"
-                  placeholder="How was your date here?"
+                  placeholder="Buổi hẹn của bạn ở đây thế nào?"
                   value={comment}
                   onChange={(e) =>
                     setComment(e.target.value)
@@ -165,7 +165,7 @@ export default function DetailPage({
 
               <div>
                 <button className="btn sm">
-                  Post review
+                  Đăng đánh giá
                 </button>
               </div>
 
@@ -207,23 +207,23 @@ export default function DetailPage({
             <dl>
 
               <div>
-                <dt>Address</dt>
+                <dt>Địa chỉ</dt>
                 <dd>{place.addr}</dd>
               </div>
 
               <div>
-                <dt>Opening hours</dt>
+                <dt>Giờ mở cửa</dt>
                 <dd>
-                  {hoursKnown ? `${place.hours}, daily` : place.hours}
+                  {hoursKnown ? `${place.hours}, hằng ngày` : place.hours}
                 </dd>
               </div>
 
               <div>
-                <dt>Price range</dt>
+                <dt>Khoảng giá</dt>
                 <dd>
                   {place.max
-                    ? `${price(place)} per person`
-                    : 'Not listed'}
+                    ? `${price(place)} mỗi người`
+                    : 'Chưa cập nhật'}
                 </dd>
               </div>
 
@@ -236,8 +236,8 @@ export default function DetailPage({
               }
             >
               {isFavorite
-                ? '♥ Saved to Favorites'
-                : '♡ Save to Favorites'}
+                ? '♥ Đã lưu yêu thích'
+                : '♡ Lưu vào yêu thích'}
             </button>
 
             <a
@@ -248,7 +248,7 @@ export default function DetailPage({
                 directionsTarget
               )}`}
             >
-              Open in Google Maps ↗
+              Mở bằng Google Maps ↗
             </a>
 
           </section>

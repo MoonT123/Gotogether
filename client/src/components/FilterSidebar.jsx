@@ -1,6 +1,7 @@
 import { PRICE_OPTIONS } from '../data/places';
 
 import { useCategories, useCities } from '../hooks/useCatalogue';
+import { categoryLabel, placeLabel } from '../data/places';
 
 export default function FilterSidebar({
   filters,
@@ -22,11 +23,11 @@ export default function FilterSidebar({
   return (
     <aside
       className="card filters"
-      aria-label="Filters"
+      aria-label="Bộ lọc"
     >
 
       <label>
-        Location
+        Khu vực
 
         <select
           value={filters.city}
@@ -37,18 +38,18 @@ export default function FilterSidebar({
             }))
           }
         >
-          <option value="">All locations</option>
+          <option value="">Tất cả khu vực</option>
 
           {cities.map((city) => (
-            <option key={city}>
-              {city}
+            <option key={city} value={city}>
+              {placeLabel(city)}
             </option>
           ))}
         </select>
       </label>
 
       <div>
-        <h3>Category</h3>
+        <h3>Danh mục</h3>
 
         <div className="chips">
           {categories.map(({ name: cat }) => (
@@ -59,14 +60,14 @@ export default function FilterSidebar({
               aria-pressed={filters.cats.includes(cat)}
               onClick={() => toggle(cat)}
             >
-              {cat}
+              {categoryLabel(cat)}
             </button>
           ))}
         </div>
       </div>
 
       <label>
-        Price per person
+        Giá mỗi người
 
         <select
           value={filters.price}
@@ -89,7 +90,7 @@ export default function FilterSidebar({
       </label>
 
       <label>
-        Rating
+        Đánh giá
 
         <select
           value={filters.rating}
@@ -101,10 +102,10 @@ export default function FilterSidebar({
           }
         >
           {[
-            [0, 'Any rating'],
-            [4, '4.0 and up'],
-            [4.5, '4.5 and up'],
-            [4.8, '4.8 and up']
+            [0, 'Mọi mức đánh giá'],
+            [4, 'Từ 4,0 sao'],
+            [4.5, 'Từ 4,5 sao'],
+            [4.8, 'Từ 4,8 sao']
           ].map(([value, label]) => (
             <option
               key={value}
@@ -121,7 +122,7 @@ export default function FilterSidebar({
         type="button"
         onClick={onClear}
       >
-        Clear filters
+        Xóa bộ lọc
       </button>
 
     </aside>

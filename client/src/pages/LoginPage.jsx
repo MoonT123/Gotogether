@@ -30,10 +30,10 @@ export default function LoginPage({ register, onLogin, onGoogleLogin, notify }) 
           setBusy(true); setError('');
           try {
             const user = await onGoogleLogin(credential);
-            notify(`Welcome, ${user.name}!`);
+            notify(`Chào mừng ${user.name}!`);
             window.location.hash = 'profile';
           } catch (err) {
-            setError(err.message || 'Google sign-in failed.');
+            setError(err.message || 'Không thể đăng nhập bằng Google.');
           } finally { setBusy(false); }
         }
       });
@@ -53,7 +53,7 @@ export default function LoginPage({ register, onLogin, onGoogleLogin, notify }) 
     };
     if (window.google?.accounts?.id) { initialize(); return; }
     const script = document.querySelector('script[data-google-identity]') || document.createElement('script');
-    script.src = 'https://accounts.google.com/gsi/client';
+    script.src = 'https://accounts.google.com/gsi/client?hl=vi';
     script.async = true; script.defer = true; script.dataset.googleIdentity = 'true';
     script.onload = initialize;
     if (!script.parentNode) document.head.appendChild(script);
@@ -63,10 +63,10 @@ export default function LoginPage({ register, onLogin, onGoogleLogin, notify }) 
 
   async function submit(e) {
     e.preventDefault(); setError('');
-    const message = register && !form.name.trim() ? 'Enter your full name.'
-      : !isValidEmail(form.email) ? 'Enter a valid email address.'
-      : form.password.length < 8 ? 'Use at least 8 characters for the password.'
-      : register && form.password !== form.confirm ? 'The two passwords do not match.' : '';
+    const message = register && !form.name.trim() ? 'Vui lòng nhập họ tên.'
+      : !isValidEmail(form.email) ? 'Vui lòng nhập địa chỉ email hợp lệ.'
+      : form.password.length < 8 ? 'Mật khẩu cần có ít nhất 8 ký tự.'
+      : register && form.password !== form.confirm ? 'Hai mật khẩu không khớp.' : '';
     if (message) { setError(message); return; }
     setBusy(true);
     try {
@@ -75,40 +75,40 @@ export default function LoginPage({ register, onLogin, onGoogleLogin, notify }) 
         confirmPassword: form.confirm, dateOfBirth: form.dob || undefined,
         gender: form.gender || undefined
       }, register);
-      notify(`${register ? 'Account created. Welcome' : 'Welcome'}, ${user.name}!`);
+      notify(`${register ? 'Tạo tài khoản thành công. Chào mừng' : 'Chào mừng'} ${user.name}!`);
       window.location.hash = 'profile';
     } catch (err) {
-      setError(err.message || 'Unable to sign in. Please try again.');
+      setError(err.message || 'Không thể đăng nhập. Vui lòng thử lại.');
     } finally { setBusy(false); }
   }
 
   async function requestReset(e) {
     e.preventDefault(); setError(''); setNotice('');
-    if (!isValidEmail(resetEmail)) { setError('Enter a valid email address.'); return; }
+    if (!isValidEmail(resetEmail)) { setError('Vui lòng nhập địa chỉ email hợp lệ.'); return; }
     setBusy(true);
     try {
       const result = await forgotPassword(resetEmail);
       const token = result?.data?.devResetToken;
       if (token) {
         setResetToken(token); setMode('reset');
-        setNotice('Development reset token generated. Copy it into the token field below.');
+        setNotice('Mã đặt lại mật khẩu thử nghiệm đã được tạo. Hãy sao chép mã vào ô bên dưới.');
       } else {
-        setNotice('The request was accepted. Production email delivery is not configured yet; a mail provider must be connected before users can receive reset links.');
+        setNotice('Yêu cầu đã được tiếp nhận. Hệ thống chưa cấu hình gửi email đặt lại mật khẩu.');
       }
-    } catch (err) { setError(err.message || 'Could not request a password reset.'); }
+    } catch (err) { setError(err.message || 'Không thể gửi yêu cầu đặt lại mật khẩu.'); }
     finally { setBusy(false); }
   }
 
   async function completeReset(e) {
     e.preventDefault(); setError('');
-    if (!resetToken.trim() || newPassword.length < 8) { setError('Enter a valid reset token and a password of at least 8 characters.'); return; }
+    if (!resetToken.trim() || newPassword.length < 8) { setError('Vui lòng nhập mã hợp lệ và mật khẩu có ít nhất 8 ký tự.'); return; }
     setBusy(true);
     try {
       await resetPassword(resetToken.trim(), newPassword);
       const user = await onLogin({ email: resetEmail, password: newPassword }, false);
-      notify(`Password reset successfully. Welcome, ${user.name}!`);
+      notify(`Đã đặt lại mật khẩu. Chào mừng ${user.name}!`);
       window.location.hash = 'profile';
-    } catch (err) { setError(err.message || 'Password reset failed.'); }
+    } catch (err) { setError(err.message || 'Đặt lại mật khẩu không thành công.'); }
     finally { setBusy(false); }
   }
 
@@ -120,59 +120,59 @@ export default function LoginPage({ register, onLogin, onGoogleLogin, notify }) 
           <div className="center">
             <span className="logo"><Illustration html={logo} />GoTogether</span>
             <h2 style={{ fontSize: '1.4rem', marginTop: 6 }}>
-              {mode === 'forgot' ? 'Reset your password' : mode === 'reset' ? 'Choose a new password' : register ? 'A little hello. A lovely beginning.' : 'Welcome to GoTogether!'}
+              {mode === 'forgot' ? 'Đặt lại mật khẩu' : mode === 'reset' ? 'Tạo mật khẩu mới' : register ? 'Bắt đầu một hành trình mới' : 'Chào mừng bạn đến với GoTogether!'}
             </h2>
             <p className="muted">
-              {mode === 'form' ? (register ? 'Make room for more wonderful moments.' : 'Your next lovely date starts here.') : 'We’ll help you get back to your account.'}
+              {mode === 'form' ? (register ? 'Mở ra thêm nhiều khoảnh khắc đáng nhớ.' : 'Buổi hẹn đáng nhớ tiếp theo bắt đầu từ đây.') : 'Chúng tôi sẽ giúp bạn truy cập lại tài khoản.'}
             </p>
           </div>
 
           {mode === 'form' && <>
-            {register && <label>Full Name<input name="name" value={form.name} onChange={change} placeholder="e.g. Linh Nguyễn" autoComplete="name" /></label>}
-            <label>Email<input name="email" type="email" value={form.email} onChange={change} placeholder="you@example.com" autoComplete="email" /></label>
-            <label>Password<input name="password" type="password" value={form.password} onChange={change} placeholder="At least 8 characters" autoComplete={register ? 'new-password' : 'current-password'} /></label>
+            {register && <label>Họ và tên<input name="name" value={form.name} onChange={change} placeholder="Ví dụ: Linh Nguyễn" autoComplete="name" /></label>}
+            <label>Email<input name="email" type="email" value={form.email} onChange={change} placeholder="ban@example.com" autoComplete="email" /></label>
+            <label>Mật khẩu<input name="password" type="password" value={form.password} onChange={change} placeholder="Ít nhất 8 ký tự" autoComplete={register ? 'new-password' : 'current-password'} /></label>
             {register ? <>
-              <label>Confirm Password<input name="confirm" type="password" value={form.confirm} onChange={change} placeholder="Re-enter your password" autoComplete="new-password" /></label>
+              <label>Xác nhận mật khẩu<input name="confirm" type="password" value={form.confirm} onChange={change} placeholder="Nhập lại mật khẩu" autoComplete="new-password" /></label>
               <div className="two">
-                <label>Date of Birth (optional)<input name="dob" type="date" value={form.dob} onChange={change} /></label>
-                <label>Gender (optional)<select name="gender" value={form.gender} onChange={change}><option>Prefer not to say</option><option>Female</option><option>Male</option><option>Other</option></select></label>
+                <label>Ngày sinh (không bắt buộc)<input name="dob" type="date" value={form.dob} onChange={change} /></label>
+                <label>Giới tính (không bắt buộc)<select name="gender" value={form.gender} onChange={change}><option value="Prefer not to say">Không muốn tiết lộ</option><option value="Female">Nữ</option><option value="Male">Nam</option><option value="Other">Khác</option></select></label>
               </div>
-            </> : <button type="button" className="link" style={{ justifySelf: 'end', fontSize: 13 }} onClick={() => { setMode('forgot'); setResetEmail(form.email); setError(''); }}>Forgot Password?</button>}
+            </> : <button type="button" className="link" style={{ justifySelf: 'end', fontSize: 13 }} onClick={() => { setMode('forgot'); setResetEmail(form.email); setError(''); }}>Quên mật khẩu?</button>}
             <div className="err" role="alert">{error}</div>
-            <button className="btn" disabled={busy}>{busy ? 'Please wait…' : register ? 'Create Account' : 'Log In'}</button>
-            <div className="center muted">{register ? 'or sign up with' : 'or continue with'}</div>
+            <button className="btn" disabled={busy}>{busy ? 'Vui lòng chờ…' : register ? 'Tạo tài khoản' : 'Đăng nhập'}</button>
+            <div className="center muted">{register ? 'hoặc đăng ký bằng' : 'hoặc tiếp tục bằng'}</div>
             {GOOGLE_CLIENT_ID ? (
-              <div className="google-signin" aria-label="Continue with Google">
+              <div className="google-signin" aria-label="Tiếp tục bằng Google">
                 <div ref={googleButtonRef} />
-                {!googleReady && <p className="center muted" style={{ fontSize: 12 }}>Loading Google sign-in…</p>}
+                {!googleReady && <p className="center muted" style={{ fontSize: 12 }}>Đang tải đăng nhập Google…</p>}
               </div>
             ) : (
-              <p className="center muted" style={{ fontSize: 12 }}>Google sign-in is not configured. Add the same OAuth Client ID to client/.env and server/.env.</p>
+              <p className="center muted" style={{ fontSize: 12 }}>Chưa cấu hình đăng nhập Google. Hãy thêm OAuth Client ID vào client/.env và server/.env.</p>
             )}
-            <p className="center">{register ? <>Already have an account? <a className="link" href="#login">Log In</a></> : <>Don’t have an account? <a className="link" href="#register">Sign Up</a></>}</p>
+            <p className="center">{register ? <>Đã có tài khoản? <a className="link" href="#login">Đăng nhập</a></> : <>Chưa có tài khoản? <a className="link" href="#register">Đăng ký</a></>}</p>
           </>}
 
           {mode === 'forgot' && <>
-            <label>Email<input type="email" value={resetEmail} onChange={(e) => setResetEmail(e.target.value)} placeholder="you@example.com" /></label>
+            <label>Email<input type="email" value={resetEmail} onChange={(e) => setResetEmail(e.target.value)} placeholder="ban@example.com" /></label>
             {notice && <p className="muted" role="status">{notice}</p>}
             <div className="err" role="alert">{error}</div>
-            <button className="btn" disabled={busy}>{busy ? 'Please wait…' : 'Send reset instructions'}</button>
-            <button type="button" className="btn ghost" onClick={() => { setMode('form'); setError(''); }}>Back to Login</button>
+            <button className="btn" disabled={busy}>{busy ? 'Vui lòng chờ…' : 'Gửi hướng dẫn đặt lại mật khẩu'}</button>
+            <button type="button" className="btn ghost" onClick={() => { setMode('form'); setError(''); }}>Quay lại đăng nhập</button>
           </>}
 
           {mode === 'reset' && <>
             {notice && <p className="muted" role="status">{notice}</p>}
-            <label>Reset Token<input value={resetToken} onChange={(e) => setResetToken(e.target.value)} autoComplete="one-time-code" /></label>
-            <label>New Password<input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} autoComplete="new-password" /></label>
+            <label>Mã đặt lại mật khẩu<input value={resetToken} onChange={(e) => setResetToken(e.target.value)} autoComplete="one-time-code" /></label>
+            <label>Mật khẩu mới<input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} autoComplete="new-password" /></label>
             <div className="err" role="alert">{error}</div>
-            <button className="btn" disabled={busy}>{busy ? 'Please wait…' : 'Reset Password'}</button>
-            <button type="button" className="btn ghost" onClick={() => { setMode('form'); setError(''); }}>Back to Login</button>
+            <button className="btn" disabled={busy}>{busy ? 'Vui lòng chờ…' : 'Đặt lại mật khẩu'}</button>
+            <button type="button" className="btn ghost" onClick={() => { setMode('form'); setError(''); }}>Quay lại đăng nhập</button>
           </>}
 
           <p className="center"><a className="link" href="#admin">Đăng nhập quản trị</a></p>
-          <p className="center muted" style={{ fontSize: 12 }}>Your password is sent securely to the GoTogether authentication server and is never stored in browser profile data.</p>
+          <p className="center muted" style={{ fontSize: 12 }}>Mật khẩu được gửi an toàn đến máy chủ xác thực GoTogether và không lưu trong dữ liệu hồ sơ trên trình duyệt.</p>
         </form>
-        <span className="foot">Made for little adventures, together. ♡</span>
+        <span className="foot">Cùng nhau tạo nên những chuyến đi nhỏ đầy kỷ niệm. ♡</span>
       </div>
     </div>
   );

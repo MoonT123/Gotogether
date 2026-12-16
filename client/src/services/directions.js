@@ -2,7 +2,7 @@
 
 export const hasPosition = (place) => place?.lat != null && place?.lng != null;
 
-export const routeSummary = ({ distanceKm, durationMin }) => `${distanceKm} km · ${durationMin} min by motorbike`;
+export const routeSummary = ({ distanceKm, durationMin }) => `${distanceKm} km · ${durationMin} phút đi xe máy`;
 
 export function stepDistance(metres) {
   if (!metres) return '';
@@ -20,16 +20,16 @@ export function lineBounds(line) {
 
 // Mã lỗi chuẩn của trình duyệt: https://developer.mozilla.org/docs/Web/API/GeolocationPositionError/code
 const POSITION_ERRORS = {
-  1: 'Please allow location access in your browser to get directions.',
-  2: 'We could not find your location. Please try again.',
-  3: 'Finding your location took too long. Please try again.'
+  1: 'Vui lòng cho phép truy cập vị trí để xem chỉ đường.',
+  2: 'Không tìm thấy vị trí của bạn. Vui lòng thử lại.',
+  3: 'Tìm vị trí mất quá nhiều thời gian. Vui lòng thử lại.'
 };
 
 /** Đổi Geolocation API (dạng callback) thành Promise. Trình duyệt chỉ cho phép trên https hoặc localhost. */
 export function askPosition(geolocation = globalThis.navigator?.geolocation) {
   return new Promise((resolve, reject) => {
     if (!geolocation) {
-      reject(new Error('Your browser does not support location.'));
+      reject(new Error('Trình duyệt của bạn không hỗ trợ định vị.'));
       return;
     }
     geolocation.getCurrentPosition(

@@ -4,8 +4,14 @@ import {
   art
 } from '../utils/illustrations';
 
+import { useState } from 'react';
+import { LocateFixed, Sparkles } from 'lucide-react';
+
 import { usePlaces } from '../hooks/usePlaces';
 import { useCategories } from '../hooks/useCatalogue';
+import { getRecommendations } from '../services/api';
+import { toUiPlace } from '../services/placeAdapter';
+import { categoryLabel, PLACES } from '../data/places';
 
 import Illustration from '../components/Illustration';
 import SearchBar from '../components/SearchBar';
@@ -20,6 +26,70 @@ export default function HomePage({
 }) {
   const reduceMotion = useReducedMotion();
   const { categories } = useCategories();
+  const [coordinates, setCoordinates] = useState({ lat: 10.7765, lng: 106.7009 });
+  const [locationLabel, setLocationLabel] = useState('TP. HCM');
+  const [venue, setVenue] = useState('');
+  const [preferences, setPreferences] = useState([]);
+  const [recommendations, setRecommendations] = useState(() => PLACES.slice(0, 6));
+  const [recommendationMeta, setRecommendationMeta] = useState({ source: 'demo' });
+  const [recommendationLoading, setRecommendationLoading] = useState(false);
+  const [recommendationError, setRecommendationError] = useState('');
+
+  const preferenceOptions = ['chay', 'lẩu', 'cà phê', 'view đẹp', 'yên tĩnh'];
+
+  function togglePreference(value) {
+    setPreferences((current) =>
+      current.includes(value)
+        ? current.filter((item) => item !== value)
+        : [...current, value]
+    );
+  }
+
+  function useMyLocation() {
+    if (!navigator.geolocation) {
+      setRecommendationError('Thiết bị không hỗ trợ định vị.');
+      return;
+    }
+
+    setRecommendationLoading(true);
+    setRecommendationError('');
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        setCoordinates({ lat: coords.latitude, lng: coords.longitude });
+        setLocationLabel('Vị trí của bạn');
+        setRecommendationLoading(false);
+      },
+      () => {
+        setRecommendationLoading(false);
+        setRecommendationError('Không thể truy cập vị trí. Bạn vẫn có thể dùng vị trí TP. HCM mặc định.');
+      },
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 300000 }
+    );
+  }
+
+  async function findRecommendations() {
+    setRecommendationLoading(true);
+    setRecommendationError('');
+
+    try {
+      const json = await getRecommendations({
+        lat: coordinates.lat,
+        lng: coordinates.lng,
+        radiusKm: 5,
+        k: 6,
+        preferences,
+        venue: venue || undefined
+      });
+      setRecommendations((json.data || []).map(toUiPlace));
+      setRecommendationMeta(json.meta);
+    } catch (error) {
+      setRecommendations(PLACES.slice(0, 6));
+      setRecommendationMeta({ source: 'demo' });
+      setRecommendationError(error.message || 'Không thể tải gợi ý lúc này.');
+    } finally {
+      setRecommendationLoading(false);
+    }
+  }
 
   // Popular places with a good rating (the database holds thousands, so show only a few).
   const { places: featured, loading: featuredLoading, error: featuredError } = usePlaces({
@@ -44,7 +114,7 @@ export default function HomePage({
             animate={reduceMotion ? undefined : { opacity: 1, y: 0 }}
             transition={{ duration: 0.68, ease: [0.22, 1, 0.36, 1] }}
           >
-            Make Every Date a Little Adventure!
+            Mỗi buổi hẹn là một chuyến phiêu lưu nhỏ!
           </motion.h1>
 
           <motion.p
@@ -52,8 +122,8 @@ export default function HomePage({
             animate={reduceMotion ? undefined : { opacity: 1, y: 0 }}
             transition={{ duration: 0.58, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
           >
-            Discover lovely places and create
-            unforgettable memories together.
+            Khám phá những địa điểm thú vị và cùng nhau
+            tạo nên kỷ niệm khó quên.
           </motion.p>
 
           <motion.div
@@ -70,16 +140,89 @@ export default function HomePage({
 
       <div className="wrap">
 
+        <section className="block ml-recommendations" aria-labelledby="ml-recommendations-title">
+          <div className="ml-recommendations-head">
+            <div>
+              <span className="ml-kicker"><Sparkles size={15} aria-hidden="true" /> Gợi ý từ AI</span>
+              <h2 id="ml-recommendations-title">CHỌN ĐỊA ĐIỂM CHO CẶP ĐÔI</h2>
+              <p>Chọn kiểu địa điểm và sở thích. Mô hình sẽ tìm quán phù hợp gần vị trí của bạn.</p>
+            </div>
+            <button className="btn ghost location-button" type="button" onClick={useMyLocation}>
+              <LocateFixed size={17} aria-hidden="true" />
+              {locationLabel}
+            </button>
+          </div>
+
+          <div className="ml-controls">
+            <label>
+              Loại địa điểm
+              <select value={venue} onChange={(event) => setVenue(event.target.value)}>
+                <option value="">Tất cả</option>
+                <option value="café">Cà phê</option>
+                <option value="restaurant">Nhà hàng</option>
+                <option value="park">Công viên</option>
+                <option value="museum">Bảo tàng</option>
+                <option value="bar">Quán bar</option>
+              </select>
+            </label>
+
+            <fieldset>
+              <legend>Sở thích</legend>
+              <div className="ml-preferences">
+                {preferenceOptions.map((option) => (
+                  <button
+                    type="button"
+                    key={option}
+                    className={preferences.includes(option) ? 'preference active' : 'preference'}
+                    aria-pressed={preferences.includes(option)}
+                    onClick={() => togglePreference(option)}
+                  >
+                    {option}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+
+            <button className="btn ml-submit" type="button" onClick={findRecommendations} disabled={recommendationLoading}>
+              <Sparkles size={17} aria-hidden="true" />
+              {recommendationLoading ? 'Đang tìm…' : 'Tìm gợi ý'}
+            </button>
+          </div>
+
+          {recommendationError && <div className="ml-error" role="alert">{recommendationError}</div>}
+
+          {recommendations.length > 0 && (
+            <div className="ml-results">
+              <div className="ml-results-meta">
+                <span>{recommendations.length} địa điểm phù hợp</span>
+                <span>
+                  {recommendationMeta?.source === 'ml'
+                    ? 'Đề xuất bởi mô hình ML'
+                    : recommendationMeta?.source === 'demo'
+                      ? 'Dữ liệu địa điểm mẫu'
+                      : 'Gợi ý dự phòng gần bạn'}
+                </span>
+              </div>
+              <PlaceGrid
+                places={recommendations}
+                favorites={favorites}
+                isFavorite={isFavorite}
+                onToggleFavorite={onToggleFavorite}
+              />
+            </div>
+          )}
+        </section>
+
         <section className="block">
 
           <div className="head">
             <div>
               <h2>
-                What are you in the mood for?
+                Hôm nay bạn muốn đi đâu?
               </h2>
 
               <p>
-                Pick a category to start planning.
+                Chọn một danh mục để bắt đầu lên kế hoạch.
               </p>
             </div>
           </div>
@@ -97,12 +240,12 @@ export default function HomePage({
                   html={`<svg viewBox="0 0 100 100" aria-hidden="true">${ICON[cat]}</svg>`}
                 />
 
-                <span>{cat}</span>
+                <span>{categoryLabel(cat)}</span>
 
                 <small>
                   {placeCount === null
-                    ? 'Explore'
-                    : `${placeCount.toLocaleString()} places`}
+                    ? 'Khám phá'
+                    : `${placeCount.toLocaleString()} địa điểm`}
                 </small>
               </button>
             ))}
@@ -115,15 +258,15 @@ export default function HomePage({
           <div className="head">
 
             <div>
-              <h2>Featured Places</h2>
+              <h2>Địa điểm nổi bật</h2>
 
               <p>
-                Highly rated spots for your next date.
+                Những địa điểm được đánh giá cao cho buổi hẹn tiếp theo.
               </p>
             </div>
 
             <a className="link" href="#explore">
-              See all places →
+              Xem tất cả địa điểm →
             </a>
 
           </div>
@@ -138,10 +281,10 @@ export default function HomePage({
           ) : (
             <p className="muted">
               {featuredLoading
-                ? 'Loading places…'
+                ? 'Đang tải địa điểm…'
                 : featuredError
-                  ? `Cannot load places: ${featuredError}.`
-                  : 'No places yet.'}
+                  ? `Không thể tải địa điểm: ${featuredError}.`
+                  : 'Chưa có địa điểm nào.'}
             </p>
           )}
 

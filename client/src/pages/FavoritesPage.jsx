@@ -16,14 +16,14 @@ export default function FavoritesPage({
     <div className="wrap page">
 
       <div>
-        <h1>My Favorites</h1>
+        <h1>Địa điểm yêu thích</h1>
 
         <p className="muted">
           {list.length
-            ? `${list.length} saved for your next dates.`
+            ? `Đã lưu ${list.length} địa điểm cho những buổi hẹn sắp tới.`
             : loading
-              ? 'Loading your favorites…'
-              : 'Your saved date spots live here.'}
+              ? 'Đang tải địa điểm yêu thích…'
+              : 'Những địa điểm bạn đã lưu sẽ xuất hiện ở đây.'}
         </p>
       </div>
 
@@ -40,14 +40,14 @@ export default function FavoritesPage({
 
           <Illustration html={emptyArt} />
 
-          <h2>No favorites yet</h2>
+          <h2>Bạn chưa lưu địa điểm nào</h2>
 
           <p className="muted">
-            Tap the heart on any place to save it for later.
+            Nhấn biểu tượng trái tim ở địa điểm bất kỳ để lưu lại.
           </p>
 
           <a className="btn" href="#explore">
-            Explore places
+            Khám phá địa điểm
           </a>
 
         </div>

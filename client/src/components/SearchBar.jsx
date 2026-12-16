@@ -1,4 +1,5 @@
 import { useCategories, useCities } from '../hooks/useCatalogue';
+import { categoryLabel, placeLabel } from '../data/places';
 
 export default function SearchBar({
   initial = {},
@@ -26,51 +27,51 @@ export default function SearchBar({
     >
 
       <label>
-        Place name
+        Tên địa điểm
 
         <input
           name="q"
-          placeholder="e.g. phở, cà phê"
+          placeholder="Ví dụ: phở, cà phê"
           defaultValue={initial.q || ''}
         />
       </label>
 
       <label>
-        Location
+        Khu vực
 
         <select
           name="city"
           defaultValue={initial.city || ''}
         >
-          <option value="">All locations</option>
+          <option value="">Tất cả khu vực</option>
 
           {cities.map((city) => (
-            <option key={city}>
-              {city}
+            <option key={city} value={city}>
+              {placeLabel(city)}
             </option>
           ))}
         </select>
       </label>
 
       <label>
-        Category
+        Danh mục
 
         <select
           name="cat"
           defaultValue={initial.cat || ''}
         >
-          <option value="">All categories</option>
+          <option value="">Tất cả danh mục</option>
 
           {categories.map(({ name }) => (
-            <option key={name}>
-              {name}
+            <option key={name} value={name}>
+              {categoryLabel(name)}
             </option>
           ))}
         </select>
       </label>
 
       <button className="btn">
-        Search
+        Tìm kiếm
       </button>
 
     </form>

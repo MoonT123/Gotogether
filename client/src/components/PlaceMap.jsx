@@ -110,31 +110,31 @@ export default function PlaceMap({ place }) {
 
   return (
     <section className="card panel">
-      <h3>Location</h3>
+      <h3>Vị trí</h3>
 
       {mapState === 'off' ? (
         <div className="map">
           <Illustration html={mapSvg(place)} />
         </div>
       ) : (
-        <div ref={box} className="place-map" aria-label={`Map showing ${place.name}`} />
+        <div ref={box} className="place-map" aria-label={`Bản đồ vị trí ${place.name}`} />
       )}
 
-      {!located && <p className="muted">No exact position for this place yet.</p>}
+      {!located && <p className="muted">Chưa có vị trí chính xác của địa điểm này.</p>}
       {located && mapState === 'off' && (
-        <p className="muted">The live map is unavailable, so this is an illustration.</p>
+        <p className="muted">Bản đồ trực tuyến hiện không khả dụng, đang hiển thị hình minh họa.</p>
       )}
 
       {located && (
         <button type="button" className="btn" onClick={showDirections} disabled={busy}>
-          {busy ? 'Finding your route…' : 'Directions by motorbike'}
+          {busy ? 'Đang tìm đường…' : 'Chỉ đường bằng xe máy'}
         </button>
       )}
 
       <div role="status">
         {error && (
           <p className="err">
-            {error.replace(/\.?$/, '.')} You can also use “Open in Google Maps”.
+            {error.replace(/\.?$/, '.')} Bạn cũng có thể mở bằng Google Maps.
           </p>
         )}
         {route && !error && <b>{routeSummary(route)}</b>}
@@ -142,7 +142,7 @@ export default function PlaceMap({ place }) {
 
       {route && !error && route.steps.length > 0 && (
         <details className="route-steps">
-          <summary>Turn-by-turn directions</summary>
+          <summary>Chỉ đường từng chặng</summary>
           <ol>
             {route.steps.map((step, index) => (
               <li key={index}>

@@ -5,6 +5,7 @@ export function toUiPlace(p) {
   return {
     id: p.id,
     sourceId: p.sourceId ?? null,
+    hidePrice: p.hidePrice ?? false,
     name: p.name,
     cat: p.category,
     city: p.city,
@@ -17,6 +18,7 @@ export function toUiPlace(p) {
     desc: p.description || '',
     addr: p.address || [p.area, p.city].filter(Boolean).join(', '),
     lat: p.lat ?? null,
-    lng: p.lng ?? null
+    lng: p.lng ?? null,
+    distanceKm: p.distanceKm ?? null
   };
 }

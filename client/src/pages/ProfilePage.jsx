@@ -29,12 +29,12 @@ export default function ProfilePage({
 
   async function save(e) {
     e.preventDefault();
-    if (!name.trim()) { setError('Enter your name.'); return; }
+    if (!name.trim()) { setError('Vui lòng nhập tên của bạn.'); return; }
     try {
       await onUpdate({ name: name.trim(), avatar: photo || null });
       setTab('');
-      notify('Profile saved');
-    } catch (err) { setError(err.message || 'Could not save your profile.'); }
+      notify('Đã lưu hồ sơ');
+    } catch (err) { setError(err.message || 'Không thể lưu hồ sơ.'); }
   }
 
   function upload(e) {
@@ -85,7 +85,7 @@ export default function ProfilePage({
   return (
     <div className="wrap page">
 
-      <h1>My Profile</h1>
+      <h1>Hồ sơ của tôi</h1>
 
       <div className="profile">
 
@@ -95,7 +95,7 @@ export default function ProfilePage({
 
             <span className="avatar">
               {photo ? (
-                <img src={photo} alt="Profile" />
+                <img src={photo} alt="Ảnh đại diện" />
               ) : (
                 user.name?.[0]?.toUpperCase()
               )}
@@ -117,28 +117,28 @@ export default function ProfilePage({
             className="btn"
             onClick={() => setTab('edit')}
           >
-            Edit Profile
+            Chỉnh sửa hồ sơ
           </button>
 
           <button
             className="btn ghost"
             onClick={() => setTab('pw')}
           >
-            Change Password
+            Đổi mật khẩu
           </button>
 
           <a
             className="btn ghost"
             href="#favorites"
           >
-            My Favorites
+            Địa điểm yêu thích
           </a>
 
           <button
             className="btn ghost"
             onClick={onLogout}
           >
-            Logout
+            Đăng xuất
           </button>
 
         </aside>
@@ -149,10 +149,10 @@ export default function ProfilePage({
             onSubmit={save}
           >
 
-            <h2>Edit Profile</h2>
+            <h2>Chỉnh sửa hồ sơ</h2>
 
             <label>
-              Full name
+              Họ và tên
 
               <input
                 value={name}
@@ -172,7 +172,7 @@ export default function ProfilePage({
             </label>
 
             <label>
-              Profile photo
+              Ảnh đại diện
 
               <input
                 type="file"
@@ -188,7 +188,7 @@ export default function ProfilePage({
             <div className="actions">
 
               <button className="btn">
-                Save changes
+                Lưu thay đổi
               </button>
 
               <button
@@ -196,7 +196,7 @@ export default function ProfilePage({
                 className="btn ghost"
                 onClick={() => setTab('')}
               >
-                Cancel
+                Hủy
               </button>
 
             </div>
@@ -209,27 +209,27 @@ export default function ProfilePage({
               e.preventDefault();
               setError('');
               if (newPassword.length < 8 || newPassword !== confirmPassword) {
-                setError('Use at least 8 characters and make sure the passwords match.');
+                setError('Mật khẩu cần có ít nhất 8 ký tự và hai mật khẩu phải khớp.');
                 return;
               }
               changePassword(currentPassword || undefined, newPassword)
-                .then(() => { setCurrentPassword(''); setNewPassword(''); setConfirmPassword(''); setTab(''); notify('Password changed successfully'); })
-                .catch((err) => setError(err.message || 'Could not change password.'));
+                .then(() => { setCurrentPassword(''); setNewPassword(''); setConfirmPassword(''); setTab(''); notify('Đã đổi mật khẩu'); })
+                .catch((err) => setError(err.message || 'Không thể đổi mật khẩu.'));
             }}
           >
 
-            <h2>Change Password</h2>
+            <h2>Đổi mật khẩu</h2>
 
-            <p className="muted">Your new password must contain at least 8 characters.</p>
-            <label>Current Password (required for password accounts)<input type="password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} autoComplete="current-password" /></label>
-            <label>New Password<input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} autoComplete="new-password" /></label>
-            <label>Confirm New Password<input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} autoComplete="new-password" /></label>
+            <p className="muted">Mật khẩu mới cần có ít nhất 8 ký tự.</p>
+            <label>Mật khẩu hiện tại (bắt buộc với tài khoản dùng mật khẩu)<input type="password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} autoComplete="current-password" /></label>
+            <label>Mật khẩu mới<input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} autoComplete="new-password" /></label>
+            <label>Xác nhận mật khẩu mới<input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} autoComplete="new-password" /></label>
             <div className="err" role="alert">{error}</div>
 
             <div className="actions">
 
               <button className="btn">
-                Update password
+                Cập nhật mật khẩu
               </button>
 
               <button
@@ -237,7 +237,7 @@ export default function ProfilePage({
                 className="btn ghost"
                 onClick={() => setTab('')}
               >
-                Cancel
+                Hủy
               </button>
 
             </div>
@@ -248,10 +248,10 @@ export default function ProfilePage({
 
             <div className="head">
 
-              <h2>My Favorites</h2>
+              <h2>Địa điểm yêu thích</h2>
 
               <a className="link" href="#favorites">
-                View all ({favorites.length}) →
+                Xem tất cả ({favorites.length}) →
               </a>
 
             </div>
@@ -267,14 +267,14 @@ export default function ProfilePage({
               <div className="card empty">
 
                 <p className="muted">
-                  Nothing saved yet.
+                  Chưa có địa điểm nào được lưu.
                 </p>
 
                 <a
                   className="btn sm"
                   href="#explore"
                 >
-                  Explore places
+                  Khám phá địa điểm
                 </a>
 
               </div>

@@ -55,16 +55,19 @@ export function useCities() {
 }
 
 export function useCategories() {
-  const { data, loading, error } = useAsync(
+  const { data, loading } = useAsync(
     () =>
       getCategories().then((json) =>
-        json.data.filter((c) => CATS.includes(c.name) && c.placeCount > 0)
+        CATS.map((name) => ({
+          name,
+          placeCount: json.data.find((category) => category.name === name)?.placeCount ?? 0
+        }))
       ),
     'categories',
     'categories'
   );
 
-  const categories = data || (error ? CATS.map((name) => ({ name, placeCount: null })) : []);
+  const categories = data || CATS.map((name) => ({ name, placeCount: null }));
   return { categories, loading };
 }
 

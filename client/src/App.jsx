@@ -77,7 +77,7 @@ export default function App() {
   }, [favorites]);
 
   if (authLoading) {
-    return <div className="wrap page center" role="status">Checking your session…</div>;
+    return <div className="wrap page center" role="status">Đang kiểm tra phiên đăng nhập…</div>;
   }
 
   // Search from Home page
@@ -103,7 +103,7 @@ export default function App() {
       ])
     ]);
 
-    notify('Plan saved to Favorites');
+    notify('Đã lưu kế hoạch vào mục yêu thích');
   };
 
   // Check whether the current route is a place detail
@@ -186,7 +186,7 @@ export default function App() {
             onLogout={async () => {
               await logout();
               window.location.hash = 'login';
-              notify('Logged out');
+              notify('Đã đăng xuất');
             }}
             favorites={favorites}
             isFavorite={isFavorite}

@@ -73,6 +73,19 @@ export const getRoute = (id, { lat, lng }) => request(`/places/${id}/route`, { p
 export const getCategories = () => request("/categories");
 export const getCities = () => request("/cities");
 
+// ML recommendations
+export const getRecommendations = ({ lat, lng, radiusKm = 3, k = 6, preferences = [], venue }) =>
+  request("/recommendations", {
+    params: {
+      lat,
+      lng,
+      radius_km: radiusKm,
+      k,
+      preferences: preferences.join(","),
+      venue,
+    },
+  });
+
 // Reviews
 export const getReviews = (placeId, params) => request(`/places/${placeId}/reviews`, { params });
 export const postReview = (placeId, rating, comment) => request(`/places/${placeId}/reviews`, { method: "POST", body: { rating, comment } });

@@ -3,20 +3,19 @@ export default function ApiStatusPage() {
   return (
     <div className="wrap page">
 
-      <h1>API Status</h1>
+      <h1>Trạng thái API</h1>
 
       <section className="card panel">
 
-        <h2>Demo mode</h2>
+        <h2>Chế độ dùng thử</h2>
 
         <p>
-          This version uses local sample data
-          and browser localStorage.
-          No remote API is connected.
+          Phiên bản này sử dụng dữ liệu mẫu lưu trên trình duyệt.
+          Chưa kết nối với API bên ngoài.
         </p>
 
         <span className="tag">
-          Local data available
+          Dữ liệu mẫu sẵn sàng
         </span>
 
       </section>
