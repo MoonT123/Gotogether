@@ -1,7 +1,6 @@
 import { useState } from 'react';
 
 import {
-  SAMPLE_REVIEWS,
   price,
   stars
 } from '../data/places';
@@ -11,57 +10,27 @@ import { art } from '../utils/illustrations';
 import Illustration from '../components/Illustration';
 import {Gallery} from '../components/Gallery';
 import PlaceMap from '../components/PlaceMap';
+import PlaceReviews from '../components/PlaceReviews';
 
 export default function DetailPage({
-  place,
+  place: loadedPlace,
   isFavorite,
   onToggleFavorite,
-  reviews,
-  setReviews,
   user,
   notify
 }) {
-  const mine = reviews[place.id] || [];
+  // Điểm mới do server trả về sau khi đăng, sửa hoặc xoá review.
+  const [summary, setSummary] = useState(null);
+  const place = summary
+    ? { ...loadedPlace, rating: summary.rating, n: summary.reviewCount }
+    : loadedPlace;
 
-  // Built-in demo places come with two sample reviews. Real catalogue places do not get invented ones.
-  const sampleReviews = place.sourceId ? [] : SAMPLE_REVIEWS;
-  const reviewCount = place.n + mine.length;
   const hoursKnown = /\d/.test(place.hours);
 
   const directionsTarget =
     place.lat != null && place.lng != null
       ? `${place.lat},${place.lng}`
       : `${place.addr}, Vietnam`;
-
-  const [rating, setRating] = useState(5);
-  const [comment, setComment] = useState('');
-  const [error, setError] = useState('');
-
-  function submit(e) {
-    e.preventDefault();
-
-    if (!comment.trim()) {
-      setError('Write a few words before posting.');
-      return;
-    }
-
-    setReviews((old) => ({
-      ...old,
-      [place.id]: [
-        [
-          user?.name || 'You',
-          rating,
-          comment.trim()
-        ],
-        ...(old[place.id] || [])
-      ]
-    }));
-
-    setComment('');
-    setError('');
-
-    notify('Review posted');
-  }
 
   return (
     <div className="wrap page">
@@ -97,8 +66,8 @@ export default function DetailPage({
           ) : null}
 
           <span className="muted">
-            {reviewCount > 0
-              ? `(${reviewCount} reviews)`
+            {place.n > 0
+              ? `(${place.n} reviews)`
               : 'No reviews yet'}
           </span>
         </p>
@@ -115,88 +84,12 @@ export default function DetailPage({
 
           <Gallery place={place} />
 
-          <section className="card panel">
-
-            <h2>Reviews and comments</h2>
-
-            <form
-              className="col"
-              onSubmit={submit}
-              style={{ gap: 10 }}
-            >
-
-              <label>
-                Your rating
-
-                <select
-                  value={rating}
-                  onChange={(e) =>
-                    setRating(Number(e.target.value))
-                  }
-                >
-                  {[5, 4, 3, 2, 1].map((number) => (
-                    <option
-                      key={number}
-                      value={number}
-                    >
-                      {'★'.repeat(number)} ({number})
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label>
-                Your comment
-
-                <textarea
-                  rows="3"
-                  maxLength="500"
-                  placeholder="How was your date here?"
-                  value={comment}
-                  onChange={(e) =>
-                    setComment(e.target.value)
-                  }
-                />
-              </label>
-
-              <div className="err">
-                {error}
-              </div>
-
-              <div>
-                <button className="btn sm">
-                  Post review
-                </button>
-              </div>
-
-            </form>
-
-            {[...mine, ...sampleReviews].map(
-              ([name, score, text], index) => (
-                <div
-                  className="review"
-                  key={`${name}-${index}`}
-                >
-                  <span className="avatar">
-                    {name[0]}
-                  </span>
-
-                  <div>
-                    <b>{name}</b>
-
-                    {' '}
-
-                    <span className="stars">
-                      {stars(score)}
-                    </span>
-
-                    <p>{text}</p>
-                  </div>
-                </div>
-              )
-            )}
-
-          </section>
+          <PlaceReviews
+            place={place}
+            user={user}
+            notify={notify}
+            onSummary={setSummary}
+          />
 
         </div>
 
@@ -232,7 +125,7 @@ export default function DetailPage({
             <button
               className="btn"
               onClick={() =>
-                onToggleFavorite(place.id)
+                onToggleFavorite(place)
               }
             >
               {isFavorite

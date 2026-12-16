@@ -56,7 +56,7 @@ export default function PlaceCard({
           aria-label={`${
             isFavorite ? 'Remove' : 'Add'
           } ${place.name} to favorites`}
-          onClick={() => onToggleFavorite(place.id)}
+          onClick={() => onToggleFavorite(place)}
           whileTap={reduceMotion ? undefined : { scale: 0.86 }}
         >
           <svg
@@ -127,7 +127,7 @@ export default function PlaceCard({
           {mode === 'fav' && (
             <button
               className="btn ghost sm"
-              onClick={() => onToggleFavorite(place.id)}
+              onClick={() => onToggleFavorite(place)}
             >
               Remove from Favorites
             </button>

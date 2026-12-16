@@ -80,7 +80,7 @@ export default function DateIdeasPage({
               <button
                 className="btn sm"
                 onClick={() =>
-                  onSavePlan(idea.stops.map((stop) => stop.place.id))
+                  onSavePlan(idea.id)
                 }
               >
                 Save this plan

@@ -1,14 +1,13 @@
 import { useState } from 'react';
 import { changePassword } from '../services/api.js';
 
-import { usePlacesByIds } from '../hooks/useCatalogue';
-
 import PlaceGrid from '../components/PlaceGrid';
 
 export default function ProfilePage({
   user,
   onUpdate,
   onLogout,
+  favoritePlaces,
   favorites,
   isFavorite,
   onToggleFavorite,
@@ -25,7 +24,7 @@ export default function ProfilePage({
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
 
-  const { places: list } = usePlacesByIds(favorites.slice(0, 3));
+  const list = favoritePlaces.slice(0, 3);
 
   async function save(e) {
     e.preventDefault();

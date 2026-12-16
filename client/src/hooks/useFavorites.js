@@ -1,39 +1,68 @@
-import { useState, useCallback } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import {
-  getFavorites,
-  setFavorites
+  addFavoritePlace,
+  fetchFavorites,
+  removeFavoritePlace
 } from '../services/favoritesService.js';
 
-export default function useFavorites() {
-  const [favorites, setFavoritesState] = useState(() => getFavorites());
+/** Favorite của tài khoản đang đăng nhập. Khách (user = null) luôn có danh sách rỗng. */
+export default function useFavorites(user) {
+  const userId = user?.role === 'user' ? user.id : null;
 
-  const updateFavorites = useCallback((updatedFavorites) => {
-    setFavorites(updatedFavorites);
-    setFavoritesState(updatedFavorites);
-  }, []);
+  const [favoritePlaces, setFavoritePlaces] = useState([]);
+  const [loading, setLoading] = useState(false);
 
-  const toggleFavorite = useCallback((placeId) => {
-    setFavoritesState((current) => {
-      const exists = current.includes(placeId);
+  // Người dùng có thể đăng xuất khi request chưa xong; kết quả của tài khoản cũ phải bị bỏ.
+  const currentUserId = useRef(userId);
+  currentUserId.current = userId;
 
-      const updated = exists
-        ? current.filter((id) => id !== placeId)
-        : [...current, placeId];
+  const refreshFavorites = useCallback(async () => {
+    if (userId === null) {
+      setFavoritePlaces([]);
+      return;
+    }
+    setLoading(true);
+    try {
+      const places = await fetchFavorites();
+      if (currentUserId.current === userId) setFavoritePlaces(places);
+    } finally {
+      if (currentUserId.current === userId) setLoading(false);
+    }
+  }, [userId]);
 
-      setFavorites(updated);
-      return updated;
-    });
-  }, []);
+  useEffect(() => {
+    setFavoritePlaces([]);
+    setLoading(false);
+    refreshFavorites().catch(() => {});
+  }, [refreshFavorites]);
 
   const isFavorite = useCallback(
-    (placeId) => favorites.includes(placeId),
-    [favorites]
+    (placeId) => favoritePlaces.some((place) => place.id === placeId),
+    [favoritePlaces]
   );
 
+  // Đổi trên màn hình trước cho nhanh; nếu server từ chối thì tải lại danh sách đúng.
+  const toggleFavorite = useCallback(async (place) => {
+    const exists = isFavorite(place.id);
+    setFavoritePlaces((current) =>
+      exists
+        ? current.filter((item) => item.id !== place.id)
+        : [place, ...current.filter((item) => item.id !== place.id)]
+    );
+    try {
+      await (exists ? removeFavoritePlace(place.id) : addFavoritePlace(place.id));
+    } catch (error) {
+      await refreshFavorites().catch(() => {});
+      throw error;
+    }
+  }, [isFavorite, refreshFavorites]);
+
   return {
-    favorites,
-    setFavorites: updateFavorites,
+    favorites: favoritePlaces.map((place) => place.id),
+    favoritePlaces,
+    loading,
+    refreshFavorites,
     toggleFavorite,
     isFavorite
   };

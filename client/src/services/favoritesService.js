@@ -1,32 +1,12 @@
-import {
-  readStorage,
-  writeStorage
-} from './storageService.js';
+import { addFavorite, getFavorites, removeFavorite } from './api.js';
+import { toUiPlace } from './placeAdapter.js';
 
-const FAVORITES_KEY = 'favorites_v2';
-
-export function getFavorites() {
-  return readStorage(FAVORITES_KEY, []);
+// Favorite nằm trong tài khoản (database), nên đăng nhập ở máy khác vẫn thấy.
+export async function fetchFavorites(limit = 100) {
+  const { data } = await getFavorites({ limit });
+  return data.map(toUiPlace);
 }
 
-export function setFavorites(favorites) {
-  writeStorage(FAVORITES_KEY, favorites);
-}
+export const addFavoritePlace = (placeId) => addFavorite(placeId);
 
-export function toggleFavorite(placeId) {
-  const favorites = getFavorites();
-
-  const exists = favorites.includes(placeId);
-
-  const updatedFavorites = exists
-    ? favorites.filter((id) => id !== placeId)
-    : [...favorites, placeId];
-
-  setFavorites(updatedFavorites);
-
-  return updatedFavorites;
-}
-
-export function isFavorite(placeId) {
-  return getFavorites().includes(placeId);
-}
+export const removeFavoritePlace = (placeId) => removeFavorite(placeId);
