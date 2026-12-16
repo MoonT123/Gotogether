@@ -1,4 +1,4 @@
-const API_BASE = import.meta.env?.VITE_API_URL ?? "/api";
+const API_BASE = (import.meta.env?.VITE_API_URL?.trim() || "/api").replace(/\/+$/, "");
 const TOKEN_KEY = "gt_token";
 
 export const getToken = () => localStorage.getItem(TOKEN_KEY);
@@ -17,17 +17,43 @@ export async function request(path, { method = "GET", body, params } = {}) {
     ? "?" + new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== "")).toString()
     : "";
   const token = getToken();
-  const response = await fetch(`${API_BASE}${path}${query}`, {
-    method,
-    headers: {
-      ...(body !== undefined && { "Content-Type": "application/json" }),
-      ...(token && { Authorization: `Bearer ${token}` }),
-    },
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
+  let response;
+  try {
+    response = await fetch(`${API_BASE}${path}${query}`, {
+      method,
+      headers: {
+        ...(body !== undefined && { "Content-Type": "application/json" }),
+        ...(token && { Authorization: `Bearer ${token}` }),
+      },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+  } catch (error) {
+    throw new ApiError(
+      "Không kết nối được máy chủ API. Hãy chạy máy chủ bằng lệnh npm run dev rồi thử lại.",
+      0,
+      error
+    );
+  }
+
   if (response.status === 204) return null;
-  const json = await response.json().catch(() => null);
-  if (!response.ok) throw new ApiError(json?.message || "API request failed", response.status, json?.errors);
+  let json;
+  try {
+    json = await response.json();
+  } catch (error) {
+    const message = response.ok
+      ? "Máy chủ API trả về dữ liệu không hợp lệ."
+      : `API trả về phản hồi không hợp lệ (HTTP ${response.status}). Hãy kiểm tra máy chủ backend rồi thử lại.`;
+    throw new ApiError(message, response.status, error);
+  }
+  if (!response.ok) {
+    const message = (json?.message === "Internal server error" && typeof json?.detail === "string"
+      ? json.detail
+      : json?.message)
+      || (typeof json?.detail === "string" ? json.detail : null)
+      || json?.error
+      || `Yêu cầu API thất bại (HTTP ${response.status}).`;
+    throw new ApiError(message, response.status, json?.errors || json?.detail);
+  }
   return json; // { success, data, meta? }
 }
 

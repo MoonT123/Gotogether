@@ -20,8 +20,8 @@ export default function SimilarPlaces({ placeId, ...gridProps }) {
     <section className="block">
       <div className="head">
         <div>
-          <h2>Similar places</h2>
-          <p>Picked by our recommendation model, within 10 km.</p>
+          <h2>Địa điểm tương tự</h2>
+          <p>Gợi ý phù hợp trong phạm vi 10 km.</p>
         </div>
       </div>
 

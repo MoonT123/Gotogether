@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import {
+  categoryLabel,
   price,
   stars
 } from '../data/places';
@@ -34,36 +35,6 @@ export default function DetailPage({
       ? `${place.lat},${place.lng}`
       : `${place.addr}, Vietnam`;
 
-  const [rating, setRating] = useState(5);
-  const [comment, setComment] = useState('');
-  const [error, setError] = useState('');
-
-  function submit(e) {
-    e.preventDefault();
-
-    if (!comment.trim()) {
-      setError('Hãy viết vài dòng trước khi đăng.');
-      return;
-    }
-
-    setReviews((old) => ({
-      ...old,
-      [place.id]: [
-        [
-          user?.name || 'You',
-          rating,
-          comment.trim()
-        ],
-        ...(old[place.id] || [])
-      ]
-    }));
-
-    setComment('');
-    setError('');
-
-    notify('Đã đăng đánh giá');
-  }
-
   return (
     <div className="wrap page">
 
@@ -77,7 +48,7 @@ export default function DetailPage({
 
       <div>
         <span className="tag">
-          {place.cat}
+          {categoryLabel(place.cat)}
         </span>
 
         <h1>{place.name}</h1>
@@ -98,8 +69,8 @@ export default function DetailPage({
           ) : null}
 
           <span className="muted">
-            {reviewCount > 0
-              ? `(${reviewCount} lượt đánh giá)`
+            {place.n > 0
+              ? `(${place.n} lượt đánh giá)`
               : 'Chưa có đánh giá'}
           </span>
         </p>
@@ -116,88 +87,12 @@ export default function DetailPage({
 
           <Gallery place={place} />
 
-          <section className="card panel">
-
-            <h2>Đánh giá và nhận xét</h2>
-
-            <form
-              className="col"
-              onSubmit={submit}
-              style={{ gap: 10 }}
-            >
-
-              <label>
-                Đánh giá của bạn
-
-                <select
-                  value={rating}
-                  onChange={(e) =>
-                    setRating(Number(e.target.value))
-                  }
-                >
-                  {[5, 4, 3, 2, 1].map((number) => (
-                    <option
-                      key={number}
-                      value={number}
-                    >
-                      {'★'.repeat(number)} ({number})
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label>
-                Nhận xét của bạn
-
-                <textarea
-                  rows="3"
-                  maxLength="500"
-                  placeholder="Buổi hẹn của bạn ở đây thế nào?"
-                  value={comment}
-                  onChange={(e) =>
-                    setComment(e.target.value)
-                  }
-                />
-              </label>
-
-              <div className="err">
-                {error}
-              </div>
-
-              <div>
-                <button className="btn sm">
-                  Đăng đánh giá
-                </button>
-              </div>
-
-            </form>
-
-            {[...mine, ...sampleReviews].map(
-              ([name, score, text], index) => (
-                <div
-                  className="review"
-                  key={`${name}-${index}`}
-                >
-                  <span className="avatar">
-                    {name[0]}
-                  </span>
-
-                  <div>
-                    <b>{name}</b>
-
-                    {' '}
-
-                    <span className="stars">
-                      {stars(score)}
-                    </span>
-
-                    <p>{text}</p>
-                  </div>
-                </div>
-              )
-            )}
-
-          </section>
+          <PlaceReviews
+            place={place}
+            user={user}
+            notify={notify}
+            onSummary={setSummary}
+          />
 
         </div>
 

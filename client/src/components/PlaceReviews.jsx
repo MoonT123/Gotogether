@@ -46,7 +46,7 @@ export default function PlaceReviews({ place, user, notify, onSummary }) {
     setLoadError('');
     getReviews(place.id, { page: 1, limit: 50 })
       .then((json) => { if (!cancelled) setReviews(json.data); })
-      .catch((err) => { if (!cancelled) setLoadError(err.message || 'Unable to load reviews.'); })
+      .catch((err) => { if (!cancelled) setLoadError(err.message || 'Không thể tải đánh giá.'); })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
   }, [place.id]);
@@ -62,7 +62,7 @@ export default function PlaceReviews({ place, user, notify, onSummary }) {
     e.preventDefault();
 
     if (!comment.trim()) {
-      setError('Write a few words before posting.');
+      setError('Hãy viết vài dòng trước khi đăng.');
       return;
     }
 
@@ -80,10 +80,10 @@ export default function PlaceReviews({ place, user, notify, onSummary }) {
           : [data.review, ...current]
       );
       onSummary(data.place);
-      notify(editingId ? 'Review updated' : 'Review posted');
+      notify(editingId ? 'Đã cập nhật đánh giá' : 'Đã đăng đánh giá');
       resetForm();
     } catch (err) {
-      setError(err.status === 401 ? 'Please log in again to post your review.' : err.message || 'Unable to save review.');
+      setError(err.status === 401 ? 'Vui lòng đăng nhập lại để gửi đánh giá.' : err.message || 'Không thể lưu đánh giá.');
     } finally {
       writes.current += 1;
       setSaving(false);
@@ -98,16 +98,16 @@ export default function PlaceReviews({ place, user, notify, onSummary }) {
   }
 
   async function remove(review) {
-    if (!window.confirm('Delete this review?')) return;
+    if (!window.confirm('Bạn có chắc muốn xóa đánh giá này không?')) return;
     writes.current += 1;
     try {
       const { data } = await deleteReview(review.id);
       setReviews((current) => current.filter((item) => item.id !== review.id));
       onSummary(data.place);
       if (editingId === review.id) resetForm();
-      notify('Review deleted');
+      notify('Đã xóa đánh giá');
     } catch (err) {
-      notify(err.message || 'Unable to delete review');
+      notify(err.message || 'Không thể xóa đánh giá.');
     } finally {
       writes.current += 1;
     }
@@ -118,11 +118,11 @@ export default function PlaceReviews({ place, user, notify, onSummary }) {
   return (
     <section className="card panel">
 
-      <h2>Reviews and comments</h2>
+      <h2>Đánh giá và nhận xét</h2>
 
       {!user && (
         <p className="muted">
-          <a className="link" href="#login">Log in</a> to leave a rating or comment.
+          <a className="link" href="#login">Đăng nhập</a> để gửi đánh giá hoặc nhận xét.
         </p>
       )}
 
@@ -130,7 +130,7 @@ export default function PlaceReviews({ place, user, notify, onSummary }) {
         <form className="col" onSubmit={submit} style={{ gap: 10 }}>
 
           <label>
-            Your rating
+            Đánh giá của bạn
 
             <select value={rating} onChange={(e) => setRating(Number(e.target.value))}>
               {[5, 4, 3, 2, 1].map((number) => (
@@ -142,12 +142,12 @@ export default function PlaceReviews({ place, user, notify, onSummary }) {
           </label>
 
           <label>
-            Your comment
+            Nhận xét của bạn
 
             <textarea
               rows="3"
               maxLength="500"
-              placeholder="How was your date here?"
+              placeholder="Buổi hẹn của bạn ở đây thế nào?"
               value={comment}
               onChange={(e) => setComment(e.target.value)}
             />
@@ -157,14 +157,14 @@ export default function PlaceReviews({ place, user, notify, onSummary }) {
 
           <div>
             <button className="btn sm" disabled={saving}>
-              {saving ? 'Saving…' : editingId ? 'Update review' : 'Post review'}
+              {saving ? 'Đang lưu…' : editingId ? 'Cập nhật đánh giá' : 'Đăng đánh giá'}
             </button>
 
             {editingId !== null && (
               <>
                 {' '}
                 <button type="button" className="btn ghost sm" onClick={resetForm}>
-                  Cancel
+                  Hủy
                 </button>
               </>
             )}
@@ -173,7 +173,7 @@ export default function PlaceReviews({ place, user, notify, onSummary }) {
         </form>
       )}
 
-      {loading && <p className="muted">Loading reviews…</p>}
+      {loading && <p className="muted">Đang tải đánh giá…</p>}
       {loadError && <p className="err">{loadError}</p>}
 
       {reviews.map((review) => {
@@ -204,13 +204,13 @@ export default function PlaceReviews({ place, user, notify, onSummary }) {
                   {isMine && (
                     <>
                       <button type="button" className="btn ghost sm" onClick={() => startEdit(review)}>
-                        Edit
+                        Chỉnh sửa
                       </button>
                       {' '}
                     </>
                   )}
                   <button type="button" className="btn ghost sm" onClick={() => remove(review)}>
-                    Delete
+                    Xóa
                   </button>
                 </div>
               )}
@@ -222,10 +222,10 @@ export default function PlaceReviews({ place, user, notify, onSummary }) {
 
       {!loading && !loadError && !reviews.length && (
         <p className="muted">
-          No GoTogether reviews yet.
+          Chưa có đánh giá GoTogether nào.
           {place.sourceId && place.n > 0
-            ? ' The rating above comes from Google Maps.'
-            : ' Be the first to share your experience!'}
+            ? ' Điểm đánh giá phía trên được lấy từ Google Maps.'
+            : ' Hãy là người đầu tiên chia sẻ trải nghiệm!'}
         </p>
       )}
 
