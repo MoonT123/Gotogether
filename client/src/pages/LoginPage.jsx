@@ -44,7 +44,7 @@ export default function LoginPage({ register, onLogin, onGoogleLogin, notify }) 
           size: 'large',
           text: 'continue_with',
           shape: 'rectangular',
-          width: 320,
+          width: Math.min(320, googleButtonRef.current.parentElement.clientWidth), // vừa màn hình điện thoại
           logo_alignment: 'left'
         });
       }
