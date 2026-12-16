@@ -90,7 +90,7 @@ export default function App() {
 
   // Khách không có favorite: mời đăng nhập thay vì lưu tạm trong trình duyệt.
   const askToLogIn = () => {
-    notify('Log in to save favorites');
+    notify('Đăng nhập để lưu mục yêu thích');
     window.location.hash = 'login';
   };
 

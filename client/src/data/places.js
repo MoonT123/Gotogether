@@ -191,8 +191,12 @@ export const priceOk = (place, key) => {
 
 export const price = (place) =>
   place.max
-    ? `${place.min ? place.min + 'k' : 'Miễn phí'} – ${place.max}k ₫`
-    : 'Chưa cập nhật giá';
+    ? place.minUnknown
+      ? `đến ${place.max}k ₫`
+      : `${place.min ? place.min + 'k' : 'Miễn phí'} – ${place.max}k ₫`
+    : place.min
+      ? `từ ${place.min}k ₫`
+      : 'Chưa cập nhật giá';
 
 export const stars = (rating) =>
   '★'.repeat(Math.round(rating)) +

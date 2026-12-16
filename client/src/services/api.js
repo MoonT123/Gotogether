@@ -29,7 +29,7 @@ export async function request(path, { method = "GET", body, params } = {}) {
     });
   } catch (error) {
     throw new ApiError(
-      "Không kết nối được máy chủ API. Hãy chạy máy chủ bằng lệnh npm run dev rồi thử lại.",
+      "Không kết nối được máy chủ. Hãy kiểm tra mạng rồi thử lại.",
       0,
       error
     );

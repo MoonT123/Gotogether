@@ -16,7 +16,7 @@ export function toUiPlace(p) {
     min: thousands(p.priceMin),
     max: thousands(p.priceMax),
     minUnknown: p.priceMin == null,
-    hours: p.openingHours || 'Not available',
+    hours: p.openingHours || 'Chưa cập nhật',
     desc: p.description || '',
     addr: p.address || [p.area, p.city].filter(Boolean).join(', '),
     lat: p.lat ?? null,

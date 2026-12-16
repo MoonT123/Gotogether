@@ -117,7 +117,7 @@ export default function DetailPage({
               <div>
                 <dt>Khoảng giá</dt>
                 <dd>
-                  {place.max
+                  {place.max || place.min
                     ? `${price(place)} mỗi người`
                     : 'Chưa cập nhật'}
                 </dd>

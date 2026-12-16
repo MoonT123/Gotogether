@@ -118,6 +118,10 @@ h3 {
   text-wrap: balance;
 }
 
+h1 {
+  font-size: 2rem;
+}
+
 h2 {
   font-size: 1.65rem;
 }
@@ -484,7 +488,7 @@ section.block {
   gap: 20px;
 }
 
-.ml-recommendations {
+section.ml-recommendations {
   position: relative;
   margin-top: 32px;
   padding: clamp(20px, 3vw, 34px);

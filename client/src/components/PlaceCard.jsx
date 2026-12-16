@@ -55,7 +55,7 @@ export default function PlaceCard({
           aria-pressed={isFavorite}
           aria-label={`${
             isFavorite ? 'Bỏ' : 'Thêm'
-          } ${place.name} to favorites`}
+          } ${place.name} ${isFavorite ? 'khỏi' : 'vào'} mục yêu thích`}
           onClick={() => onToggleFavorite(place)}
           whileTap={reduceMotion ? undefined : { scale: 0.86 }}
         >
@@ -86,7 +86,7 @@ export default function PlaceCard({
 
         {place.distanceKm != null && (
           <span className="distance">
-            Cách bạn {Number(place.distanceKm).toFixed(1)} km
+            {place.distanceLabel || 'Cách bạn'} {Number(place.distanceKm).toFixed(1)} km
           </span>
         )}
 

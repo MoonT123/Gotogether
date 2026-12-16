@@ -4,14 +4,15 @@ import {
   art
 } from '../utils/illustrations';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { LocateFixed, Sparkles } from 'lucide-react';
 
 import { usePlaces } from '../hooks/usePlaces';
 import { useCategories } from '../hooks/useCatalogue';
 import { getRecommendations } from '../services/api';
 import { toUiPlace } from '../services/placeAdapter';
-import { categoryLabel, PLACES } from '../data/places';
+import { categoryLabel } from '../data/places';
+import { PREFERENCE_OPTIONS, VENUE_OPTIONS } from '../data/recommendOptions';
 
 import Illustration from '../components/Illustration';
 import SearchBar from '../components/SearchBar';
@@ -28,15 +29,16 @@ export default function HomePage({
   const reduceMotion = useReducedMotion();
   const { categories } = useCategories();
   const [coordinates, setCoordinates] = useState({ lat: 10.7765, lng: 106.7009 });
-  const [locationLabel, setLocationLabel] = useState('TP. HCM');
+  const [located, setLocated] = useState(false);
   const [venue, setVenue] = useState('');
   const [preferences, setPreferences] = useState([]);
-  const [recommendations, setRecommendations] = useState(() => PLACES.slice(0, 6));
-  const [recommendationMeta, setRecommendationMeta] = useState({ source: 'demo' });
-  const [recommendationLoading, setRecommendationLoading] = useState(false);
+  const [recommendations, setRecommendations] = useState([]);
+  const [recommendationMeta, setRecommendationMeta] = useState(null);
+  const [recommendationLoading, setRecommendationLoading] = useState(true);
   const [recommendationError, setRecommendationError] = useState('');
 
-  const preferenceOptions = ['chay', 'lẩu', 'cà phê', 'view đẹp', 'yên tĩnh'];
+  // Số thứ tự của lần tìm gần nhất: kết quả về trễ của lần cũ bị bỏ qua.
+  const latest = useRef(0);
 
   function togglePreference(value) {
     setPreferences((current) =>
@@ -57,8 +59,7 @@ export default function HomePage({
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
         setCoordinates({ lat: coords.latitude, lng: coords.longitude });
-        setLocationLabel('Vị trí của bạn');
-        setRecommendationLoading(false);
+        setLocated(true);
       },
       () => {
         setRecommendationLoading(false);
@@ -69,6 +70,7 @@ export default function HomePage({
   }
 
   async function findRecommendations() {
+    const id = ++latest.current;
     setRecommendationLoading(true);
     setRecommendationError('');
 
@@ -81,16 +83,26 @@ export default function HomePage({
         preferences,
         venue: venue || undefined
       });
-      setRecommendations((json.data || []).map(toUiPlace));
+      if (id !== latest.current) return; // đã có lần tìm mới hơn
+      const distanceLabel = located ? 'Cách bạn' : 'Cách trung tâm';
+      setRecommendations((json.data || []).map((p) => ({ ...toUiPlace(p), distanceLabel })));
       setRecommendationMeta(json.meta);
     } catch (error) {
-      setRecommendations(PLACES.slice(0, 6));
-      setRecommendationMeta({ source: 'demo' });
+      if (id !== latest.current) return;
+      // Báo lỗi thật, không thay bằng địa điểm mẫu: người xem sẽ tưởng là gợi ý của mô hình.
+      setRecommendations([]);
+      setRecommendationMeta(null);
       setRecommendationError(error.message || 'Không thể tải gợi ý lúc này.');
     } finally {
-      setRecommendationLoading(false);
+      if (id === latest.current) setRecommendationLoading(false);
     }
   }
+
+  // Gợi ý ngay khi mở trang và khi vừa có vị trí; đổi bộ lọc thì bấm "Tìm gợi ý".
+  useEffect(() => {
+    findRecommendations();
+    return () => { latest.current += 1; };
+  }, [coordinates]);
 
   // Popular places with a good rating (the database holds thousands, so show only a few).
   const { places: featured, loading: featuredLoading, error: featuredError } = usePlaces({
@@ -150,7 +162,7 @@ export default function HomePage({
             </div>
             <button className="btn ghost location-button" type="button" onClick={useMyLocation}>
               <LocateFixed size={17} aria-hidden="true" />
-              {locationLabel}
+              {located ? 'Vị trí của bạn' : 'Dùng vị trí của tôi'}
             </button>
           </div>
 
@@ -158,27 +170,24 @@ export default function HomePage({
             <label>
               Loại địa điểm
               <select value={venue} onChange={(event) => setVenue(event.target.value)}>
-                <option value="">Tất cả</option>
-                <option value="café">Cà phê</option>
-                <option value="restaurant">Nhà hàng</option>
-                <option value="park">Công viên</option>
-                <option value="museum">Bảo tàng</option>
-                <option value="bar">Quán bar</option>
+                {VENUE_OPTIONS.map(({ value, label }) => (
+                  <option key={value} value={value}>{label}</option>
+                ))}
               </select>
             </label>
 
             <fieldset>
               <legend>Sở thích</legend>
               <div className="ml-preferences">
-                {preferenceOptions.map((option) => (
+                {PREFERENCE_OPTIONS.map(({ value, label }) => (
                   <button
                     type="button"
-                    key={option}
-                    className={preferences.includes(option) ? 'preference active' : 'preference'}
-                    aria-pressed={preferences.includes(option)}
-                    onClick={() => togglePreference(option)}
+                    key={value}
+                    className={preferences.includes(value) ? 'preference active' : 'preference'}
+                    aria-pressed={preferences.includes(value)}
+                    onClick={() => togglePreference(value)}
                   >
-                    {option}
+                    {label}
                   </button>
                 ))}
               </div>
@@ -192,6 +201,10 @@ export default function HomePage({
 
           {recommendationError && <div className="ml-error" role="alert">{recommendationError}</div>}
 
+          {!recommendationLoading && !recommendationError && !recommendations.length && (
+            <p className="muted">Không có địa điểm phù hợp trong vòng 5 km. Hãy thử bỏ bớt lựa chọn.</p>
+          )}
+
           {recommendations.length > 0 && (
             <div className="ml-results">
               <div className="ml-results-meta">
@@ -199,9 +212,7 @@ export default function HomePage({
                 <span>
                   {recommendationMeta?.source === 'ml'
                     ? 'Đề xuất bởi mô hình ML'
-                    : recommendationMeta?.source === 'demo'
-                      ? 'Dữ liệu địa điểm mẫu'
-                      : 'Gợi ý dự phòng gần bạn'}
+                    : 'Gợi ý dự phòng gần đó'}
                 </span>
               </div>
               <PlaceGrid

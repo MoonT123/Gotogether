@@ -43,7 +43,7 @@ test("FR-3: loved places keep the normal rating and say how many app reviews the
   const [item] = await fetchLoved();
   assert.deepEqual(calls, ["/api/places/loved?limit=4"]);
   assert.equal(item.rating, 4.6);
-  assert.equal(item.note, "♥ 5.0 from 2 GoTogether reviews");
+  assert.equal(item.note, "♥ 5.0 từ 2 đánh giá trên GoTogether");
 });
 
 test("AC-11: similar places are asked within 10 km, at most 4", async () => {
@@ -64,11 +64,11 @@ test("AC-11: without the ML service the list is empty and nothing throws", async
 
 test("AC-8: a place with only one price bound shows it", () => {
   const show = (priceMin, priceMax) => price(toUiPlace(place(1, { priceMin, priceMax })));
-  assert.equal(show(50000, null), "from 50k ₫");
-  assert.equal(show(null, 80000), "up to 80k ₫");
+  assert.equal(show(50000, null), "từ 50k ₫");
+  assert.equal(show(null, 80000), "đến 80k ₫");
   assert.equal(show(50000, 80000), "50k – 80k ₫");
-  assert.equal(show(0, 80000), "Free – 80k ₫");
-  assert.equal(show(null, null), "Price not listed");
+  assert.equal(show(0, 80000), "Miễn phí – 80k ₫");
+  assert.equal(show(null, null), "Chưa cập nhật giá");
 });
 
 test("FR-3, FR-4, FR-8: the pages use the sections and the polling", () => {

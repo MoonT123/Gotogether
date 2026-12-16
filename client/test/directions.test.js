@@ -11,7 +11,7 @@ test("FR-4: only a place with both coordinates has a position", () => {
 });
 
 test("FR-8: summary shows km and minutes by motorbike", () => {
-  assert.equal(routeSummary({ distanceKm: 2.4, durationMin: 8 }), "2.4 km · 8 min by motorbike");
+  assert.equal(routeSummary({ distanceKm: 2.4, durationMin: 8 }), "2.4 km · 8 phút đi xe máy");
 });
 
 test("FR-8: step distances are readable", () => {
@@ -34,8 +34,8 @@ test("FR-5: an allowed position becomes {lat, lng}, with a 10 s limit", async ()
 
 test("FR-5: refused, unavailable, timed out and unsupported each give a clear message", async () => {
   const failing = (code) => ({ getCurrentPosition: (_ok, fail) => fail({ code, message: "raw browser text" }) });
-  await assert.rejects(askPosition(failing(1)), /allow location access/i);
-  await assert.rejects(askPosition(failing(2)), /could not find your location/i);
-  await assert.rejects(askPosition(failing(3)), /took too long/i);
-  await assert.rejects(askPosition(undefined), /does not support/i);
+  await assert.rejects(askPosition(failing(1)), /cho phép truy cập vị trí/i);
+  await assert.rejects(askPosition(failing(2)), /không tìm thấy vị trí/i);
+  await assert.rejects(askPosition(failing(3)), /quá nhiều thời gian/i);
+  await assert.rejects(askPosition(undefined), /không hỗ trợ/i);
 });

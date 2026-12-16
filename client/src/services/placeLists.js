@@ -6,7 +6,7 @@ export async function fetchLoved(limit = 4) {
   const { data } = await getLovedPlaces(limit);
   return data.map((p) => ({
     ...toUiPlace(p),
-    note: `♥ ${p.appRating.toFixed(1)} from ${p.appReviewCount} GoTogether reviews`
+    note: `♥ ${p.appRating.toFixed(1)} từ ${p.appReviewCount} đánh giá trên GoTogether`
   }));
 }
 
@@ -14,7 +14,8 @@ export async function fetchLoved(limit = 4) {
 export async function fetchSimilar(placeId) {
   try {
     const { data } = await getSimilarPlaces(placeId, { k: 4, radius_km: 10 });
-    return data.map(toUiPlace);
+    // Khoảng cách ở đây tính từ quán đang xem, không phải từ người dùng.
+    return data.map((p) => ({ ...toUiPlace(p), distanceLabel: 'Cách địa điểm này' }));
   } catch {
     return [];
   }
