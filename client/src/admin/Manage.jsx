@@ -1,8 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { getCategories } from '../services/api';
 import useAdminData from './useAdminData';
 
 const FIELDS = [['name', 'Tên quán'], ['category', 'Danh mục'], ['city', 'Thành phố'], ['area', 'Khu vực'], ['address', 'Địa chỉ'],
-  ['description', 'Mô tả'], ['openingHours', 'Giờ mở cửa'], ['priceMin', 'Giá từ (đ)'], ['priceMax', 'Giá đến (đ)']];
+  ['description', 'Mô tả'], ['openingHours', 'Giờ mở cửa'], ['priceMin', 'Giá từ (đ)'], ['priceMax', 'Giá đến (đ)'],
+  ['lat', 'Vĩ độ (không bắt buộc)'], ['lng', 'Kinh độ (không bắt buộc)']];
+const NUMBERS = new Set(['priceMin', 'priceMax', 'lat', 'lng']);
+const COORDINATES = new Set(['lat', 'lng']);
 const date = (s) => new Date(s).toLocaleDateString('vi-VN');
 
 function Table({ title, error, head, children }) {
@@ -25,13 +29,15 @@ export function Places({ onExpired }) {
   const [editing, setEditing] = useState(null); // null: đóng, {}: thêm mới
   const { res, error, act } = useAdminData('/places', query, onExpired);
   const pages = res?.meta?.totalPages || 1;
+  const [categories, setCategories] = useState([]);
+  useEffect(() => { getCategories().then((json) => setCategories(json.data.map((c) => c.name)), () => {}); }, []);
 
   async function save(e) {
     e.preventDefault();
     const body = {};
     for (const [key, value] of new FormData(e.target)) {
       // Khi sửa, chỉ gửi ô đã thay đổi
-      if (value !== '' && value !== String(editing[key] ?? '')) body[key] = key.startsWith('price') ? Number(value) : value;
+      if (value !== '' && value !== String(editing[key] ?? '')) body[key] = NUMBERS.has(key) ? Number(value) : value;
     }
     if (!Object.keys(body).length) return setEditing(null);
     const ok = await act(editing.id ? `/places/${editing.id}` : '/places', { method: editing.id ? 'PATCH' : 'POST', body });
@@ -48,7 +54,15 @@ export function Places({ onExpired }) {
         <form key={editing.id || 'new'} className="adm-form" onSubmit={save}>
           {FIELDS.map(([key, label]) => (
             <label key={key}>{label}
-              <input name={key} type={key.startsWith('price') ? 'number' : 'text'} min="0" defaultValue={editing[key] ?? ''} required={!editing.id} />
+              {key === 'category' && categories.length ? (
+                <select name={key} defaultValue={editing[key] ?? ''} required>
+                  <option value="" disabled>Chọn danh mục</option>
+                  {categories.map((name) => <option key={name}>{name}</option>)}
+                </select>
+              ) : (
+                <input name={key} type={NUMBERS.has(key) ? 'number' : 'text'} min={COORDINATES.has(key) ? undefined : 0}
+                  step={COORDINATES.has(key) ? 'any' : undefined} defaultValue={editing[key] ?? ''} required={!editing.id && !COORDINATES.has(key)} />
+              )}
             </label>
           ))}
           <button className="adm-primary">Lưu quán</button>

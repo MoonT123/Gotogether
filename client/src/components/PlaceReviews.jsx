@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-import { deleteReview, getReviews, postReview, updateReview } from '../services/api';
+import { deleteReview, getPlace, getReviews, postReview, updateReview } from '../services/api';
 import { canReview } from '../services/reviewRules';
+import { startPolling } from '../services/polling';
 import { stars } from '../data/places';
 
 /**
@@ -18,6 +19,26 @@ export default function PlaceReviews({ place, user, notify, onSummary }) {
   const [editingId, setEditingId] = useState(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+
+  // Tăng mỗi lần mình đăng, sửa hoặc xoá: kết quả tự cập nhật bắt đầu trước đó đã cũ, phải bỏ.
+  const writes = useRef(0);
+
+  // Tự cập nhật để thấy review của người khác mà không cần tải lại trang.
+  useEffect(() => startPolling(async () => {
+    const before = writes.current;
+    try {
+      const [list, fresh] = await Promise.all([
+        getReviews(place.id, { page: 1, limit: 50 }),
+        getPlace(place.id)
+      ]);
+      if (before !== writes.current) return;
+      setReviews(list.data);
+      setLoadError('');
+      onSummary(fresh.data);
+    } catch {
+      // mất mạng một lúc: giữ danh sách đang có, lần sau thử lại
+    }
+  }), [place.id, onSummary]);
 
   useEffect(() => {
     let cancelled = false;
@@ -47,6 +68,7 @@ export default function PlaceReviews({ place, user, notify, onSummary }) {
 
     setSaving(true);
     setError('');
+    writes.current += 1;
     try {
       const { data } = editingId
         ? await updateReview(editingId, rating, comment.trim())
@@ -63,6 +85,7 @@ export default function PlaceReviews({ place, user, notify, onSummary }) {
     } catch (err) {
       setError(err.status === 401 ? 'Please log in again to post your review.' : err.message || 'Unable to save review.');
     } finally {
+      writes.current += 1;
       setSaving(false);
     }
   }
@@ -76,6 +99,7 @@ export default function PlaceReviews({ place, user, notify, onSummary }) {
 
   async function remove(review) {
     if (!window.confirm('Delete this review?')) return;
+    writes.current += 1;
     try {
       const { data } = await deleteReview(review.id);
       setReviews((current) => current.filter((item) => item.id !== review.id));
@@ -84,6 +108,8 @@ export default function PlaceReviews({ place, user, notify, onSummary }) {
       notify('Review deleted');
     } catch (err) {
       notify(err.message || 'Unable to delete review');
+    } finally {
+      writes.current += 1;
     }
   }
 

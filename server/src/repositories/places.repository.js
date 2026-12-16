@@ -53,12 +53,24 @@ function buildWhere({ q, city, categories = [], price, minRating }) {
   return { sql: where.length ? ` WHERE ${where.join(" AND ")}` : "", params };
 }
 
+// "Loved on GoTogether": chỉ tính review viết trong app.
+// Điểm xếp hạng = (3 × 3,5 + tổng sao) / (3 + số review): coi như mỗi quán có sẵn 3 review 3,5 sao,
+// nên 2 review 5 sao (4,1) không vượt được 10 review trung bình 4,8 (4,5).
+const LOVED = `WITH app AS (
+    SELECT place_id, COUNT(*) AS cnt, SUM(rating) AS total FROM reviews
+     GROUP BY place_id HAVING COUNT(*) >= 2 AND AVG(rating) >= 4
+  )
+  SELECT s.*, ROUND(app.total * 1.0 / app.cnt, 1) AS app_rating, app.cnt AS app_review_count
+    FROM app JOIN (${SELECT}) s ON s.id = app.place_id
+   ORDER BY (3 * 3.5 + app.total) / (3 + app.cnt) DESC, app.cnt DESC, s.id ASC LIMIT ?`;
+
 export function createPlacesRepository(db) {
+  const loved = db.prepare(LOVED);
   const byId = db.prepare(`${SELECT} WHERE p.id = ?`);
   const categoryByName = db.prepare("SELECT id, name FROM categories WHERE name = ?");
   const insert = db.prepare(
-    `INSERT INTO places (name, category_id, city, area, address, description, opening_hours, price_min, price_max)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    `INSERT INTO places (name, category_id, city, area, address, description, opening_hours, price_min, price_max, lat, lng)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
   );
   const remove = db.prepare("DELETE FROM places WHERE id = ?");
   const categories = db.prepare(
@@ -71,6 +83,7 @@ export function createPlacesRepository(db) {
   const COLUMNS = {
     name: "name", city: "city", area: "area", address: "address", description: "description",
     openingHours: "opening_hours", priceMin: "price_min", priceMax: "price_max", categoryId: "category_id",
+    lat: "lat", lng: "lng",
   };
 
   return {
@@ -88,13 +101,17 @@ export function createPlacesRepository(db) {
       return { items: rows.map(toPlace), total };
     },
 
+    loved: (limit, viewerId = null) => loved.all(viewerId, viewerId, limit)
+      .map((r) => ({ ...toPlace(r), appRating: r.app_rating, appReviewCount: r.app_review_count })),
+
     findCategoryByName: (name) => categoryByName.get(name) ?? null,
     listCategories: () => categories.all().map((r) => ({ id: r.id, name: r.name, placeCount: r.place_count })),
     listCities: () => cities.all().map((r) => ({ name: r.city, placeCount: r.place_count })),
 
     create(p) {
       const { lastInsertRowid } = insert.run(
-        p.name, p.categoryId, p.city, p.area, p.address, p.description, p.openingHours, p.priceMin, p.priceMax
+        p.name, p.categoryId, p.city, p.area, p.address, p.description, p.openingHours, p.priceMin, p.priceMax,
+        p.lat ?? null, p.lng ?? null
       );
       return this.findById(Number(lastInsertRowid));
     },

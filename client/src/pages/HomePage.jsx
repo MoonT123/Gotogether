@@ -10,6 +10,7 @@ import { useCategories } from '../hooks/useCatalogue';
 import Illustration from '../components/Illustration';
 import SearchBar from '../components/SearchBar';
 import PlaceGrid from '../components/PlaceGrid';
+import LovedPlaces from '../components/LovedPlaces';
 import { motion, useReducedMotion } from 'framer-motion';
 
 export default function HomePage({
@@ -109,6 +110,12 @@ export default function HomePage({
 
           </div>
         </section>
+
+        <LovedPlaces
+          favorites={favorites}
+          isFavorite={isFavorite}
+          onToggleFavorite={onToggleFavorite}
+        />
 
         <section className="block">
 

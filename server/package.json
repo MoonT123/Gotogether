@@ -12,7 +12,8 @@
     "seed": "node src/db/cli.js seed",
     "db:reset": "node src/db/cli.js reset",
     "test": "node --test \"test/**/*.test.js\"",
-    "import:places": "node src/db/importPlaces.js"
+    "import:places": "node src/db/importPlaces.js",
+    "import:catalogue": "node src/db/cli.js import-catalogue"
   },
   "dependencies": {
     "cors": "^2.8.5",

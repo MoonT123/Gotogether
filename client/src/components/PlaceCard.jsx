@@ -115,6 +115,8 @@ export default function PlaceCard({
           </span>
         </div>
 
+        {place.note && <b>{place.note}</b>}
+
         <div className="actions">
 
           <a

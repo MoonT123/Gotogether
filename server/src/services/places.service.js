@@ -27,6 +27,9 @@ export function createPlacesService({ repos }) {
     featured: (limit, viewerId) =>
       places.list({}, { sort: "rating", limit, offset: 0 }, viewerId).items,
 
+    /** Quán được người dùng của app đánh giá tốt (không tính điểm Google có sẵn). */
+    loved: (limit, viewerId) => places.loved(limit, viewerId),
+
     get(id, viewerId) {
       const place = places.findById(id, viewerId);
       if (!place) throw notFound("Place not found");
@@ -47,7 +50,11 @@ export function createPlacesService({ repos }) {
       if (category !== undefined) next.categoryId = categoryId(category);
       const min = next.priceMin ?? current.priceMin;
       const max = next.priceMax ?? current.priceMax;
-      if (max < min) throw badRequest("priceMax must be greater than or equal to priceMin.");
+      // Quán từ catalogue chưa có giá (null): cho phép đặt một đầu trước.
+      if (min !== null && max !== null && max < min) throw badRequest("priceMax must be greater than or equal to priceMin.");
+      const lat = next.lat ?? current.lat;
+      const lng = next.lng ?? current.lng;
+      if ((lat === null) !== (lng === null)) throw badRequest("lat and lng must be set together.");
       return places.update(id, next);
     },
 

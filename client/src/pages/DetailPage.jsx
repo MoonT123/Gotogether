@@ -11,10 +11,12 @@ import Illustration from '../components/Illustration';
 import {Gallery} from '../components/Gallery';
 import PlaceMap from '../components/PlaceMap';
 import PlaceReviews from '../components/PlaceReviews';
+import SimilarPlaces from '../components/SimilarPlaces';
 
 export default function DetailPage({
   place: loadedPlace,
   isFavorite,
+  isPlaceFavorite,
   onToggleFavorite,
   user,
   notify
@@ -114,7 +116,7 @@ export default function DetailPage({
               <div>
                 <dt>Price range</dt>
                 <dd>
-                  {place.max
+                  {place.max || place.min
                     ? `${price(place)} per person`
                     : 'Not listed'}
                 </dd>
@@ -150,6 +152,12 @@ export default function DetailPage({
 
         </div>
       </div>
+
+      <SimilarPlaces
+        placeId={place.id}
+        isFavorite={isPlaceFavorite}
+        onToggleFavorite={onToggleFavorite}
+      />
     </div>
   );
 }

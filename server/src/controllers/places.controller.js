@@ -8,6 +8,7 @@ export function createPlacesController({ places }) {
       ok(res, items, meta);
     },
     featured: (req, res) => ok(res, places.featured(req.valid.query.limit, viewer(req))),
+    loved: (req, res) => ok(res, places.loved(req.valid.query.limit, viewer(req))),
     get: (req, res) => ok(res, places.get(req.valid.params.id, viewer(req))),
     categories: (_req, res) => ok(res, places.categories()),
     cities: (_req, res) => ok(res, places.cities()),
