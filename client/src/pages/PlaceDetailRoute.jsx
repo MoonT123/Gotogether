@@ -10,6 +10,7 @@ export default function PlaceDetailRoute({ id, isFavorite, ...props }) {
       <DetailPage
         place={place}
         isFavorite={isFavorite(place.id)}
+        isPlaceFavorite={isFavorite}
         {...props}
       />
     );

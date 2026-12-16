@@ -9,9 +9,10 @@ import { createRateLimiter } from "./middleware/rateLimit.js";
 import notFound from "./middleware/notFound.js";
 import errorHandler from "./middleware/errorHandler.js";
 import { createApiRouter } from "./routes/index.js";
+import { createClientApp } from "./middleware/clientApp.js";
 
 /** Builds the Express app. `db` is an opened + migrated database; `fetchImpl` can be injected for tests. */
-export function createApp({ db, fetchImpl } = {}) {
+export function createApp({ db, fetchImpl, clientDist } = {}) {
   const { repos, services } = createContainer({ db, config, fetchImpl });
   const auth = createAuthMiddleware({ users: repos.users, config });
   const limiters = {
@@ -33,6 +34,9 @@ export function createApp({ db, fetchImpl } = {}) {
   const app = express();
   app.disable("x-powered-by");
   if (config.trustProxy) app.set("trust proxy", config.trustProxy);
+
+  // Trước securityHeaders: trang web có header riêng. Không tìm thấy file thì đi tiếp tới 404 bên dưới.
+  if (clientDist) app.use(createClientApp(clientDist));
 
   app.use(securityHeaders);
   app.use(cors(corsOptions(config.clientUrls)));

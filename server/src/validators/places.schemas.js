@@ -21,6 +21,10 @@ export const featuredQuery = z.object({
   limit: blank(z.coerce.number().int().min(1).max(20).default(4)),
 });
 
+export const lovedQuery = z.object({
+  limit: blank(z.coerce.number().int().min(1).max(20).default(4)),
+});
+
 const money = (label) =>
   z.number({ error: (issue) => issue.input === undefined ? `${label} is required.` : `${label} must be a number.` })
     .int(`${label} must be a whole number of VND.`)
@@ -37,6 +41,9 @@ const placeShape = z.object({
   openingHours: text("Opening hours", { max: 60 }),
   priceMin: money("priceMin"),
   priceMax: money("priceMax"),
+  // Không bắt buộc. Có toạ độ thì trang của quán mới có bản đồ và chỉ đường.
+  lat: z.number("lat must be a number.").min(-90, "lat must be between -90 and 90.").max(90, "lat must be between -90 and 90.").optional(),
+  lng: z.number("lng must be a number.").min(-180, "lng must be between -180 and 180.").max(180, "lng must be between -180 and 180.").optional(),
 });
 
 const priceOrder = {
@@ -44,7 +51,9 @@ const priceOrder = {
   message: "priceMax must be greater than or equal to priceMin.",
 };
 
-export const createPlaceBody = placeShape.refine((d) => d.priceMax >= d.priceMin, priceOrder);
+export const createPlaceBody = placeShape
+  .refine((d) => d.priceMax >= d.priceMin, priceOrder)
+  .refine((d) => (d.lat === undefined) === (d.lng === undefined), { path: ["lat"], message: "lat and lng must be set together." });
 
 export const updatePlaceBody = placeShape
   .partial()

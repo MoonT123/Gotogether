@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { request } from '../services/api';
+import { startPolling } from '../services/polling';
 
 export default function useAdminData(path, params, onExpired) {
   const [res, setRes] = useState(null);
@@ -13,7 +14,11 @@ export default function useAdminData(path, params, onExpired) {
     );
   }, [path, key, onExpired]);
 
-  useEffect(reload, [reload]);
+  // Tải ngay, rồi tự cập nhật mỗi 10 giây để thấy đánh giá mới.
+  useEffect(() => {
+    reload();
+    return startPolling(reload);
+  }, [reload]);
 
   async function act(url, options) {
     try {

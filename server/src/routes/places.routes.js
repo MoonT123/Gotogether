@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { validate } from "../middleware/validate.js";
 import { idParams } from "../validators/common.js";
-import { listPlacesQuery, featuredQuery, createPlaceBody, updatePlaceBody } from "../validators/places.schemas.js";
+import { listPlacesQuery, featuredQuery, lovedQuery, createPlaceBody, updatePlaceBody } from "../validators/places.schemas.js";
 import { listReviewsQuery, reviewBody } from "../validators/reviews.schemas.js";
 
 export function createPlacesRouter({ places, reviews, auth }) {
@@ -10,6 +10,7 @@ export function createPlacesRouter({ places, reviews, auth }) {
 
   router.get("/", auth.optionalAuth, validate({ query: listPlacesQuery }), places.list);
   router.get("/featured", auth.optionalAuth, validate({ query: featuredQuery }), places.featured);
+  router.get("/loved", auth.optionalAuth, validate({ query: lovedQuery }), places.loved);
   router.get("/:id", auth.optionalAuth, validate({ params: idParams }), places.get);
   router.post("/", ...admin, validate({ body: createPlaceBody }), places.create);
   router.patch("/:id", ...admin, validate({ params: idParams, body: updatePlaceBody }), places.update);

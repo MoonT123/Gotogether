@@ -78,21 +78,6 @@ export function usePlace(id) {
   );
 }
 
-export function usePlacesByIds(ids) {
-  const { data, loading, error } = useAsync(
-    () =>
-      Promise.all(
-        ids.map((id) =>
-          getPlace(id)
-            .then((json) => toUiPlace(json.data))
-            .catch(() => null)
-        )
-      ).then((list) => list.filter(Boolean)),
-    ids.join(',')
-  );
-  return { places: ids.length ? data || [] : [], loading: ids.length ? loading : false, error };
-}
-
 export function useDateIdeas() {
   return useAsync(() => getDateIdeas().then((json) => json.data), 'ideas');
 }

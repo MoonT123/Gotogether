@@ -1,7 +1,6 @@
 import { useState } from 'react';
 
 import {
-  SAMPLE_REVIEWS,
   price,
   stars
 } from '../data/places';
@@ -11,21 +10,23 @@ import { art } from '../utils/illustrations';
 import Illustration from '../components/Illustration';
 import {Gallery} from '../components/Gallery';
 import PlaceMap from '../components/PlaceMap';
+import PlaceReviews from '../components/PlaceReviews';
+import SimilarPlaces from '../components/SimilarPlaces';
 
 export default function DetailPage({
-  place,
+  place: loadedPlace,
   isFavorite,
+  isPlaceFavorite,
   onToggleFavorite,
-  reviews,
-  setReviews,
   user,
   notify
 }) {
-  const mine = reviews[place.id] || [];
+  // Điểm mới do server trả về sau khi đăng, sửa hoặc xoá review.
+  const [summary, setSummary] = useState(null);
+  const place = summary
+    ? { ...loadedPlace, rating: summary.rating, n: summary.reviewCount }
+    : loadedPlace;
 
-  // Built-in demo places come with two sample reviews. Real catalogue places do not get invented ones.
-  const sampleReviews = place.sourceId ? [] : SAMPLE_REVIEWS;
-  const reviewCount = place.n + mine.length;
   const hoursKnown = /\d/.test(place.hours);
 
   const directionsTarget =
@@ -232,7 +233,7 @@ export default function DetailPage({
             <button
               className="btn"
               onClick={() =>
-                onToggleFavorite(place.id)
+                onToggleFavorite(place)
               }
             >
               {isFavorite
@@ -257,6 +258,12 @@ export default function DetailPage({
 
         </div>
       </div>
+
+      <SimilarPlaces
+        placeId={place.id}
+        isFavorite={isPlaceFavorite}
+        onToggleFavorite={onToggleFavorite}
+      />
     </div>
   );
 }

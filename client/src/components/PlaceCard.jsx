@@ -56,7 +56,7 @@ export default function PlaceCard({
           aria-label={`${
             isFavorite ? 'Bỏ' : 'Thêm'
           } ${place.name} to favorites`}
-          onClick={() => onToggleFavorite(place.id)}
+          onClick={() => onToggleFavorite(place)}
           whileTap={reduceMotion ? undefined : { scale: 0.86 }}
         >
           <svg
@@ -123,6 +123,8 @@ export default function PlaceCard({
           )}
         </div>
 
+        {place.note && <b>{place.note}</b>}
+
         <div className="actions">
 
           <a
@@ -135,7 +137,7 @@ export default function PlaceCard({
           {mode === 'fav' && (
             <button
               className="btn ghost sm"
-              onClick={() => onToggleFavorite(place.id)}
+              onClick={() => onToggleFavorite(place)}
             >
               Bỏ khỏi mục yêu thích
             </button>

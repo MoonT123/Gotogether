@@ -7,3 +7,7 @@ ml/data/raw/** -text
 # nên mọi máy phải nhận đúng từng byte như bản gốc.
 ml/data/** -text
 ml/models/** -text
+
+# Script chạy trong Linux/Git Bash và file của image phải giữ kiểu xuống dòng LF.
+*.sh text eol=lf
+*.Dockerfile text eol=lf

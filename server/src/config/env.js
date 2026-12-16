@@ -40,6 +40,8 @@ const config = Object.freeze({
   isTest,
   port: toInt(env.PORT, 5000),
 
+  // Thư mục client đã build (vd client/dist). Để trống khi chạy dev: Vite phục vụ giao diện.
+  clientDist: (env.CLIENT_DIST || "").trim(),
   clientUrls: toList(env.CLIENT_URL, ["http://localhost:5173"]),
   trustProxy: env.TRUST_PROXY ? toInt(env.TRUST_PROXY, 1) : 0,
   databasePath: env.DATABASE_PATH || "database/gotogether.sqlite",

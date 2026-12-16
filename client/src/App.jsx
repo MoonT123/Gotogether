@@ -21,9 +21,8 @@ import PrototypePage from './pages/PrototypePage';
 
 import useFavorites from './hooks/useFavorites';
 import useAuth from './hooks/useAuth';
-import useLocalStorage from './hooks/useLocalStorage';
 
-import { setFavorites as persistFavorites } from './services/favoritesService';
+import { saveDateIdea } from './services/api';
 
 function getRoute() {
   return window.location.hash.replace(/^#/, '') || 'home';
@@ -36,13 +35,6 @@ export default function App() {
   const reduceMotion = useReducedMotion();
 
   const {
-    favorites,
-    setFavorites,
-    toggleFavorite,
-    isFavorite
-  } = useFavorites();
-
-  const {
     user,
     loading: authLoading,
     login,
@@ -51,7 +43,14 @@ export default function App() {
     updateUser
   } = useAuth();
 
-  const [reviews, setReviews] = useLocalStorage('reviews_v2', {});
+  const {
+    favorites,
+    favoritePlaces,
+    loading: favoritesLoading,
+    refreshFavorites,
+    toggleFavorite,
+    isFavorite
+  } = useFavorites(user);
 
   const notify = useCallback((message) => {
     setToast(message);
@@ -71,11 +70,6 @@ export default function App() {
     };
   }, []);
 
-  // Persist favorites
-  useEffect(() => {
-    persistFavorites(favorites);
-  }, [favorites]);
-
   if (authLoading) {
     return <div className="wrap page center" role="status">Đang kiểm tra phiên đăng nhập…</div>;
   }
@@ -94,16 +88,44 @@ export default function App() {
     window.location.hash = 'explore';
   };
 
-  // Save an entire date plan
-  const savePlan = (placeIds) => {
-    setFavorites((current) => [
-      ...new Set([
-        ...current,
-        ...placeIds
-      ])
-    ]);
+  // Khách không có favorite: mời đăng nhập thay vì lưu tạm trong trình duyệt.
+  const askToLogIn = () => {
+    notify('Log in to save favorites');
+    window.location.hash = 'login';
+  };
 
-    notify('Đã lưu kế hoạch vào mục yêu thích');
+  const handleToggleFavorite = async (place) => {
+    if (!user) {
+      askToLogIn();
+      return;
+    }
+
+    const placeId = typeof place === 'object' ? place?.id : place;
+    const wasFavorite = isFavorite(placeId);
+
+    try {
+      await toggleFavorite(place);
+      notify(wasFavorite ? 'Đã xóa khỏi mục yêu thích' : 'Đã lưu vào mục yêu thích');
+    } catch (error) {
+      notify(error?.message || 'Không thể cập nhật mục yêu thích');
+    }
+  };
+
+  const savePlan = async (idea) => {
+    if (!user) {
+      askToLogIn();
+      return;
+    }
+
+    try {
+      await saveDateIdea(typeof idea === 'object' ? idea?.id : idea);
+      if (typeof refreshFavorites === 'function') {
+        await refreshFavorites();
+      }
+      notify('Đã lưu kế hoạch vào mục yêu thích');
+    } catch (error) {
+      notify(error?.message || 'Không thể lưu kế hoạch');
+    }
   };
 
   // Check whether the current route is a place detail
@@ -119,9 +141,7 @@ export default function App() {
         key={detailMatch[1]}
         id={detailMatch[1]}
         isFavorite={isFavorite}
-        onToggleFavorite={toggleFavorite}
-        reviews={reviews}
-        setReviews={setReviews}
+        onToggleFavorite={handleToggleFavorite}
         user={user}
         notify={notify}
       />
@@ -135,7 +155,7 @@ export default function App() {
             initialFilters={pendingFilters}
             favorites={favorites}
             isFavorite={isFavorite}
-            onToggleFavorite={toggleFavorite}
+            onToggleFavorite={handleToggleFavorite}
           />
         );
         break;
@@ -149,9 +169,12 @@ export default function App() {
       case 'favorites':
         page = (
           <FavoritesPage
+            user={user}
+            loading={favoritesLoading}
+            favoritePlaces={favoritePlaces}
             favorites={favorites}
             isFavorite={isFavorite}
-            onToggleFavorite={toggleFavorite}
+            onToggleFavorite={handleToggleFavorite}
           />
         );
         break;
@@ -188,9 +211,10 @@ export default function App() {
               window.location.hash = 'login';
               notify('Đã đăng xuất');
             }}
+            favoritePlaces={favoritePlaces}
             favorites={favorites}
             isFavorite={isFavorite}
-            onToggleFavorite={toggleFavorite}
+            onToggleFavorite={handleToggleFavorite}
             notify={notify}
           />
         ) : (
@@ -216,7 +240,7 @@ export default function App() {
           <HomePage
             favorites={favorites}
             isFavorite={isFavorite}
-            onToggleFavorite={toggleFavorite}
+            onToggleFavorite={handleToggleFavorite}
             onSearch={goSearch}
           />
         );

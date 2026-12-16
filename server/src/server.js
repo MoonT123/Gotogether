@@ -4,7 +4,7 @@ import config from "./config/env.js";
 import { openDatabase } from "./config/db.js";
 import { migrate } from "./db/schema.js";
 import { seedIfEmpty, ensureAdmin } from "./db/seed.js";
-import { importCatalogue } from "./db/importCatalogue.js";
+import { loadCatalogueIfEmpty } from "./db/loadCatalogue.js";
 import { createApp } from "./app.js";
 import { logger } from "./utils/logger.js";
 
@@ -25,8 +25,10 @@ const cataloguePath = fs.existsSync(processedDir)
 if (seedIfEmpty(db)) logger.info("[db] Inserted sample categories, places and date ideas.");
 
 if (cataloguePath) {
-  const { inserted, updated, skipped } = importCatalogue(db, cataloguePath);
-  logger.info(`[db] Catalogue imported from ${cataloguePath}: ${inserted} new, ${updated} updated, ${skipped} skipped.`);
+  const loaded = loadCatalogueIfEmpty(db, cataloguePath);
+  logger.info(loaded
+    ? `[db] Catalogue imported from ${cataloguePath}: ${loaded.inserted} new, ${loaded.skipped} skipped.`
+    : "[db] Catalogue already loaded, keeping the admin's changes. Update it with: npm run import:catalogue -- <catalogue.csv>");
 } else {
   logger.info("[db] No processed catalogue found.");
 }
@@ -35,7 +37,7 @@ if (await ensureAdmin(db, { email: config.adminEmail, password: config.adminPass
   logger.info(`[db] Created admin account ${config.adminEmail}.`);
 }
 
-const app = createApp({ db });
+const app = createApp({ db, clientDist: config.clientDist });
 const server = app.listen(config.port, () => logger.info(`GoTogether API running at http://localhost:${config.port}`));
 
 let shuttingDown = false;
